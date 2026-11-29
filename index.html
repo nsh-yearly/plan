@@ -481,6 +481,34 @@ body.shell-on .dg-topbar{display:none !important;}
 .org-group-title{display:flex;align-items:center;gap:8px;font-weight:800;color:#133D64;font-size:15px;margin:4px 0 10px;}
 .org-group-title::before{content:"";width:4px;height:18px;border-radius:4px;background:#237EC2;}
 .org-dept{padding:14px 16px;display:flex;flex-direction:column;gap:8px;text-align:start;font-family:inherit;cursor:pointer;color:inherit;}
+.org-dept.org-st-ok{background:#EAF6EE;border:1.5px solid #9BD0AE;border-inline-start:5px solid #1E7A3D;}
+.org-dept.org-st-wip{background:#FFF7DD;border:1.5px solid #EBCF7A;border-inline-start:5px solid #C9971C;}
+.org-dept.org-st-none{background:#FDECEE;border:1.5px solid #F0B5BC;border-inline-start:5px solid #B3202E;}
+.org-dnums{display:flex;gap:6px;width:100%;}
+.org-dnums div{flex:1;background:rgba(255,255,255,.75);border-radius:8px;padding:3px 4px;text-align:center;}
+.org-dnums strong{display:block;font-size:20px;line-height:1.2;color:#0D2B47;font-variant-numeric:tabular-nums;}
+.org-dnums small{font-size:11px;color:#566476;font-weight:700;}
+.org-st-none .org-dnums strong{color:#B3202E;}
+.org-dcov{display:flex;align-items:center;gap:4px;font-size:12px;color:#566476;font-weight:700;width:100%;}
+.org-dcov i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:#fff;border:1.5px solid #C9D3DE;color:#9AA7B4;}
+.org-dcov i.on{background:#2F7F86;border-color:#2F7F86;color:#fff;}
+.org-dcov b{margin-inline-start:auto;color:#0D2B47;}
+.org-dirc{cursor:pointer;transition:box-shadow .15s,transform .15s;}
+.org-dirc:hover,.org-dirc:focus{box-shadow:0 8px 22px rgba(13,43,71,.12);transform:translateY(-2px);outline:none;}
+.org-cov{padding:12px 14px;}
+.org-covt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;}
+.org-covt th{font-weight:700;color:#33475B;padding:6px 4px;vertical-align:bottom;min-width:86px;}
+.org-covt th small{display:block;font-size:11px;font-weight:600;color:#6B7A8A;line-height:1.4;}
+.org-covt th:first-child,.org-covt td:first-child{text-align:start;min-width:190px;}
+.org-covt td{text-align:center;padding:5px 4px;border-top:1px solid #EEF2F7;}
+.org-covt tfoot td{font-weight:700;background:#F6F9FC;}
+.org-covt .cv0{color:#D9A0A7;font-weight:700;}
+.org-covt .cvd{border:0;background:none;font-family:inherit;font-weight:700;color:#0D2B47;cursor:pointer;text-align:start;padding:0;}
+.org-covt .cvb{min-width:34px;height:30px;border-radius:8px;border:0;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;}
+.org-covt .cvb.ok{background:#DDF1E4;color:#1E7A3D;} .org-covt .cvb.wip{background:#FFF1C9;color:#8A6110;}
+.org-covt .cvk{border-radius:999px;padding:1px 10px;} .org-covt .cvk.ok{background:#DDF1E4;color:#1E7A3D;} .org-covt .cvk.wip{background:#FFF1C9;color:#8A6110;} .org-covt .cvk.none{background:#FDECEE;color:#B3202E;}
+.dir-g{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #EEF2F7;font-size:13.5px;line-height:1.6;}
+.dir-g:first-of-type{border-top:0;}
 .org-dept:hover{border-color:#237EC2;box-shadow:0 4px 14px rgba(19,61,100,.08);}
 .org-dept-name{font-weight:700;font-size:15px;color:#0D2B47;line-height:1.45;}
 .org-crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:#566476;margin:4px 0 12px;}
@@ -585,6 +613,37 @@ body.shell-on .dg-topbar{display:none !important;}
 .pr-await{margin-bottom:14px;border:1.5px solid #9CCFD4;background:#F3FAFB;}
 .pr-chip.warn{background:#FCE9D6;color:#A24A08;}
 .pr-trail{display:flex;flex-direction:column;gap:6px;font-size:13px;border-inline-start:3px solid #BFE0E3;padding-inline-start:10px;}
+/* ===== فلترة الأقسام في العرض التفاعلي ===== */
+.ich-secf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
+.ich-secf button{border:1.5px solid #CFDCE8;background:#fff;border-radius:999px;padding:5px 12px;font-family:inherit;font-size:12.5px;font-weight:700;color:#33475B;cursor:pointer;}
+.ich-secf button b{display:inline-block;min-width:20px;margin-inline-start:4px;background:#EEF2F7;border-radius:999px;padding:0 6px;color:#0D2B47;}
+.ich-secf button.on{background:#133D64;border-color:#133D64;color:#fff;}
+.ich-secf button.on b{background:rgba(255,255,255,.2);color:#fff;}
+.ich-secf button.empty{color:#B3202E;border-color:#F0B5BC;}
+.bd-go{font-size:12px;font-weight:800;color:#1D6FAD;margin-top:4px;}
+/* ===== تجربة المريض ===== */
+.px-pair{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 12px 10px;margin-bottom:10px;overflow-x:auto;}
+.px-pc{flex:1;min-width:84px;text-align:center;}
+.px-bars{height:170px;display:flex;align-items:flex-end;justify-content:center;gap:6px;}
+.px-bars i{position:relative;width:26px;border-radius:6px 6px 2px 2px;}
+.px-bars i.y25{background:#9FB6C8;} .px-bars i.y26{background:#2F7F86;}
+.px-bars em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;color:#33475B;white-space:nowrap;margin-bottom:2px;}
+.px-pc small{display:block;font-size:11.5px;color:#566476;font-weight:700;margin-top:6px;}
+.px-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+.px-tbl td,.px-tbl th{vertical-align:middle;}
+.px-v{border-radius:999px;padding:1px 10px;}
+.px-v.ok{background:#E3F4EA;color:#1E7A3D;} .px-v.mid{background:#FFF4D6;color:#8A6110;} .px-v.bad{background:#FDECEE;color:#B3202E;}
+.px-spark{width:96px;height:26px;fill:none;stroke:#2F7F86;stroke-width:2;}
+.px-spark circle{fill:#2F7F86;stroke:none;}
+.px-spark.bad{stroke:#B3202E;} .px-spark.bad circle{fill:#B3202E;}
+.px-spark.mid{stroke:#C9971C;} .px-spark.mid circle{fill:#C9971C;}
+.px-goal{padding:14px 16px;margin-bottom:10px;}
+.px-gh{display:flex;gap:10px;align-items:center;margin-bottom:6px;}
+.px-gh b{flex:1;color:#0D2B47;font-size:15px;}
+.px-goal ol{margin:0;padding-inline-start:22px;font-size:13.5px;color:#33475B;line-height:1.8;}
+.px-goal li{display:flex;gap:10px;justify-content:space-between;border-top:1px dashed #E2E8F0;padding:3px 0;}
+.px-goal li em{font-style:normal;font-weight:800;color:#1E5A60;background:#E2F1F2;border-radius:8px;padding:0 8px;white-space:nowrap;height:fit-content;}
+.px-goal li em.nt{color:#9AA7B4;background:#F2F5F8;font-weight:600;}
 /* ===== تفويض الإدخال ===== */
 .okr-deleg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#F6F9FC;border:1px solid #E2E8F0;border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:13px;color:#33475B;}
 .okr-deleg-t{font-weight:700;color:#0D2B47;}
@@ -2160,7 +2219,7 @@ tr.rejected-row td{background:#FDF6F6;}
       </div>
     </div>
     <div id="refIbraView" class="hidden"></div>
-    <div id="refPxView" class="hidden"><div class="org-card" style="padding:28px 20px;text-align:center;"><div style="font-size:40px;line-height:1;">😊</div><h3 style="margin:10px 0 6px;color:#0D2B47;font-family:'Cairo',sans-serif;">بيانات تجربة المريض</h3><div class="note-meta" style="font-size:13.5px;line-height:1.9;">قريبًا: نتائج استبيانات رضا المرضى وتجربتهم في المؤسسات الصحية — مرجع لتحديد أولويات تحسين الخدمة.</div></div></div>
+    <div id="refPxView" class="hidden"></div>
     <div id="refPrioView" class="hidden"></div>
   </div>
 </div>
@@ -3633,6 +3692,7 @@ tr.rejected-row td{background:#FDF6F6;}
 <script src="data.js"></script>
 <script src="health-ind.js"></script>
 <script src="ibra-ind.js"></script>
+<script src="px-ind.js"></script>
 <script>
 /* =========================================================================
    إعداد Firebase — يجب استبدال القيم أدناه بإعدادات مشروعك الخاص في Firebase
@@ -14450,9 +14510,12 @@ function renderOrgHome(){
     const dirs = typeof DIRECTIONS!=="undefined" ? DIRECTIONS : [];
     document.getElementById("orgGoals").innerHTML = quarterBadgesBannerHTML(y) + `<h2 class="org-h2">الاتجاهات الاستراتيجية للمديرية <small>ومدى انعكاس أهداف الدوائر عليها</small></h2>
       ${dirs.length ? `<div class="org-grid">${dirs.map((d,i)=>{ const gp = okrDirGoals(d.id, y); const gm = okrAggregate(gp.map(okrGoalMetrics)); const nd = new Set(gp.map(p=>p.deptId)).size;
-        return `<div class="org-card org-goal"><div style="display:flex;gap:10px;align-items:flex-start;"><span class="org-goal-n">${i+1}</span><div style="font-weight:700;font-size:14.5px;line-height:1.5;">${escapeHtml(d.name)}</div></div>${metricsBarHTML(gm)}
+        return `<div class="org-card org-goal org-dirc" data-dirgo="${escapeAttr(String(d.id))}" role="button" tabindex="0" title="عرض أهداف الدوائر التي تخدم هذا الاتجاه"><div style="display:flex;gap:10px;align-items:flex-start;"><span class="org-goal-n">${i+1}</span><div style="font-weight:700;font-size:14.5px;line-height:1.5;">${escapeHtml(d.name)}</div></div>${metricsBarHTML(gm)}
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;"><span class="note-meta">${nd ? `${gp.length} ${gp.length===1?"هدف":"أهداف"} من ${nd} ${nd===1?"دائرة":"دوائر"}` : "لا توجد دوائر مساهمة بعد"}</span>${metricsChipHTML(gm, true)}</div></div>`; }).join("")}</div>`
-      : `<div class="empty-note" style="margin-bottom:20px;">لم تُسجَّل الاتجاهات الاستراتيجية بعد.</div>`}`;
+      : `<div class="empty-note" style="margin-bottom:20px;">لم تُسجَّل الاتجاهات الاستراتيجية بعد.</div>`}` + (dirs.length ? orgDirCoverageHTML(y) : "");
+    document.querySelectorAll("#orgGoals [data-dirgo]").forEach(b=>{ b.onclick = ()=> openDirGoalsModal(b.dataset.dirgo, y); b.onkeydown = e=>{ if(e.key==="Enter") b.click(); }; });
+    document.querySelectorAll("#orgGoals [data-covc]").forEach(b=> b.onclick = ()=>{ const [dir, dept] = b.dataset.covc.split("|"); openDirGoalsModal(dir, y, dept); });
+    document.querySelectorAll("#orgGoals [data-covd]").forEach(b=> b.onclick = ()=> openDeptScreen(b.dataset.covd));
   }else{
   // أهداف المديرية
   document.getElementById("orgGoals").innerHTML = `
@@ -14472,6 +14535,7 @@ function renderOrgHome(){
   const groups = deptGroupsInUse().filter(g=> DEPARTMENTS.some(d=>d.group===g));
   const deptCard = (d)=>{
     const dp = progs.filter(p=>p.deptId===d.id);
+    if(typeof OKR_MODE!=="undefined" && OKR_MODE) return orgDeptCardOkr(d, dp, y);
     const m = deptMetrics(d.id, y);
     const secs = sectionsOfDept(d.id).length;
     const n = projs.filter(p=>p.deptId===d.id).length;
@@ -14482,8 +14546,11 @@ function renderOrgHome(){
       <span class="note-meta">مدير الدائرة: ${escapeHtml(managerOfDept(d.id)||"—")}</span>
     </button>`;
   };
+  const stOf = d=> orgDeptState(progs.filter(p=>p.deptId===d.id));
+  const nSt = k=> DEPARTMENTS.filter(d=> stOf(d)===k).length;
   document.getElementById("orgDepts").innerHTML = `
     <h2 class="org-h2">دوائر المديرية (${DEPARTMENTS.length}) <small>اضغط على الدائرة لعرض أقسامها وأهدافها</small></h2>
+    ${typeof OKR_MODE!=="undefined" && OKR_MODE ? `<div class="okr-sec-legend" style="margin-bottom:12px;"><span class="ok">✅ أهدافها معتمدة <b>${nSt("ok")}</b></span><span class="wip">⏳ فيها مسودات أو بانتظار الاعتماد <b>${nSt("wip")}</b></span><span class="none">⛔ لم تُدخل أهدافًا <b>${nSt("none")}</b></span></div>` : ""}
     ${groups.map(g=>`<div class="org-group-title">${escapeHtml(g)} <span class="note-meta" style="font-weight:400;">${DEPARTMENTS.filter(d=>d.group===g).length}</span></div><div class="org-grid">${DEPARTMENTS.filter(d=>d.group===g).map(deptCard).join("")}</div>`).join("")}
     ${DEPARTMENTS.some(d=>!d.group) ? `<div class="org-group-title">أخرى</div><div class="org-grid">${DEPARTMENTS.filter(d=>!d.group).map(deptCard).join("")}</div>` : ""}`;
   document.querySelectorAll("#orgDepts [data-dept]").forEach(b=> b.onclick = ()=> openDeptScreen(b.dataset.dept));
@@ -14491,6 +14558,53 @@ function renderOrgHome(){
   const js = document.getElementById("orgDeptJump");
   js.innerHTML = `<option value="">🏢 انتقل إلى دائرة…</option>` + (deptGroupsInUse().filter(g=> DEPARTMENTS.some(d=>d.group===g)).map(g=>`<optgroup label="${escapeAttr(g)}">${DEPARTMENTS.filter(d=>d.group===g).map(d=>`<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("")}</optgroup>`).join("")) + DEPARTMENTS.filter(d=>!d.group).map(d=>`<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("");
   js.onchange = ()=>{ if(js.value) openDeptScreen(js.value); };
+}
+// حالة الدائرة في صفحة الخطة السنوية للمديرية: أخضر = كل أهدافها معتمدة، أصفر = فيها مسودات/بانتظار الاعتماد، أحمر = بلا أهداف
+function orgDeptState(dp){ return !dp.length ? "none" : dp.every(p=> okrStatus(p)==="approved") ? "ok" : "wip"; }
+function orgDeptCardOkr(d, dp, y){
+  const m = okrAggregate(dp.map(okrGoalMetrics));
+  const st = orgDeptState(dp), ap = dp.filter(p=> okrStatus(p)==="approved").length;
+  const secs = sectionsOfDept(d.id).length;
+  const dirs = typeof DIRECTIONS!=="undefined" ? DIRECTIONS : [];
+  const cov = new Set(dp.flatMap(okrGoalDirs));
+  const chip = st==="none" ? `<span class="perf-chip" style="background:#FDECEE;color:#B3202E;">لم تُدخل أهدافًا</span>` : st==="ok" ? `<span class="perf-chip" style="background:#E3F4EA;color:#1E7A3D;">✅ معتمدة</span>` : `<span class="perf-chip" style="background:#FFF4D6;color:#8A6110;">⏳ ${dp.length-ap} غير معتمد</span>`;
+  return `<button type="button" class="org-card org-dept org-st-${st}" data-dept="${d.id}">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;width:100%;"><span class="org-dept-name">${escapeHtml(d.name)}</span>${chip}</div>
+    <div class="org-dnums"><div><strong>${dp.length}</strong><small>أهداف</small></div><div><strong>${ap}</strong><small>معتمد</small></div><div><strong>${m.noData ? "—" : m.actual + "%"}</strong><small>الإنجاز</small></div></div>
+    ${dirs.length ? `<div class="org-dcov" title="الاتجاهات الاستراتيجية التي تغطيها أهداف الدائرة"><span>الاتجاهات:</span>${dirs.map((x,i)=>`<i class="${cov.has(String(x.id)) ? "on" : ""}" title="${escapeAttr((i+1) + ". " + x.name + (cov.has(String(x.id)) ? " — مغطى" : " — غير مغطى"))}">${i+1}</i>`).join("")}<b>${[...cov].filter(id=> dirs.some(x=>String(x.id)===id)).length}/${dirs.length}</b></div>` : ""}
+    <span class="note-meta">${secs ? secs + " أقسام · " : ""}مدير الدائرة: ${escapeHtml(managerOfDept(d.id)||"—")}</span>
+  </button>`;
+}
+// مصفوفة تغطية الدوائر للاتجاهات الاستراتيجية (عدد الأهداف في كل خلية — اضغط الخلية لعرض الأهداف)
+function orgDirCoverageHTML(y){
+  const dirs = typeof DIRECTIONS!=="undefined" ? DIRECTIONS : [];
+  const groups = deptGroupsInUse().filter(g=> DEPARTMENTS.some(d=>d.group===g));
+  const ordered = [...groups.flatMap(g=> DEPARTMENTS.filter(d=>d.group===g)), ...DEPARTMENTS.filter(d=>!d.group)];
+  const goalsOf = (dir, dep)=> okrDirGoals(dir, y, dep);
+  const cell = (dir, d)=>{ const g = goalsOf(dir.id, d.id), ap = g.filter(p=> okrStatus(p)==="approved").length;
+    if(!g.length) return `<td class="cv0">—</td>`;
+    return `<td><button type="button" class="cvb ${ap===g.length ? "ok" : "wip"}" data-covc="${escapeAttr(String(dir.id))}|${d.id}" title="${escapeAttr(ap + " معتمد من " + g.length)}">${g.length}</button></td>`; };
+  const tot = dir=> goalsOf(dir.id).length;
+  return `<h2 class="org-h2" style="margin-top:22px;">🧭 تغطية الدوائر للاتجاهات الاستراتيجية <small>عدد أهداف كل دائرة في كل اتجاه — اضغط الرقم لعرض الأهداف</small></h2>
+  <div class="org-card org-cov"><div style="overflow-x:auto;"><table class="org-covt"><thead><tr><th>الدائرة</th>${dirs.map((x,i)=>`<th title="${escapeAttr(x.name)}"><span class="org-goal-n" style="margin:0 auto 4px;">${i+1}</span><small>${escapeHtml(x.name)}</small></th>`).join("")}<th>التغطية</th></tr></thead>
+    <tbody>${ordered.map(d=>{ const k = dirs.filter(x=> goalsOf(x.id, d.id).length).length; return `<tr><td class="cvn"><button type="button" class="cvd" data-covd="${d.id}">${escapeHtml(d.name)}</button></td>${dirs.map(x=> cell(x, d)).join("")}<td><b class="cvk ${k===dirs.length ? "ok" : k ? "wip" : "none"}">${k}/${dirs.length}</b></td></tr>`; }).join("")}</tbody>
+    <tfoot><tr><td>المجموع</td>${dirs.map(x=>`<td><b>${tot(x)}</b></td>`).join("")}<td><b>${ordered.filter(d=> dirs.every(x=> goalsOf(x.id, d.id).length)).length} دوائر غطّت كل الاتجاهات</b></td></tr></tfoot></table></div>
+    <div class="note-meta" style="margin-top:8px;">🟩 كل أهداف الخلية معتمدة • 🟨 فيها أهداف غير معتمدة • «—» لا توجد أهداف للدائرة في هذا الاتجاه</div></div>`;
+}
+// نافذة أهداف الدوائر التي تخدم اتجاهًا استراتيجيًا (لكل الدوائر أو لدائرة محددة)
+function openDirGoalsModal(dirId, y, deptId){
+  const dirs = typeof DIRECTIONS!=="undefined" ? DIRECTIONS : [];
+  const idx = dirs.findIndex(x=> String(x.id)===String(dirId)), dir = dirs[idx]; if(!dir) return;
+  const goals = okrDirGoals(dirId, y, deptId);
+  const byDept = DEPARTMENTS.map(d=>({ d, g: goals.filter(p=>p.deptId===d.id).sort((a,b)=> (Number(a.year)||0)-(Number(b.year)||0) || dirCodeCmp(a.code,b.code)) })).filter(x=>x.g.length);
+  const m = okrAggregate(goals.map(okrGoalMetrics));
+  const missing = deptId ? [] : DEPARTMENTS.filter(d=> !goals.some(p=>p.deptId===d.id));
+  const body = `<div class="pr-ev" style="margin:0 0 12px;"><b>${idx+1}. ${escapeHtml(dir.name)}</b><br>${goals.length} ${goals.length===1 ? "هدف" : "أهداف"} من ${byDept.length} ${byDept.length===1 ? "دائرة" : "دوائر"} • ${y ? "خطة " + y : "كل السنوات"} • الإنجاز ${m.noData ? "لم يُسجَّل بعد" : m.actual + "%"}</div>
+    ${byDept.map(({d,g})=>`<div class="pr-sec"><div class="pr-sec-h"><b>🏢 ${escapeHtml(d.name)}</b><span class="note-meta">${g.length} ${g.length===1 ? "هدف" : "أهداف"}</span></div>
+      ${g.map(p=>{ const st = OKR_STATUS[okrStatus(p)], gm = okrGoalMetrics(p); return `<div class="dir-g"><div style="flex:1;"><span class="okr-code">${okrGoalLabel(p)}${!y && p.year ? " • " + p.year : ""}</span> <b>${escapeHtml(p.name)}</b><div class="note-meta">${okrKRs(p).length} نتائج رئيسية • الوزن ${Number(p.weight)||0}%</div></div><span class="perf-chip" style="background:${st.bg};color:${st.color};">${st.label}</span><b class="num" style="min-width:44px;text-align:center;">${gm.noData ? "—" : gm.actual + "%"}</b></div>`; }).join("")}</div>`).join("") || `<div class="empty-note">لا توجد أهداف ${deptId ? "لهذه الدائرة " : ""}تخدم هذا الاتجاه بعد.</div>`}
+    ${missing.length ? `<div class="pr-sec" style="background:#FFF6F6;border-color:#F0C4C9;"><div class="pr-sec-h"><b style="color:#B3202E;">⛔ دوائر لم تغطِّ هذا الاتجاه (${missing.length})</b></div><div class="pr-chips">${missing.map(d=>`<span class="pr-chip" style="background:#FDECEE;color:#B3202E;">${escapeHtml(d.name)}</span>`).join("")}</div></div>` : ""}`;
+  const ov = prioModalShell(`🧭 أهداف تخدم الاتجاه${deptId ? " — " + escapeHtml(deptName(deptId)) : ""}`, body, `<button type="button" class="pr-btn" id="dgClose">إغلاق</button>`);
+  ov.querySelector("#dgClose").onclick = prioCloseModal;
 }
 function renderOrgSearch(){
   if(!document.getElementById("orgSearch")) return;
@@ -15075,7 +15189,7 @@ const PRIO_FACILITIES = [
   { id:"f16", name:"مستشفى سناو" }, { id:"f17", name:"مركز العيون الصحي" }, { id:"f18", name:"مركز الجزع الصحي" },
   { id:"f07", name:"مستشفى بدية" }, { id:"f08", name:"مركز الظاهر الصحي" },
   { id:"f09", name:"مركز القابل الصحي" }, { id:"f10", name:"مركز وادي نام الصحي" },
-  { id:"f11", name:"مستشفى وادي دماء والطائيين" }, { id:"f13", name:"مركز مس الصحي" }, { id:"f14", name:"مركز وادي دماء الصحي" }, { id:"f12", name:"مركز سماعية الصحي" },
+  { id:"f11", name:"مستشفى وادي دماء والطائيين" }, { id:"f13", name:"مركز مس الصحي" }, { id:"f14", name:"مركز وادي دماء الصحي" }, { id:"f12", name:"مركز اسماعية الصحي" },
   { id:"f15", name:"مستشفى وادي بني خالد" },
   { id:"x_private", name:"المؤسسات الصحية الخاصة" }, { id:"x_pharm", name:"الصيدليات الخاصة" }
 ];
@@ -16277,6 +16391,103 @@ function ibraFlags(r){
   if(low.length) fl.push(["🛏️ إشغال منخفض (أقل من 40%)", low.map(x=>`${x[1]==="عام"?x[0]:x[1]} ${ibP(x[2])}`).join("، ")]);
   return fl;
 }
+/* ---------- تجربة المريض ---------- */
+const PX_STATE = { view:"sum", metric:"sat", type:"", period:null };
+const PX_METRICS = {
+  sat:{ label:"الرضا العام", unit:"%", d:1, good:v=> v>=85 ? "ok" : v>=75 ? "mid" : "bad", note:"🟢 85% فأكثر • 🟡 75–84.9% • 🔴 أقل من 75%" },
+  nps:{ label:"صافي نقاط الترويج (NPS)", unit:"", d:1, good:v=> v>=30 ? "ok" : v>=0 ? "mid" : "bad", note:"🟢 30 فأكثر • 🟡 0–29.9 • 🔴 سالب (المنتقدون أكثر من المروّجين)" },
+  rr:{ label:"نسبة الاستجابة", unit:"%", d:2, good:v=> v>=5 ? "ok" : v>=2.5 ? "mid" : "bad", note:"🟢 5% فأكثر • 🟡 2.5–4.99% • 🔴 أقل من 2.5% — نسبة المستجيبين إلى المراجعين" },
+  visits:{ label:"عدد المراجعين", unit:"", d:0, good:()=> "", note:"" },
+  resp:{ label:"عدد المستجيبين", unit:"", d:0, good:()=> "", note:"" }
+};
+function pxReport(){ return typeof PX_IND!=="undefined" ? PX_IND : null; }
+function pxLast(arr){ for(let i=arr.length-1;i>=0;i--) if(arr[i]!=null) return i; return -1; }
+function pxFmt(v, m){ const M = PX_METRICS[m]; if(v==null) return "—"; return (M.d ? indNum(v, M.d) : ibN(v)) + M.unit; }
+function pxSpark(vals, cls){
+  const pts = vals.map((v,i)=> v==null ? null : [i, v]).filter(Boolean); if(pts.length<2) return "";
+  const xs = vals.length-1, mn = Math.min(...pts.map(p=>p[1])), mx = Math.max(...pts.map(p=>p[1])), rg = (mx-mn)||1;
+  const P = pts.map(([i,v])=> [(xs ? (xs-i)/xs : 0)*96+2, 22-(v-mn)/rg*18]);
+  return `<svg class="px-spark ${cls||""}" viewBox="0 0 100 26" preserveAspectRatio="none"><polyline points="${P.map(p=>p.map(n=>n.toFixed(1)).join(",")).join(" ")}"/>${P.length ? `<circle cx="${P[P.length-1][0].toFixed(1)}" cy="${P[P.length-1][1].toFixed(1)}" r="2.6"/>` : ""}</svg>`;
+}
+function pxAvg(a){ const v = a.filter(x=>x!=null); return v.length ? v.reduce((s,x)=>s+x,0)/v.length : null; }
+function renderPx(){
+  const box = document.getElementById("refPxView"); if(!box) return;
+  const r = pxReport();
+  if(!r){ box.innerHTML = `<div class="empty-note">لم تُحمَّل بيانات تجربة المريض بعد.</div>`; return; }
+  const F = r.facilities, G = r.gov, per = r.periods;
+  const li = pxLast(G.visits), pi = PX_STATE.period==null ? li : PX_STATE.period;
+  const views = [["sum","نظرة عامة"],["fac","المؤسسات الصحية"],["cmp","مقارنة 2025 و2026"],["goals","أهداف المشروع 2027"]];
+  let h = `<div class="org-card ind-src"><div><b style="color:#0D2B47;">😊 ${escapeHtml(r.title)}</b><div class="note-meta">${r.sources.map(escapeHtml).join(" • ")} • آخر فترة: ${per[li]} ${r.year}</div></div></div>
+    <div class="ind-views">${views.map(v=>`<button class="ind-view ${PX_STATE.view===v[0]?"active":""}" data-pxv="${v[0]}">${v[1]}</button>`).join("")}</div>`;
+  if(PX_STATE.view==="sum"){
+    const npsL = F.map(f=> f.nps[li]).filter(v=>v!=null), negN = F.filter(f=> f.nps[li]!=null && f.nps[li]<0);
+    const satD = G.sat2026[li]!=null && G.sat2025[li]!=null ? G.sat2026[li]-G.sat2025[li] : null;
+    h += `<div class="ind-kpis">
+      ${indKpi("الرضا العام للمحافظة", indNum(G.sat2026[li],1)+"%", `${per[li]} • ${satD==null ? "" : (satD>=0?"+":"") + indNum(satD,1) + " نقطة عن 2025"}`)}
+      ${indKpi("متوسط الرضا 2026", indNum(pxAvg(G.sat2026),1)+"%", `مقابل ${indNum(pxAvg(G.sat2025.slice(0, pxLast(G.sat2026)+1)),1)}% للفترات نفسها 2025`)}
+      ${indKpi("المراجعون", ibN(G.visits[li]), `${per[li]} • ${ibN(G.visits.reduce((a,b)=>a+(b||0),0))} منذ بداية ${r.year}`)}
+      ${indKpi("المستجيبون للاستبيان", ibN(G.resp[li]), `ارتفع من ${ibN(G.resp[0])} في ${per[0]}`)}
+      ${indKpi("نسبة الاستجابة", indNum(G.rr[li],2)+"%", `كانت ${indNum(G.rr[0],2)}% في ${per[0]}`)}
+      ${indKpi("صافي الترويج (متوسط المؤسسات)", indNum(pxAvg(npsL),1), `${negN.length} مؤسسات بصافي سالب`)}
+    </div>
+    <div class="ind-h">اتجاه الرضا العام للمحافظة <span class="note-meta">2025 مقابل 2026 لكل فترة</span></div>
+    <div class="px-pair">${per.map((p,i)=>`<div class="px-pc"><div class="px-bars"><i class="y25" style="height:${G.sat2025[i]==null?0:(G.sat2025[i]-60)/40*100}%" title="2025: ${G.sat2025[i]??"—"}%"><em>${G.sat2025[i]==null?"":indNum(G.sat2025[i],1)}</em></i><i class="y26" style="height:${G.sat2026[i]==null?0:(G.sat2026[i]-60)/40*100}%" title="2026: ${G.sat2026[i]??"—"}%"><em>${G.sat2026[i]==null?"":indNum(G.sat2026[i],1)}</em></i></div><small>${p}</small></div>`).join("")}</div>
+    <div class="ind-legend" style="margin:-4px 0 14px;"><span><i style="background:#9FB6C8"></i>2025</span><span><i style="background:#2F7F86"></i>2026</span><span class="note-meta">المحور يبدأ من 60%</span></div>
+    <div class="ind-h">مؤشرات تستحق الانتباه عند تحديد الأولويات <span class="note-meta">${per[li]} ${r.year}</span></div>
+    <div class="ind-flags">${pxFlags(r, li).map(f=>`<div class="ind-flag"><b>${f[0]}</b><div class="gov" style="font-size:13px;color:#33475B;line-height:1.8;margin-top:4px;">${f[1]}</div></div>`).join("")}</div>`;
+  }else if(PX_STATE.view==="fac"){
+    const M = PX_METRICS[PX_STATE.metric];
+    const list = F.filter(f=> !PX_STATE.type || f.type===PX_STATE.type).map(f=>({ f, v: f[PX_STATE.metric][pi], pv: pi>0 ? f[PX_STATE.metric][pi-1] : null })).sort((a,b)=> (b.v??-1e9) - (a.v??-1e9));
+    const isPct = PX_STATE.metric==="sat" || PX_STATE.metric==="rr" || PX_STATE.metric==="nps";
+    h += `<div class="px-ctl"><select id="pxMetric" class="org-select">${Object.entries(PX_METRICS).map(([k,x])=>`<option value="${k}" ${k===PX_STATE.metric?"selected":""}>${x.label}</option>`).join("")}</select>
+      <select id="pxPeriod" class="org-select">${per.map((p,i)=> G.visits[i]==null ? "" : `<option value="${i}" ${i===pi?"selected":""}>${p} ${r.year}</option>`).join("")}</select>
+      <div class="ind-views" style="margin:0;">${[["","الكل"],["h","المستشفيات"],["c","المراكز الصحية"]].map(([k,l])=>`<button class="ind-view ${PX_STATE.type===k?"active":""}" data-pxt="${k}">${l}</button>`).join("")}</div></div>
+    ${M.note ? `<div class="note-meta" style="margin:-4px 0 8px;">${M.note}</div>` : ""}
+    <div class="ind-tbl-wrap"><table class="ind-tbl px-tbl"><thead><tr><th>#</th><th>المؤسسة</th><th>${M.label}</th><th>التغير عن الفترة السابقة</th><th>الاتجاه ${r.year}</th>${PX_STATE.metric==="sat" ? "<th>الفترة نفسها 2025</th>" : ""}</tr></thead><tbody>
+    ${list.map((x,i)=>{ const cls = x.v==null ? "" : M.good(x.v); const d = x.v!=null && x.pv!=null ? x.v - x.pv : null; const s25 = x.f.sat2025[pi];
+      return `<tr><td>${i+1}</td><td style="text-align:start;font-weight:700;">${escapeHtml(x.f.name)} <small class="note-meta">${x.f.type==="h" ? "مستشفى" : "مركز"}</small></td>
+      <td><b class="px-v ${cls}">${pxFmt(x.v, PX_STATE.metric)}</b></td>
+      <td>${d==null ? "—" : `<span style="color:${d>0?"#1E7A3D":d<0?"#B3202E":"#566476"};font-weight:700;">${d>0?"▲ +":d<0?"▼ ":""}${isPct ? indNum(d, M.d) + (PX_STATE.metric==="nps" ? "" : " نقطة") : ibN(d)}</span>`}</td>
+      <td>${pxSpark(x.f[PX_STATE.metric], cls)}</td>${PX_STATE.metric==="sat" ? `<td>${s25==null ? "—" : indNum(s25,1)+"%"}</td>` : ""}</tr>`; }).join("")}
+    </tbody></table></div>`;
+  }else if(PX_STATE.view==="cmp"){
+    const n = pxLast(G.sat2026)+1;
+    const rows = F.map(f=>{ const a = pxAvg(f.sat2025.slice(0,n)), b = pxAvg(f.sat.slice(0,n)); return { f, a, b, d: a!=null && b!=null ? b-a : null }; }).sort((x,y)=> (y.d??-1e9)-(x.d??-1e9));
+    h += `<div class="ind-h">متوسط الرضا العام: 2025 مقابل 2026 <span class="note-meta">للفترات نفسها (${per[0]} – ${per[n-1]})</span></div>
+    <div class="ind-tbl-wrap"><table class="ind-tbl px-tbl"><thead><tr><th>المؤسسة</th><th>2025</th><th>2026</th><th>التغير</th></tr></thead><tbody>
+    <tr style="background:#F2F6FA;font-weight:800;"><td style="text-align:start;">المحافظة</td><td>${indNum(pxAvg(G.sat2025.slice(0,n)),1)}%</td><td>${indNum(pxAvg(G.sat2026.slice(0,n)),1)}%</td><td>${ibChange(pxAvg(G.sat2025.slice(0,n)), pxAvg(G.sat2026.slice(0,n)), true)}</td></tr>
+    ${rows.map(x=>`<tr><td style="text-align:start;font-weight:700;">${escapeHtml(x.f.name)}</td><td>${x.a==null?"—":indNum(x.a,1)+"%"}</td><td><b class="px-v ${x.b==null?"":PX_METRICS.sat.good(x.b)}">${x.b==null?"—":indNum(x.b,1)+"%"}</b></td><td>${x.d==null ? (x.a==null ? `<span class="note-meta">لا بيانات 2025</span>` : "—") : ibChange(x.a, x.b, true)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="note-meta" style="margin-top:6px;">قيم المحافظة من تقرير نسبة الرضا الرسمي؛ وقيم المؤسسات لعام 2026 من تقارير تجربة المريض كل شهرين.</div>`;
+  }else{
+    h += `<div class="ind-h">الأهداف الاستراتيجية والنتائج لمشروع تجربة المريض — محافظة شمال الشرقية 2027</div>
+    ${r.goals2027.map((g,i)=>`<div class="org-card px-goal"><div class="px-gh"><span class="org-goal-n">${i+1}</span><b>${escapeHtml(g.title)}</b><span class="note-meta">${g.krs.length} نتائج</span></div>
+      <ol>${g.krs.map(k=>`<li><span>${escapeHtml(k.name)}</span>${k.target ? `<em>${escapeHtml(k.target)}</em>` : `<em class="nt">بلا مستهدف محدد</em>`}</li>`).join("")}</ol></div>`).join("")}
+    <div class="note-meta">يمكن للدائرة المعنية إدخال هذه الأهداف في «أهداف الدائرة» بعد تحديد المستهدفات الرقمية للنتائج التي بلا مستهدف.</div>`;
+  }
+  box.innerHTML = h;
+  box.querySelectorAll("[data-pxv]").forEach(b=> b.onclick = ()=>{ PX_STATE.view = b.dataset.pxv; renderPx(); });
+  box.querySelectorAll("[data-pxt]").forEach(b=> b.onclick = ()=>{ PX_STATE.type = b.dataset.pxt; renderPx(); });
+  const ms = document.getElementById("pxMetric"); if(ms) ms.onchange = ()=>{ PX_STATE.metric = ms.value; renderPx(); };
+  const ps = document.getElementById("pxPeriod"); if(ps) ps.onchange = ()=>{ PX_STATE.period = Number(ps.value); renderPx(); };
+}
+function pxFlags(r, li){
+  const F = r.facilities, nm = a=> a.map(x=> `${escapeHtml(x.f.name)} (${x.t})`).join("، ");
+  const by = (k, asc)=> F.filter(f=> f[k][li]!=null).map(f=>({ f, v:f[k][li] })).sort((a,b)=> asc ? a.v-b.v : b.v-a.v);
+  const neg = by("nps", true).filter(x=> x.v<0).map(x=>({ ...x, t: indNum(x.v,1) }));
+  const lowS = by("sat", true).slice(0,3).map(x=>({ ...x, t: indNum(x.v,1)+"%" }));
+  const lowR = by("rr", true).slice(0,3).map(x=>({ ...x, t: indNum(x.v,2)+"%" }));
+  const n = li+1;
+  const dec = F.map(f=>{ const a = pxAvg(f.sat2025.slice(0,n)), b = pxAvg(f.sat.slice(0,n)); return { f, d: a!=null && b!=null ? b-a : null }; }).filter(x=> x.d!=null && x.d<=-3).sort((a,b)=> a.d-b.d).map(x=>({ ...x, t: indNum(x.d,1)+" نقطة" }));
+  const top = by("sat").slice(0,3).map(x=>({ ...x, t: indNum(x.v,1)+"%" }));
+  return [
+    ["🔴 صافي ترويج سالب", neg.length ? nm(neg) : "لا توجد مؤسسات بصافي سالب."],
+    ["⬇️ أدنى رضا عام", nm(lowS)],
+    ["📉 تراجع الرضا عن 2025 بثلاث نقاط فأكثر", dec.length ? nm(dec) : "لا يوجد."],
+    ["📮 أدنى نسبة استجابة", nm(lowR) + " — الهدف 2 في مشروع 2027: رفع الاستجابة عبر تطبيق الشفاء"],
+    ["🌟 الأعلى رضا (ممارسات يُستفاد منها)", nm(top)]
+  ];
+}
 function renderIbra(){
   const box = document.getElementById("refIbraView"); if(!box) return;
   const r = ibraReport();
@@ -17396,7 +17607,9 @@ function renderSecGoals(){
     </div>
     ${okrDelegStripHTML(secs)}
     ${all.length ? `<div class="ind-views" style="margin-bottom:12px;"><button type="button" class="ind-view ${ICH_UI.view==="chart"?"active":""}" data-ichv="chart">📊 العرض التفاعلي</button><button type="button" class="ind-view ${ICH_UI.view==="table"?"active":""}" data-ichv="table">🗂️ جدول الأهداف والنتائج</button></div>` : ""}
-    ${all.length && ICH_UI.view==="chart" ? `<div class="pr-card" style="margin-bottom:16px;"><div class="pr-card-h"><b>نسب أداء أهداف ${secs.length===1 ? "القسم" : "الأقسام"}</b><span class="note-meta">مرّر على الهدف لعرض تفاصيله ونتائجه • اضغط لفتحه</span></div>${ichRowsHTML(secs.flatMap(x=> okrSecGoals(x.id, y).map(p=> p._shared ? p : { ...p, _for: x.id })).filter((p,i,arr)=> arr.findIndex(z=>z.code===p.code && z._for===p._for)===i))}</div>` : ""}
+    ${(all.length || (secs.length===1 && allSecs.length>1 && r!=="pm")) && ICH_UI.view==="chart" ? `<div class="pr-card" style="margin-bottom:16px;"><div class="pr-card-h"><b>نسب أداء أهداف ${secs.length===1 ? escapeHtml(secs[0].name) : "الأقسام"}</b><span class="note-meta">مرّر على الهدف لعرض تفاصيله ونتائجه • اضغط لفتحه</span></div>
+      ${r!=="pm" && allSecs.length>1 ? `<div class="ich-secf"><button type="button" class="${secs.length>1 ? "on" : ""}" data-ichsec="">كل الأقسام <b>${allSecs.reduce((t,x)=> t + okrSecGoals(x.id, y).length, 0)}</b></button>${allSecs.map(x=>{ const n = okrSecGoals(x.id, y).length; return `<button type="button" class="${secs.length===1 && secs[0].id===x.id ? "on" : ""}${n ? "" : " empty"}" data-ichsec="${x.id}">${escapeHtml(x.name)} <b>${n}</b></button>`; }).join("")}</div>` : ""}
+      ${!all.length ? `<div class="empty-note">لا توجد أهداف لهذا القسم في ${okrYLabel(y)}.</div>` : ""}${all.length ? ichRowsHTML(secs.flatMap(x=> okrSecGoals(x.id, y).map(p=> p._shared ? p : { ...p, _for: x.id })).filter((p,i,arr)=> arr.findIndex(z=>z.code===p.code && z._for===p._for)===i)) : ""}</div>` : ""}
     ${ICH_UI.view==="chart" && all.length ? "" : (secs.length ? secs.map(x=>{ const g = okrSecGoals(x.id, y); const sm = okrAggregate(g.map(okrGoalMetrics)); const heads = ALL_PROJECT_MANAGERS.filter(pm=> pm.role==="head" && pm.sectionId===x.id).map(pm=>pm.name);
       return `<section class="okr-dept"><div class="okr-dept-h"><b>🏷️ ${escapeHtml(x.name)}</b><span class="note-meta">رئيس القسم: ${heads.length ? heads.map(escapeHtml).join("، ") : "—"} • الإنجاز ${sm.noData ? "—" : sm.actual + "%"}</span>${okrSecWeightWarn(x.id, y)}
         ${canAddFor(x.id) ? `<button type="button" class="pr-tag-btn" style="margin-inline-start:auto;padding:6px 12px;font-size:13px;" data-secg-add="${x.id}">＋ إضافة هدف للقسم</button>` : ""}</div>
@@ -17411,6 +17624,7 @@ function renderSecGoals(){
   box.querySelectorAll("[data-secg-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.secgYear); renderSecGoals(); });
   const ds = document.getElementById("secgDept"); if(ds) ds.onchange = e=>{ SECG_UI.dept = e.target.value; SECG_UI.sec = ""; renderSecGoals(); };
   const ss = document.getElementById("secgSec"); if(ss) ss.onchange = e=>{ SECG_UI.sec = e.target.value; renderSecGoals(); };
+  box.querySelectorAll("[data-ichsec]").forEach(b=> b.onclick = ()=>{ SECG_UI.sec = b.dataset.ichsec; renderSecGoals(); });
   box.querySelectorAll("[data-secg-add]").forEach(b=> b.onclick = ()=>{
     openOkrGoalModal(deptId, y, null, renderSecGoals, { sec:true, sectionId: b.dataset.secgAdd });
   });
@@ -17440,7 +17654,8 @@ function boardRing(pct, size){
 function boardCards(items){
   // items: [{ title, sub, pct }]
   const sorted = [...items].sort((a,b)=> (b.pct==null?-1:b.pct) - (a.pct==null?-1:a.pct));
-  return `<div class="bd-grid">${sorted.map((x,i)=>`<div class="bd-card${x.pct==null?" nod":""}"><span class="bd-rank">${i+1}</span>${boardRing(x.pct)}<div class="bd-t">${escapeHtml(x.title)}${x.medals ? ` ${x.medals}` : ""}</div>${x.sub ? `<div class="bd-s">${x.sub}</div>` : ""}${x.delta || ""}</div>`).join("")}</div>`;
+  return `<div class="bd-grid">${sorted.map((x,i)=>{ const tag = x.sec ? "button" : "div";
+    return `<${tag} ${x.sec ? `type="button" data-bd-sec="${x.sec}" title="عرض أهداف القسم"` : ""} class="bd-card${x.sec ? " bd-click" : ""}${x.pct==null?" nod":""}"><span class="bd-rank">${i+1}</span>${boardRing(x.pct)}<div class="bd-t">${escapeHtml(x.title)}${x.medals ? ` ${x.medals}` : ""}</div>${x.sub ? `<div class="bd-s">${x.sub}</div>` : ""}${x.delta || ""}${x.sec ? `<div class="bd-go">عرض أهداف القسم ←</div>` : ""}</${tag}>`; }).join("")}</div>`;
 }
 function boardKrStats(goals){
   const krs = goals.flatMap(p=> okrKRs(p));
@@ -17489,7 +17704,7 @@ function renderPerfBoard(){
       + boardSummary(`إنجاز ${escapeHtml(deptName(deptId))} ${badgeChipsFor(y, deptId, null)}`, m, goals, `${okrYLabel(y)} • مرجّح بأوزان أهداف الدائرة • ${secs.length} أقسام`, sn=> (sn.depts||{})[deptId])
       + `<h2 class="bd-h">🏷️ ترتيب الأقسام حسب نسبة الإنجاز</h2>` + (secs.length ? boardCards(secs.map(x=>{ const g = okrSecGoals(x.id, y); const sm = okrAggregate(g.map(okrGoalMetrics)); const heads = ALL_PROJECT_MANAGERS.filter(pm=> pm.role==="head" && pm.sectionId===x.id).map(pm=>pm.name);
           const live = sm.noData ? null : sm.actual;
-          return { title:x.name, sub:`${g.length} أهداف${heads.length ? " • 👤 " + escapeHtml(heads.join("، ")) : ""}`, pct: live, medals: badgeChipsFor(y, null, x.id), delta: deltaVsLast(y, sn=> (sn.sections||{})[x.id], live) }; })) : `<div class="empty-note">لا توجد أقسام مسجّلة.</div>`)
+          return { title:x.name, sub:`${g.length} أهداف${heads.length ? " • 👤 " + escapeHtml(heads.join("، ")) : ""}`, pct: live, medals: badgeChipsFor(y, null, x.id), delta: deltaVsLast(y, sn=> (sn.sections||{})[x.id], live), sec: x.id }; })) : `<div class="empty-note">لا توجد أقسام مسجّلة.</div>`)
       + `<h2 class="bd-h">🏅 ترتيب أهداف الدائرة حسب نسبة الإنجاز</h2>` + (goals.length ? boardCards(goals.map(p=>({ title:p.name, sub:`${okrGoalLabel(p)} • الوزن ${Number(p.weight)||0}% • ${okrKRs(p).length} نتائج`, pct: okrGoalMetrics(p).noData ? null : okrGoalMetrics(p).actual }))) : `<div class="empty-note">لا توجد أهداف للدائرة في ${okrYLabel(y)}.</div>`)
       + `<h2 class="bd-h">🎯 ترتيب النتائج الرئيسية للدائرة</h2>` + (goals.some(p=>okrKRs(p).length) ? boardKrCards(goals) : `<div class="empty-note">لا توجد نتائج رئيسية بعد.</div>`);
   }else{
@@ -17509,6 +17724,7 @@ function renderPerfBoard(){
   box.querySelectorAll("[data-bd-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.bdYear); renderPerfBoard(); });
   box.querySelectorAll("[data-bd-dept]").forEach(b=> b.onclick = ()=>{ BOARD_UI.dept = b.dataset.bdDept; renderPerfBoard(); window.scrollTo(0,0); document.body.scrollTop = 0; });
   const back = document.getElementById("bdBack"); if(back) back.onclick = ()=>{ BOARD_UI.dept = ""; renderPerfBoard(); };
+  box.querySelectorAll("[data-bd-sec]").forEach(b=> b.onclick = ()=>{ const sec = getSection(b.dataset.bdSec); SECG_UI.sec = b.dataset.bdSec; ICH_UI.view = "chart"; openSecGoals(sec ? sec.deptId : undefined); window.scrollTo(0,0); document.body.scrollTop = 0; });
 }
 
 /* ==================== اللقطات الربعية والأوسمة ومساعد SMART ==================== */
@@ -17861,6 +18077,7 @@ function showRefTab(tabId){
   if(tabId==="refTabInd"){ initHealthInd(); renderHealthInd(); }
   if(tabId==="refTabPrio") renderPriorities();
   if(tabId==="refTabIbra") renderIbra();
+  if(tabId==="refTabPx") renderPx();
 }
 REF_TABS.forEach(([t])=> document.getElementById(t).onclick = ()=> showRefTab(t));
 
