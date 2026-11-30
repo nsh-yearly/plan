@@ -781,6 +781,23 @@ body.shell-on .dg-topbar{display:none !important;}
 .ij-table tr.ij-act td{background:#FAFBFC;font-size:13px;padding:8px 10px;color:#33475B;}
 .ij-table tr.ij-act td.ij-kname{padding-inline-start:28px;}
 .ij-actdot{color:#2F7F86;margin-inline-end:6px;}
+.ij-table tr.ij-actrow td{padding:0 10px 12px;background:#fff;}
+.ij-acts{border:1px solid #DCEAEE;background:#F6FAFB;border-radius:12px;padding:8px 12px;margin-inline-start:18px;}
+.ij-acts-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#566476;margin-bottom:4px;}
+.ij-acts-h b{color:#1E5A60;font-size:13.5px;}
+.ij-acts-btn{margin-inline-start:auto;border:1.5px solid #2F7F86;background:#fff;color:#1E5A60;border-radius:999px;padding:3px 14px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;}
+.ij-acts-btn:hover{background:#2F7F86;color:#fff;}
+.ij-ai{display:grid;grid-template-columns:minmax(0,1fr) 190px 150px 96px;gap:10px;align-items:center;padding:7px 0;border-top:1px dashed #D7E4EA;font-size:13px;text-align:start;}
+.ij-ai-n{font-weight:700;color:#0D2B47;line-height:1.5;}
+.ij-ai-n small{display:block;font-weight:600;color:#6B7A8A;font-size:11.5px;}
+.ij-ai-d{color:#566476;font-size:12px;white-space:nowrap;}
+.ij-ai-p{display:flex;align-items:center;gap:6px;}
+.ij-ai-p i{flex:1;height:8px;background:#E3EAF0;border-radius:6px;overflow:hidden;display:block;}
+.ij-ai-p i b{display:block;height:100%;border-radius:6px;}
+.ij-ai-p span{font-weight:800;font-size:12px;min-width:36px;text-align:center;color:#33475B;}
+.ij-ai .ij-tag{justify-self:start;}
+.ij-tag.run{background:#EEF5FB;color:#1D6FAD;}
+@media (max-width:700px){ .ij-acts{margin-inline-start:0;position:sticky;right:0;width:calc(100vw - 74px);} .ij-ai{grid-template-columns:1fr auto;gap:4px 10px;} .ij-ai-n,.ij-ai-d{grid-column:1/-1;} .ij-acts-btn{margin-inline-start:0;} }
 .ij-muted{color:#8593A3 !important;}
 .ij-table tr.ij-cm td{text-align:start;white-space:normal;background:#E7F7F6;color:#1B2733;font-size:13.5px;padding:10px 12px;}
 .ij-tag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;background:#EEF2F7;color:#566476;}
@@ -15559,7 +15576,7 @@ function prioAwaitingMe(){
 }
 function prioReturnedToMe(){ return PRIORITIES.filter(p=> prioIsOwner(p) && prioStatus(p)==="returned"); }
 function projectsOfPriority(pid){
-  if(OKR_MODE) return PROGRAMS.filter(p=> Array.isArray(p.priorityIds) && p.priorityIds.includes(pid)).map(p=>({ ...p, id:p.code, projectName:p.name }));
+  if(OKR_MODE) return [...PROGRAMS, ...SEC_GOALS].filter(p=> Array.isArray(p.priorityIds) && p.priorityIds.includes(pid)).map(p=>({ ...p, id:p.code, projectName: (p.sectionId ? "🏷️ " + sectionName(p.sectionId) + ": " : "") + p.name }));
   return ALL_PROJECTS.filter(pr=> Array.isArray(pr.priorityIds) && pr.priorityIds.includes(pid));
 }
 function setItemPriorities(item, ids){ if(OKR_MODE) return okrSaveGoal(item.code || item.id, { priorityIds: ids }); return updateProject(item.id, { priorityIds: ids }); }
@@ -15994,8 +16011,22 @@ function openPriorityDetail(id, dopts){
       ${projs.length ? projs.map(pr=>`<div class="pr-proj">📌 <span style="flex:1;">${escapeHtml(pr.projectName)} <span class="note-meta">— ${escapeHtml(deptName(pr.deptId))} • ${pr.year}</span></span>${metricsChipHTML(OKR_MODE ? programMetrics(pr) : projectMetrics(pr), true)}</div>`).join("") : `<div class="note-meta">لم يُربط بها أي هدف بعد.</div>`}
       ${can || (currentRole()==="manager" && prioIsPartner(p, myDeptIdForPrio())) ? `<button class="pr-btn" id="pdLink" style="margin-top:10px;">🔗 ربط أهداف ${can && currentRole()==="admin" ? "الدائرة" : "دائرتي"} بهذه الأولوية</button>` : ""}
     </div>
-    ${(()=>{ const md = currentRole()==="admin" ? p.deptId : myDeptIdForPrio(); const ok = OKR_MODE && md && p.status==="published" && (currentRole()==="admin" || (currentRole()==="manager" && (p.deptId===md || prioIsPartner(p, md))));
-      return ok ? `<div class="pr-sec" style="background:#F0F7F8;border-color:#BFE0E3;"><div class="pr-sec-h"><b>🎯 تحويل الأولوية إلى هدف${p.deptId!==md ? " لدائرتي" : " للدائرة"}</b></div><div class="note-meta" style="margin-bottom:8px;">يُفتح نموذج هدف جديد بعنوان الأولوية ومرتبطًا بها وباتجاهاتها الاستراتيجية، فتكمل الوزن والنتائج الرئيسية.</div><button class="pr-btn pri" id="pdToGoal" data-dept="${md}">🎯 جعل الأولوية هدفًا</button></div>` : ""; })()}
+    ${(()=>{ const pst = prioStatus(p); if(!OKR_MODE || (pst!=="published" && pst!=="pending_mgr")) return "";
+      const r = currentRole(), md = r==="admin" ? p.deptId : myDeptIdForPrio();
+      // المنشورة: للجميع حسب الصلاحية • بعد اعتماد رئيس القسم (عند مدير الدائرة): لقسمها ولمدير دائرتها وقسم التخطيط
+      const canDept = md && (r==="admin" || (r==="manager" && (p.deptId===md || (pst==="published" && prioIsPartner(p, md)))));
+      const me = r==="pm" ? okrMyHeadRec() : null;
+      const pmSec = me && me.sectionId && me.deptId===p.deptId && okrIsEntrantOf(me.sectionId) && (pst==="published" || p.sectionId===me.sectionId) ? me.sectionId : "";
+      const secs = canDept ? sectionsOfDept(md) : [];
+      if(!canDept && !pmSec) return "";
+      const defSec = secs.some(x=>x.id===p.sectionId) ? p.sectionId : (secs[0]||{}).id;
+      return `<div class="pr-sec" style="background:#F0F7F8;border-color:#BFE0E3;"><div class="pr-sec-h"><b>🎯 تحويل الأولوية إلى هدف</b></div>
+        <div class="note-meta" style="margin-bottom:8px;">يُفتح نموذج هدف جديد بعنوان الأولوية ومرتبطًا بها${canDept ? " وباتجاهاتها الاستراتيجية" : ""}، فتكمل الوزن والنتائج الرئيسية.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        ${canDept ? `<button class="pr-btn pri" id="pdToGoal" data-dept="${md}">🏢 هدفًا ${p.deptId!==md ? "لدائرتي" : "للدائرة"}</button>` : ""}
+        ${canDept && secs.length ? `<span class="note-meta">أو</span><select id="pdSecSel" class="org-select" style="max-width:240px;">${secs.map(x=>`<option value="${x.id}" ${x.id===defSec?"selected":""}>${escapeHtml(x.name)}</option>`).join("")}</select><button class="pr-btn" id="pdToSecGoal" data-dept="${md}">🏷️ هدفًا للقسم المختار</button>` : ""}
+        ${pmSec ? `<button class="pr-btn pri" id="pdToSecGoal" data-dept="${p.deptId}" data-sec="${pmSec}">🏷️ هدفًا لقسمي — ${escapeHtml(sectionName(pmSec))}</button>` : ""}
+        </div></div>`; })()}
     ${prioPartnersSectionHTML(p)}
     <div class="pr-sec"><div class="pr-sec-h"><b>وضع المعالجة</b></div>
       ${can ? `<select id="pdOutcome" class="org-select">${Object.entries(PRIO_OUTCOMES).map(([k,v])=>`<option value="${k}" ${(p.outcome||"open")===k?"selected":""}>${v}</option>`).join("")}</select>
@@ -16016,6 +16047,13 @@ function openPriorityDetail(id, dopts){
     const dId = tg.dataset.dept;
     const after = ()=>{ if(currentRole()==="manager"){ roleScreenThen("managerScreen","mgrTabInput")(); } else openOkrAdmin(); };
     openOkrGoalModal(dId, p.year, null, after, { prefill:{ name:p.title, dirs:(p.directionIds||[]), prios:[p.id], fromPrio:p.title } });
+  };
+  const tsg = ov.querySelector("#pdToSecGoal");
+  if(tsg) tsg.onclick = ()=>{
+    const dId = tsg.dataset.dept, sid = tsg.dataset.sec || (ov.querySelector("#pdSecSel")||{}).value;
+    if(!sid) return;
+    const after = ()=>{ SECG_UI.sec = currentRole()==="pm" ? "" : sid; ICH_UI.view = "table"; openSecGoals(dId); };
+    openOkrGoalModal(dId, p.year, null, after, { sec:true, sectionId: sid, prefill:{ name:p.title, prios:[p.id], fromPrio:p.title } });
   };
   if(dopts.focusPartner){
     const row = ov.querySelector(`[data-partrow="${dopts.focusPartner}"]`);
@@ -16760,10 +16798,19 @@ function okrGoalCardHTML(p, ctx){
     const last = (k.comments||[]).slice(-1)[0];
     const acts = k.activities||[];
     const col = a.done ? "#1E7A3D" : a.late ? "#B3202E" : "#237EC2";
-    const actRows = acts.map(x=>{ const late = x.end && okrToday()>okrDate(x.end) && !x.done && (Number(x.progress)||0)<100;
-      return `<tr class="ij-act"><td class="ij-kname"><span class="ij-actdot">▸</span>${escapeHtml(x.name||"")}${late ? ` <span class="ij-tag late">متأخر</span>` : ""}</td>
-        <td colspan="2" class="ij-muted">نشاط</td><td colspan="3" class="ij-muted">${x.start||x.end ? `${okrFmtDate(x.start)} ← ${okrFmtDate(x.end)}` : "—"}</td>
-        <td>${x.done ? 100 : (Number(x.progress)||0)}%</td><td>${x.done ? `<span class="ij-tag ok">تم التنفيذ</span>` : `<span class="ij-tag">لم يُنفَّذ</span>`}</td><td></td></tr>`; }).join("");
+    // لوحة الأنشطة تحت كل نتيجة: قائمة مقروءة (اسم • فترة • شريط تقدم • حالة) مع زر إضافة واضح
+    const canActs = !ctx.readOnly && (okrCanEditGoal(p) || (!!p.assigned && okrCanProgressKr(p, k)));
+    const doneN = acts.filter(x=> x.done || (Number(x.progress)||0)>=100).length;
+    const actItem = x=>{ const pr = x.done ? 100 : Math.max(0, Math.min(100, Number(x.progress)||0)); const late = x.end && okrToday()>okrDate(x.end) && pr<100;
+      const stc = pr>=100 ? ["ok","تم التنفيذ"] : late ? ["late","متأخر"] : pr>0 ? ["run","جارٍ التنفيذ"] : ["", "لم يبدأ"];
+      return `<div class="ij-ai"><div class="ij-ai-n">${escapeHtml(x.name||"")}${x.owner ? `<small>👤 ${escapeHtml(x.owner)}</small>` : ""}</div>
+        <div class="ij-ai-d">${x.start||x.end ? `📅 ${escapeHtml(okrFmtDate(x.start)||"—")} ← ${escapeHtml(okrFmtDate(x.end)||"—")}` : `<span class="ij-muted">بلا تواريخ</span>`}</div>
+        <div class="ij-ai-p"><i><b style="width:${pr}%;background:${pr>=100?"#1E7A3D":late?"#B3202E":"#237EC2"}"></b></i><span>${pr}%</span></div>
+        <span class="ij-tag ${stc[0]}">${stc[1]}</span></div>`; };
+    const actRows = acts.length || canActs ? `<tr class="ij-actrow"><td colspan="9"><div class="ij-acts">
+        <div class="ij-acts-h"><b>🗂️ أنشطة النتيجة</b>${acts.length ? `<span>${acts.length} ${acts.length===1?"نشاط":"أنشطة"} • منفّذ ${doneN}</span>` : `<span>لا توجد أنشطة بعد</span>`}
+          <button type="button" class="ij-acts-btn" data-okr-acts="${p.code}|${i}">${canActs ? (acts.length ? "✎ إدارة الأنشطة" : "＋ إضافة نشاط") : "عرض التفاصيل"}</button></div>
+        ${acts.map(actItem).join("")}</div></td></tr>` : "";
     return `<tr class="ij-kr">
       <td class="ij-kname">${escapeHtml(k.name||"")}${!p._sec && k.src ? (()=>{ const r = krSrcOf(k); return r && r.g ? ` <span class="ij-tag lnk" title="${escapeAttr(okrGoalLabel(r.g) + ": " + r.g.name)}">🔗 ${escapeHtml(sectionName(r.g.sectionId))} — ${k.srcAuto ? "تلقائي" : "يدوي"}</span>` : ` <span class="ij-tag late">🔗 مصدر غير موجود</span>`; })() : ""}${p._sec && krFeedsOf(p.code, k.id).length ? ` <span class="ij-tag lnk" title="تُحتسب في إنجاز الدائرة">⬆️ تغذّي نتيجة الدائرة</span>` : ""}${p._sec && secPartners(p).some(x=>x.status==="active") ? ` <span class="ij-tag" title="القسم المسؤول عن تحديث النتيجة">🏷️ ${escapeHtml(sectionName(krOwnerSection(p,k)))}</span>` : ""}${a.exceeded ? ` <span class="ij-tag ex">تجاوز العالي</span>` : ""}${a.late ? ` <span class="ij-tag late">متأخرة</span>` : ""}</td>
       <td>${Number(k.weight)||0} %</td><td>${KR_TYPES[k.type]||"—"}</td>
@@ -16772,7 +16819,7 @@ function okrGoalCardHTML(p, ctx){
       <td><span class="ij-pct" style="color:${col};">${a.pct==null ? "—" : a.pct + "%"}</span></td>
       <td class="ij-btns">
         ${(ctx.readOnly ? false : okrCanProgressKr(p, k)) ? `<button type="button" class="ij-ibtn" data-okr-prog="${p.code}|${i}" title="تحديث الأداء الفعلي">📈</button>` : ""}
-        <button type="button" class="ij-ibtn" data-okr-acts="${p.code}|${i}" title="الأنشطة">🗂️${acts.length ? `<small>${acts.length}</small>` : ""}</button>
+
       </td></tr>
       ${actRows}
       ${last ? `<tr class="ij-cm"><td colspan="9">التعليق ( ${escapeHtml(okrFmtDate(last.at))} ) : -(${escapeHtml(last.by||"")})- ${escapeHtml(last.text||"")}</td></tr>` : ""}`;
@@ -16923,7 +16970,7 @@ function openOkrGoalModal(deptId, year, p, rerender, so){
   const dirGoals = ()=> STRATEGIC_GOALS.filter(g=> !g.year || Number(g.year)===Number(st.year||year));
   st.year = year;
   const body = `
-    ${pf.fromPrio ? `<div class="pr-ev" style="margin:0 0 12px;">🧭 يُنشأ هذا الهدف من الأولوية «${escapeHtml(pf.fromPrio)}» — رُبط بها وباتجاهاتها تلقائيًا. عدّل نص الهدف إن لزم، وأكمل الوزن والنتائج الرئيسية.</div>` : ""}
+    ${pf.fromPrio ? `<div class="pr-ev" style="margin:0 0 12px;">🧭 يُنشأ هذا الهدف من الأولوية «${escapeHtml(pf.fromPrio)}» — رُبط بها${SEC ? "" : " وباتجاهاتها"} تلقائيًا. عدّل نص الهدف إن لزم، وأكمل الوزن والنتائج الرئيسية${SEC ? "، واختر هدف الدائرة الذي ينعكس عليه" : ""}.</div>` : ""}
     <div class="pr-sec"><div class="pr-sec-h"><span class="n">1</span><b>الهدف</b></div>
       ${SEC ? `<div class="pr-2col"><div class="pr-fld"><label>القسم</label><select id="ogSec" ${headMode?"disabled":""}>${sectionsOfDept(deptId).map(x=>`<option value="${x.id}" ${x.id===((p&&p.sectionId)||(so&&so.sectionId))?"selected":""}>${escapeHtml(x.name)}</option>`).join("")}</select></div>
         <div class="pr-fld"><label>هدف الدائرة الذي ينعكس عليه</label><select id="ogParent"></select></div></div>` : ""}
@@ -17108,7 +17155,7 @@ function openOkrGoalModal(deptId, year, p, rerender, so){
     const fields = {
       code, name, deptId: dId, year: st.year, category: $("#ogCat").value,
       weight: Number(String($("#ogWeight").value).replace(/[^\d.]/g,"")) || 0,
-      ...(SEC ? { _sec:true, sectionId: curSec(), parentCode: $("#ogParent").value==="__none" ? "" : $("#ogParent").value } : { directionIds: st.dirs, goalIds: st.goals, goalId: st.goals[0] || null, priorityIds: st.prios,
+      ...(SEC ? { _sec:true, sectionId: curSec(), parentCode: $("#ogParent").value==="__none" ? "" : $("#ogParent").value, ...(st.prios && st.prios.length ? { priorityIds: st.prios } : {}) } : { directionIds: st.dirs, goalIds: st.goals, goalId: st.goals[0] || null, priorityIds: st.prios,
       govManager: (p && p.govManager) || managerOfDept(dId) || currentManager || "" }),
       keyResults: krs.map(k=>{ const o = old.find(x=>x.id===k.id) || {}; return { id:k.id || ("k"+Math.random().toString(36).slice(2,8)), name:String(k.name).trim(), type:k.type||"percent", weight:Number(k.weight)||0, low:k.low??"", expected:k.expected??"", high:k.high??"", actual: k.src && k.srcAuto ? null : (k.actual!==undefined && !o.id ? (k.actual??null) : (k.type===o.type ? (o._live ? (k.actual??null) : (o.actual??null)) : null)), comments: k.src && k.srcAuto ? [] : (o._live ? (k.comments||[]) : (o.comments||k.comments||[])), activities:o.activities||[], ownerSection: k.ownerSection || o.ownerSection || "", src: k.src || null, srcAuto: !!(k.src && k.srcAuto) }; })
     };
