@@ -11702,7 +11702,10 @@ document.getElementById("fullMatrixPrintBtn").onclick = ()=>{
   }, 500);
 };
 /* ---------------- شاشات تحقق الأهداف ---------------- */
+// السنة الافتراضية عند فتح الصفحات (يمكن تغييرها من هنا مستقبلًا)
+const DEFAULT_PLAN_YEAR = 2027;
 function defaultPlanYear(){
+  if(YEARS.includes(DEFAULT_PLAN_YEAR)) return DEFAULT_PLAN_YEAR;
   const y = new Date().getFullYear();
   return YEARS.includes(y) ? y : YEARS[0];
 }
@@ -13844,7 +13847,7 @@ function pdBuildControls(){
     </div>`).join("");
   // السنوات
   const years = pdYearsAvailable();
-  const curY = String(new Date().getFullYear());
+  const curY = String(defaultPlanYear());
   PD_SEL_YEARS = new Set(saved.years && saved.years.length ? saved.years.filter(y=>years.includes(y)) : (years.includes(curY) ? [curY] : years));
   document.getElementById("pdYears").innerHTML = years.map(y=>{
     const n = ALL_PROJECTS.filter(p=>String(p.year)===y).length;
