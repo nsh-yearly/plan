@@ -681,6 +681,19 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
   .dx-goal>summary .dx-gp,.dx-sum .dx-gp{width:100%;order:5;}
   .dx-kr{grid-template-columns:1fr;}
 }
+
+/* ===== تخويل الإنابة عن مدير الدائرة ===== */
+.mp-list{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;}
+.mp-row{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:#fff;}
+.mp-row.on{border-color:#C9971C;background:#FFFBEF;}
+.mp-chk{display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;min-width:0;}
+.mp-chk input{width:18px;height:18px;flex:none;}
+.mp-chk small{display:block;font-size:11.5px;color:#5B6B7F;}
+.mp-until{display:flex;align-items:center;gap:6px;font-size:12px;color:#3A4656;flex-wrap:wrap;}
+.mp-until input{padding:5px 6px;border:1px solid var(--border);border-radius:7px;font-family:inherit;}
+.mp-until small{font-size:10.5px;color:#8A96A3;}
+.mp-row:not(.on) .mp-until{opacity:.45;}
+@media (max-width:600px){ .mp-row{flex-direction:column;align-items:stretch;} }
 /* ===== تجربة المريض ===== */
 .px-pair{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 12px 10px;margin-bottom:10px;overflow-x:auto;}
 .px-pc{flex:1;min-width:84px;text-align:center;}
@@ -5612,6 +5625,7 @@ function listenToActivityLog(cb){
 }
 function logActivity(managerName, action, detail){
   if(!firebaseReady) return;
+  if(ACTING && currentManager && managerName===currentManager) managerName = `${ACTING.pmName} (بالإنابة عن ${currentManager})`;
   db.collection(ACTIVITY_LOG_COLLECTION).add({
     managerName: managerName,
     action: action, // 'login' | 'logout' | 'add_project'
@@ -6352,8 +6366,70 @@ function enterManager(name){
 }
 document.getElementById("mgrLogout").onclick = ()=>{
   if(currentManager) logActivity(currentManager, "logout", "");
-  currentManager=null; resetLoginForm(); showScreen("loginScreen");
+  currentManager=null; ACTING=null; resetLoginForm(); showScreen("loginScreen");
 };
+
+/* ==================== تخويل موظف بالإنابة الكاملة عن مدير الدائرة ==================== */
+// يُحفظ في سجل الموظف: actFor = { deptId, until:"YYYY-MM-DD"|"" , by, at } — ويعمل لصالح مدير الدائرة الحالي أيًّا كان
+var ACTING = null; // { pmId, pmName } أثناء عمل الموظف بالإنابة
+function mgrProxyActive(pm){
+  if(!pm || !pm.actFor || !pm.actFor.deptId || pm.actFor.deptId!==pm.deptId) return false;
+  if(pm.actFor.until && pm.actFor.until < followLocalDateStr(new Date())) return false;
+  return !!managerOfDept(pm.actFor.deptId);
+}
+function mgrProxiesOf(deptId){ return ALL_PROJECT_MANAGERS.filter(m=> m.deptId===deptId && m.actFor && m.actFor.deptId===deptId); }
+function startActingAsManager(){
+  const me = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===currentProjectManagerId);
+  if(!mgrProxyActive(me)){ alert("لا يوجد تخويل ساري لحسابك."); return; }
+  const mgr = managerOfDept(me.actFor.deptId);
+  ACTING = { pmId: me.employeeId, pmName: me.name };
+  currentProjectManagerId = null; currentProjectManagerName = null;
+  shellRole = null; SHELL_ACTIVE_KEY = null;
+  enterManager(mgr);
+}
+function stopActingAsManager(){
+  const a = ACTING; if(!a) return;
+  logActivity(currentManager, "proxy_end", "");
+  ACTING = null; currentManager = null; shellRole = null; SHELL_ACTIVE_KEY = null;
+  enterProjectManager(a.pmId, a.pmName);
+}
+function openMgrProxyModal(deptId){
+  if(!deptId){ alert("المدير غير مُسنَد لدائرة."); return; }
+  const today = followLocalDateStr(new Date());
+  const emps = ALL_PROJECT_MANAGERS.filter(m=> m.deptId===deptId).sort((a,b)=> (sectionName(a.sectionId)||"").localeCompare(sectionName(b.sectionId)||"","ar") || a.name.localeCompare(b.name,"ar"));
+  const row = m=>{ const on = !!(m.actFor && m.actFor.deptId===deptId); const exp = on && m.actFor.until && m.actFor.until < today;
+    return `<div class="mp-row ${on?"on":""}" data-mp="${escapeAttr(m.employeeId)}">
+      <label class="mp-chk"><input type="checkbox" ${on?"checked":""}><span><b>${escapeHtml(m.name)}</b><small>${ROLE_LABELS[m.role]||"موظف"} — ${escapeHtml(sectionName(m.sectionId)||"تابع للدائرة مباشرة")}${exp ? ` • <em style="color:#B3202E;font-style:normal;">انتهى التخويل</em>` : ""}</small></span></label>
+      <label class="mp-until">حتى <input type="date" value="${on ? escapeAttr(m.actFor.until||"") : ""}" min="${today}"><small>فارغ = دائم</small></label></div>`; };
+  const body = `<div class="pr-ev" style="margin:0 0 10px;">🤝 الموظف المخوَّل يستطيع الدخول <b>بالإنابة الكاملة</b> عن مدير دائرة <b>${escapeHtml(deptName(deptId))}</b>: إضافة أهداف الدائرة وتعديلها، اعتماد أهداف الأقسام والأولويات، الإسناد للأقسام، تحديث الإنجاز، وإرسال الخطة للمراجعة. كل إجراء يُسجَّل باسمه «بالإنابة».</div>
+    ${emps.length > 8 ? `<input type="search" id="mpQ" placeholder="🔍 ابحث بالاسم…" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;font-family:inherit;">` : ""}
+    <div class="mp-list">${emps.length ? emps.map(row).join("") : `<div class="empty-note">لا يوجد موظفون مسجَّلون في هذه الدائرة.</div>`}</div>`;
+  const ov = prioModalShell("🤝 تخويل موظفين بالإنابة عن مدير الدائرة", body, `<span class="pr-err" id="mpErr" style="flex:1;"></span><button type="button" class="pr-btn" id="mpCancel">إلغاء</button><button type="button" class="pr-btn pri" id="mpSave">حفظ التخويل</button>`);
+  const $ = q=> ov.querySelector(q);
+  ov.querySelectorAll(".mp-row input[type=checkbox]").forEach(c=> c.onchange = ()=> c.closest(".mp-row").classList.toggle("on", c.checked));
+  if($("#mpQ")) $("#mpQ").oninput = ()=>{ const q = $("#mpQ").value.trim(); ov.querySelectorAll(".mp-row").forEach(r=> r.style.display = !q || r.innerText.includes(q) ? "" : "none"); };
+  $("#mpCancel").onclick = prioCloseModal;
+  $("#mpSave").onclick = async ()=>{
+    $("#mpSave").disabled = true;
+    try{
+      const actor = getActorName();
+      for(const r of ov.querySelectorAll(".mp-row")){
+        const m = ALL_PROJECT_MANAGERS.find(x=> x.employeeId===r.dataset.mp); if(!m) continue;
+        const on = r.querySelector("input[type=checkbox]").checked, until = r.querySelector("input[type=date]").value || "";
+        const was = !!(m.actFor && m.actFor.deptId===deptId);
+        if(on && (!was || (m.actFor.until||"")!==until)){
+          await db.collection(PROJECT_MANAGERS_COLLECTION).doc(m.employeeId).set({ actFor:{ deptId, until, by: actor, at: new Date().toISOString() } }, { merge:true });
+          logActivity(actor, "proxy_grant", `${m.name} — ${deptName(deptId)}${until ? " حتى " + until : " (دائم)"}`);
+        }else if(!on && was){
+          await db.collection(PROJECT_MANAGERS_COLLECTION).doc(m.employeeId).set({ actFor: null }, { merge:true });
+          logActivity(actor, "proxy_revoke", `${m.name} — ${deptName(deptId)}`);
+        }
+      }
+      prioCloseModal();
+      if(currentRole()==="admin" && typeof renderProgramsAdminScreen==="function" && !document.getElementById("programsAdminScreen").classList.contains("hidden")) renderProgramsAdminScreen();
+    }catch(err){ console.error(err); $("#mpSave").disabled = false; $("#mpErr").textContent = "تعذّر الحفظ، حاول مجددًا."; }
+  };
+}
 
 /* ==================== حساب مدير المشروع (جديد) ==================== */
 // كل مشاريع حساب رئيس القسم/الموظف: المُسنَد إليه مباشرة + (لرئيس القسم) كل مشاريع قسمه
@@ -8854,12 +8930,16 @@ function renderManagersAdminList(){
         </div>
         <div class="pa-actions">
           <button class="pa-edit-btn" data-name="${escapeAttr(name)}" data-action="editexec">✎ تعديل</button>
+          ${deptOfManager(name) ? `<button class="pa-edit-btn" style="background:#E3F2E8;color:#1E5A33;" data-name="${escapeAttr(name)}" data-action="proxyexec" title="تخويل موظفين بالإنابة عن المدير">🤝 التخويل${mgrProxiesOf(deptOfManager(name)).length ? " (" + mgrProxiesOf(deptOfManager(name)).length + ")" : ""}</button>` : ""}
           <button class="pa-delete-btn" data-name="${escapeAttr(name)}" data-action="delete">🗑️ حذف</button>
         </div>
       </div>`;
   }).join("");
   list.querySelectorAll("[data-action='editexec']").forEach(btn=>{
     btn.onclick = ()=> openExecEditModal(btn.dataset.name);
+  });
+  list.querySelectorAll("[data-action='proxyexec']").forEach(btn=>{
+    btn.onclick = ()=> openMgrProxyModal(deptOfManager(btn.dataset.name));
   });
   list.querySelectorAll("[data-action='delete']").forEach(btn=>{
     btn.onclick = async ()=>{
@@ -8927,7 +9007,7 @@ function renderProjectManagersAdminList(){
     return `
       <div class="program-admin-row">
         <div>
-          <div class="pa-name">👤 ${escapeHtml(pm.name)} <span style="background:${pm.role==="head"?"#E2F1F2":"#EEF2F7"};color:${pm.role==="head"?"#1E5A60":"#3A4656"};border-radius:999px;padding:1px 8px;font-size:11px;">${ROLE_LABELS[pm.role]||"موظف"}</span>${pm.role!=="head" && pm.delegate===true ? ` <span style="background:#E3F2E8;color:#1E7A3D;border-radius:999px;padding:1px 8px;font-size:11px;">✍️ مفوَّض بالإدخال</span>` : ""} <span style="font-weight:400;color:var(--text-muted);">— رقم وظيفي: ${escapeHtml(pm.employeeId)}${pm.jobTitle?" — "+escapeHtml(pm.jobTitle):""}</span></div>
+          <div class="pa-name">👤 ${escapeHtml(pm.name)} <span style="background:${pm.role==="head"?"#E2F1F2":"#EEF2F7"};color:${pm.role==="head"?"#1E5A60":"#3A4656"};border-radius:999px;padding:1px 8px;font-size:11px;">${ROLE_LABELS[pm.role]||"موظف"}</span>${pm.actFor && pm.actFor.deptId ? ` <span style="background:${mgrProxyActive(pm)?"#FFF4D6":"#F2F2F2"};color:${mgrProxyActive(pm)?"#7A5A00":"#777"};border-radius:999px;padding:1px 8px;font-size:11px;" title="مخوَّل بالإنابة عن مدير الدائرة">🤝 بالإنابة عن المدير${pm.actFor.until ? " حتى " + escapeHtml(pm.actFor.until) : ""}</span>` : ""}${pm.role!=="head" && pm.delegate===true ? ` <span style="background:#E3F2E8;color:#1E7A3D;border-radius:999px;padding:1px 8px;font-size:11px;">✍️ مفوَّض بالإدخال</span>` : ""} <span style="font-weight:400;color:var(--text-muted);">— رقم وظيفي: ${escapeHtml(pm.employeeId)}${pm.jobTitle?" — "+escapeHtml(pm.jobTitle):""}</span></div>
           <div class="pa-meta">${pm.deptId ? `🏢 ${escapeHtml(deptName(pm.deptId))}${pm.sectionId ? " › "+escapeHtml(sectionName(pm.sectionId)) : ""}` : `<span style="color:#B3261E;font-weight:700;">⚠️ غير مرتبط بدائرة</span>`} | ${pm.role==="head" ? "رئيس قسم" : "موظف"}</div>
         </div>
         <div class="pa-actions">
@@ -9795,19 +9875,19 @@ function buildActivityFilters(){
 }
 
 const ACTION_LABELS = {
-  login:"🟢 تسجيل دخول", logout:"⚪ تسجيل خروج", add_project:"📥 إضافة مشروع",
+  login:"🟢 تسجيل دخول", logout:"⚪ تسجيل خروج", proxy_grant:"🤝 تخويل بالإنابة عن مدير الدائرة", proxy_revoke:"✖️ إلغاء تخويل بالإنابة", proxy_end:"↩️ إنهاء العمل بالإنابة", okr_kr_move:"↔️ نقل نتيجة رئيسية", add_project:"📥 إضافة مشروع",
   edit_project:"✎ تعديل مشروع", delete_project:"🗑️ حذف مشروع", view_overview:"📊 متابعة (لوحة التقدم)",
   fill_project_detail:"📋 تعبئة خطة تفصيلية", fill_program_card:"🪪 تعبئة بطاقة هدف", change_password:"🔑 تغيير كلمة المرور",
   send_reminder:"📧 إرسال تذكير تأخر", backup_export:"💾 تصدير نسخة احتياطية", add_decision:"📝 تسجيل قرار/ملاحظة", send_request:"📮 إرسال طلب لقسم التخطيط", weekly_report:"📊 إنشاء تقرير أسبوعي", confirm_reminder_sent:"✓ تأكيد إرسال تذكير", bulk_export_plans:"📑 تصدير مجمّع للخطط التفصيلية", change_admin_password:"🔑 تغيير كلمة مرور حساب التخطيط", delete_decision:"🗑️ حذف قرار/ملاحظة", delete_request:"🗑️ حذف طلب", delete_announcement:"🗑️ حذف رسالة تنبيه", view_competition_report:"🏆 عرض تقرير المنافسة", add_planning_note:"📝 إضافة نقطة ملاحظة", mark_planning_note_edited:"🟡 تعليم نقطة كمُعدَّلة", confirm_planning_note:"🟢 تأكيد تنفيذ نقطة", revert_planning_note:"↩️ إرجاع نقطة لغير مُنفَّذة", delete_planning_note:"🗑️ حذف نقطة ملاحظة", add_challenge:"🚨 تسجيل تحدٍّ جديد", resolve_challenge:"✅ حل تحدٍّ داخليًا", escalate_challenge:"⬆️ تصعيد تحدٍّ للمدير العام", dg_respond_challenge:"💬 رد المدير العام على تحدٍّ", delete_challenge:"🗑️ حذف تحدٍّ", change_dg_password:"🔑 تغيير كلمة مرور المدير العام", set_spi_baseline:"🎯 تحديد خط أساس SPI", request_spi_unlock:"🔓 طلب إعادة تحديد خط أساس SPI", approve_spi_unlock:"✅ سماح بإعادة تحديد خط أساس SPI", view_spi_screen:"📈 عرض صفحة مؤشر الأداء الزمني SPI", view_analytics_screen:"🔬 عرض صفحة التحليلات المتقدمة", send_custom_message:"✉️ إرسال مراسلة مخصصة", delete_custom_message:"🗑️ حذف مراسلة من السجل", send_challenge_whatsapp_alert:"📤 تنبيه واتساب بتحدٍّ للمدير التنفيذي", resolve_request:"✅ تنفيذ طلب مع تعليق", edit_request_note:"✎ تعديل تعليق تنفيذ طلب",
   add_announcement:"📢 إضافة رسالة تنبيه منبثقة", add_challenge_action:"➕ إضافة إجراء على تحدٍّ", add_manager:"👤 إضافة مدير دائرة",
   add_program:"📂 إضافة هدف دائرة", add_project_manager:"🧑‍💼 إضافة رئيس قسم/موظف", close_challenge:"🔒 إغلاق تحدٍّ نهائيًا",
   delete_manager:"🗑️ حذف مدير دائرة", delete_program:"🗑️ حذف هدف دائرة", delete_project_manager:"🗑️ حذف رئيس قسم/موظف",
-  edit_manager:"✎ تحديث الرقم الوظيفي لمدير", edit_program:"✎ تعديل هدف دائرة", edit_project_manager_assignments:"✎ تعديل بيانات رئيس قسم/موظف",
+  edit_manager:"✎ تحديث بيانات مدير دائرة", edit_program:"✎ تعديل هدف دائرة", edit_project_manager_assignments:"✎ تعديل بيانات رئيس قسم/موظف",
   reassign_manager:"🔁 إعادة تعيين مدير دائرة", recalculate_step_durations:"🔄 إعادة حساب مدد الخطوات", rename_manager:"✎ إعادة تسمية مدير",
   reset_project_manager_password:"🔑 إعادة تعيين كلمة مرور رئيس قسم/موظف", okr_delegate:"✍️ تفويض إدخال أهداف القسم", okr_secgoals_print:"🖨️ طباعة أهداف القسم للمناقشة", send_credentials_whatsapp:"📤 إرسال بيانات الدخول بواتساب",
   start_challenge_progress:"📝 تسجيل الإجراءات الأولى على تحدٍّ", view_full_matrix:"📐 عرض المصفوفة الشاملة"
 };
-function getActorName(){ return currentManager || currentProjectManagerName || ADMIN_NAME; }
+function getActorName(){ if(ACTING && currentManager) return `${ACTING.pmName} (بالإنابة عن ${currentManager})`; return currentManager || currentProjectManagerName || ADMIN_NAME; }
 // يبني صفًا واحدًا لنقطة ملاحظة ضمن دورة العمل (⚪ لم تُنفَّذ ← 🟡 تم التعديل ← 🟢 تم التأكيد)
 function noteRowHTML(note, isAdmin){
   const statusInfo = {
@@ -14492,9 +14572,15 @@ function shellItems(role){
     const g = items.findIndex(it=>it.key==="goals");
     items.splice(g+1, 0, { key:"okrreport", ico:"📘", label:"تقرير الخطة", act:()=> openOkrReport() });
   }
+  if(role==="manager"){
+    if(ACTING) items.unshift({ key:"proxyback", ico:"↩️", label:"العودة لحسابي", noActive:true, act:()=> stopActingAsManager() });
+    else { const ex = items.findIndex(it=> it.key==="okrreport"); items.splice(ex>=0 ? ex+1 : items.length, 0, { key:"proxy", ico:"🤝", label:"تخويل موظفين بالإنابة", noActive:true, act:()=> openMgrProxyModal(deptOfManager(currentManager)) }); }
+  }
   if(role==="pm"){
+    const meP = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===currentProjectManagerId);
     items.unshift({ key:"board", ico:"📈", label:"لوحة أداء القسم", act:()=> openPerfBoard(), bottom:true });
     items.unshift({ key:"secgoals", ico:"🏷️", label:"أهداف القسم", act:()=> openSecGoals(), badge:"okrSecBadgeSrc", bottom:true });
+    if(mgrProxyActive(meP)) items.unshift({ key:"proxygo", ico:"🤝", label:"الدخول كمدير الدائرة (بالإنابة)", noActive:true, bottom:true, act:()=> startActingAsManager() });
     if(false) items.splice(1, 0, { key:"dept", ico:"🏢", label:"أهداف الدائرة", act:()=>{ const me = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===currentProjectManagerId)||{}; if(me.deptId) openDeptScreen(me.deptId); else alert("حسابك غير مُسنَد لدائرة بعد."); }, bottom:true });
   }
   // رابط مباشر لمنصة رصد (الخطة الخمسية) — صفحة دخولها المستقلة، دون أي ربط بقواعد بياناتها
@@ -14600,7 +14686,7 @@ function renderAppShell(){
   // بيانات المستخدم
   let name = ADMIN_NAME, roleLabel = "مدير المنصة";
   if(role==="dg"){ name = "المدير العام"; roleLabel = "المديرية العامة للخدمات الصحية"; }
-  else if(role==="manager"){ name = currentManager; roleLabel = "مدير " + (deptName(deptOfManager(currentManager)) || "دائرة"); }
+  else if(role==="manager"){ name = ACTING ? ACTING.pmName : currentManager; roleLabel = (ACTING ? "بالإنابة عن " + currentManager + " — " : "") + "مدير " + (deptName(deptOfManager(currentManager)) || "دائرة"); }
   else if(role==="pm"){
     const me = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===currentProjectManagerId) || {};
     name = currentProjectManagerName || me.name || "";
