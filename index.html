@@ -14661,7 +14661,6 @@ function shellItems(role){
     const i2 = items.findIndex(it=>it.key==="goals");
     items.splice(i2+1, 0, { key:"board", ico:"🏆", label:"لوحة أداء الدوائر", act:()=>{ BOARD_UI.dept = ""; openPerfBoard(); } });
     items.splice(i2+1, 0, { key:"okrreview", ico:"✅", label:"اعتماد أهداف الدوائر", short:"الاعتماد", act:()=> openOkrAdmin(), badge:"okrPendingBadgeSrc", bottom:true });
-    items.splice(i2+2, 0, { key:"dgmeet", ico:"🏛️", label:"اعتماد المدير العام (الاجتماع)", act:()=> openDgMeet() });
     const r2 = items.findIndex(it=>it.key==="okrreport");
     items.splice(r2>=0 ? r2+1 : items.length, 0, { key:"qlocks", ico:"🔒", label:"إقفال الأرباع", noActive:true, act:()=> openQLocksModal() });
   }
@@ -17049,7 +17048,7 @@ function krLive(k){
   if(!k || !k.src || !k.srcAuto) return k;
   const r = krSrcOf(k);
   if(!r || !r.sk) return { ...k, _live:true, _srcMissing:true };
-  return { ...k, actual: r.sk.actual ?? null, qv: r.sk.qv || null, comments: r.sk.comments || [], _live:true };
+  return { ...k, actual: r.sk.actual ?? null, qv: r.sk.qv || null, calc: r.sk.calc || null, nd: r.sk.nd || null, comments: r.sk.comments || [], _live:true };
 }
 /* ==================== الإنجاز الربعي التراكمي للنتائج ==================== */
 // أربع خانات تراكمية لكل نتيجة: الربع الأول، نصف السنة، تسعة أشهر، السنة كاملة — والتقرير بنهاية الشهر التالي
@@ -17290,7 +17289,7 @@ async function okrSaveGoal(code, fields, logAction){
   try{
     const isSec = fields._sec || SEC_GOALS.some(p=>p.code===code);
     const clean = { ...fields }; delete clean._sec;
-    if(Array.isArray(clean.keyResults)) clean.keyResults = clean.keyResults.map(k=>{ const { _live, _srcMissing, ...r } = k; if(_live && !_srcMissing){ r.actual = null; r.comments = []; r.qv = null; } return r; });
+    if(Array.isArray(clean.keyResults)) clean.keyResults = clean.keyResults.map(k=>{ const { _live, _srcMissing, ...r } = k; if(_live && !_srcMissing){ r.actual = null; r.comments = []; r.qv = null; r.calc = null; r.nd = null; } return r; });
     await db.collection(isSec ? SECTION_GOALS_COLLECTION : PROGRAMS_COLLECTION).doc(code).set({ ...clean, okrUpdatedAt: Date.now(), okrUpdatedBy: getActorName() }, { merge:true });
     if(logAction) logActivity(getActorName(), logAction, `${code} — ${fields.name || (okrFindGoal(code)||{}).name || ""}`);
     return true;
@@ -17331,6 +17330,7 @@ function okrGoalCardHTML(p, ctx){
       <td class="ij-actual">${krQvStripHTML(p, k)}</td>
       <td><span class="ij-pct" style="color:${col};">${a.pct==null ? "—" : a.pct + "%"}</span>${(t=> t ? `<span class="qv-track ${t.ok?"ok":"bad"}" title="المتوقع حتى ${QV_PERIODS[t.idx].label} بالتوزيع المتساوي: ${t.exp}">${t.ok ? "✅ على المسار" : "⚠️ دون المتوقع"}</span>` : "")(krTrack(k, Number(p.year)||0))}</td>
       <td class="ij-btns">
+        ${!(ctx.readOnly ? false : okrCanProgressKr(p, k)) && k.type!=="date" && (k._live || krQvLastIdx(k)>=0 || (k.calc && k.calc.on)) ? `<button type="button" class="ij-ibtn" data-okr-view="${p.code}|${i}" title="${k._live ? "عرض الإنجاز — مسحوبة تلقائيًا من القسم ولا تُعدَّل من هنا" : "عرض تفاصيل الإنجاز"}">${k.calc && k.calc.on ? "📐" : "👁"}</button>` : ""}
         ${(ctx.readOnly ? false : okrCanProgressKr(p, k)) ? `<button type="button" class="ij-ibtn" data-okr-prog="${p.code}|${i}" title="${k.calc && k.calc.on ? "تحديث بيانات " + (k.type==="number" ? "العدّ الشهري" : "البسط والمقام") : "تحديث الأداء الفعلي"}">${k.calc && k.calc.on ? "📐" : "📈"}</button>` : ""}
         ${!ctx.readOnly && okrCanMoveKr(p) ? `<button type="button" class="ij-ibtn" data-okr-move="${p.code}|${i}" title="نقل النتيجة إلى هدف آخر">↔️</button>` : ""}
 
@@ -17493,6 +17493,7 @@ function bindOkrCards(root, rerender){
     }catch(err){ alert("تعذّر الحذف: " + err.message); }
   });
   root.querySelectorAll("[data-okr-assign]").forEach(b=> b.onclick = ()=>{ const p = get(b.dataset.okrAssign); if(p) openOkrAssignModal(p, rerender); });
+  root.querySelectorAll("[data-okr-view]").forEach(b=> b.onclick = ()=>{ const [c,i] = b.dataset.okrView.split("|"); const p = get(c); if(p) openKrViewModal(p, Number(i)); });
   root.querySelectorAll("[data-okr-prog]").forEach(b=> b.onclick = ()=>{ const [c,i] = b.dataset.okrProg.split("|"); const p = get(c); if(p) openKrProgressModal(p, Number(i), rerender); });
   if(typeof bindSecPartners==="function") bindSecPartners(root, rerender);
   root.querySelectorAll("[data-okr-acts]").forEach(b=> b.onclick = ()=>{ const [c,i] = b.dataset.okrActs.split("|"); const p = get(c); if(p) openKrActivitiesModal(p, Number(i), rerender); });
@@ -17965,6 +17966,24 @@ function kcMonthVal(k, calc, r){
 // قيم الفترات التراكمية من البيانات الشهرية — تُحسب الفترة فقط إذا أُدخلت بيانات في أحد أشهرها
 function kcQv(k, calc, nd){
   return [0,1,2,3].map(qi=>{ const me = 3*(qi+1); const has = [me-2, me-1, me].some(m=> nd[String(m)] && nd[String(m)].n!=null && nd[String(m)].n!==""); return has ? kcCum(k, calc, nd, me) : null; });
+}
+// عرض الإنجاز للقراءة فقط (مثل نتائج الدائرة المسحوبة تلقائيًا من قسم)
+function openKrViewModal(p, idx){
+  const k = okrKRs(p)[idx]; if(!k) return;
+  const y = Number(p.year) || defaultPlanYear(), v = krQv(k), src = k._live ? krSrcOf(k) : null, calc = k.calc && k.calc.on ? k.calc : null, nd = k.nd || {};
+  const count = kcIsCount(k), showD = calc && !count && calc.denMode!=="fixed";
+  const months = calc ? (calc.freq==="q" ? [3,6,9,12] : [1,2,3,4,5,6,7,8,9,10,11,12]).filter(m=> nd[String(m)]) : [];
+  const body = `<div class="pr-ev" style="margin:0 0 10px;">${okrNoTag(okrKrNo(p, idx))}<b>${escapeHtml(k.name)}</b><br>نوع المؤشر: ${KR_TYPES[k.type]} • المستهدفات: منخفض ${okrFmtVal(k,k.low)} • متوقع <b>${okrFmtVal(k,k.expected)}</b> • عالي ${okrFmtVal(k,k.high)}</div>
+    ${k._live ? `<div class="qv-rem" style="background:#EEF5FB;border-color:#BFD9EE;color:#1D3A5F;">🔗 هذه النتيجة مسحوبة تلقائيًا من ${src && src.g ? `<b>${escapeHtml(sectionName(src.g.sectionId))}</b> (${okrGoalLabel(src.g)} — ${okrNoTag(okrKrNo(src.g, (src.g.keyResults||[]).findIndex(x=>x.id===k.src.kid)))})` : "القسم"} — للعرض فقط، ويُحدِّثها القسم.</div>` : `<div class="qv-rem" style="background:#F2F4F7;border-color:#DCE3EA;color:#566476;">👁 للعرض فقط.</div>`}
+    <div class="kc-qv" style="margin:6px 0 12px;"><b>القيم التراكمية:</b> ${QV_PERIODS.map((q,i)=>{ const a = v[i]==null ? null : krAch({ ...k, actual: v[i] }).pct; return `<span class="qv-c ${v[i]!=null?"has":""}" title="${qvRange(y,i)}"><i>${q.short}</i><b>${v[i]==null ? "—" : escapeHtml(okrFmtVal(k, v[i]))}</b>${a==null ? "" : `<small>${a}%</small>`}</span>`; }).join("")}</div>
+    ${calc ? `<div class="kc-def" style="margin-bottom:8px;"><b>📐 طريقة الحساب:</b> ${count ? escapeHtml(calc.num) + " (عدّ يُجمع تراكميًا)" : `${escapeHtml(calc.num)} ÷ ${escapeHtml(calc.den||"")}${calc.denMode==="fixed" ? " [ثابت = " + calc.den0 + "]" : ""} × ${calc.mult}`} • ${calc.freq==="q" ? "ربعي" : "شهري"}</div>
+      ${months.length ? `<table class="kc-t"><thead><tr><th>${calc.freq==="q" ? "الربع" : "الشهر"}</th><th>${escapeHtml(calc.num || "البسط")}</th>${showD ? `<th>${escapeHtml(calc.den || "المقام")}</th>` : ""}${count ? "" : "<th>قيمة الفترة</th>"}<th>التراكمي</th><th>أُدخل بواسطة</th></tr></thead><tbody>
+        ${months.map(m=>{ const r = nd[String(m)]||{}; const mv = kcMonthVal(k, calc, r), cv = kcCum(k, calc, nd, m); return `<tr><td><b>${KC_MONTHS[m-1]}</b></td><td>${r.n==null ? "—" : indNum(r.n,2)}</td>${showD ? `<td>${r.d==null ? "—" : indNum(r.d,2)}</td>` : ""}${count ? "" : `<td class="v">${mv==null ? "—" : indNum(mv,2) + (Number(calc.mult)===100 ? "%" : "")}</td>`}<td class="v c">${cv==null ? "—" : indNum(cv,2) + (!count && Number(calc.mult)===100 ? "%" : "")}</td><td class="by">${r.by ? escapeHtml(r.by) + "<br>" + escapeHtml(okrFmtDate(r.at)) : ""}</td></tr>`; }).join("")}
+      </tbody></table>` : `<div class="empty-note">لم تُدخل بيانات شهرية بعد.</div>`}` : ""}
+    ${(k.comments||[]).length ? `<div class="pr-sec" style="margin-top:10px;"><div class="pr-sec-h"><b>سجل التحديثات والتعليقات</b></div>${k.comments.slice().reverse().map(c=>`<div class="pr-proj" style="font-size:12.5px;">💬 <span>(${escapeHtml(okrFmtDate(c.at))}) (${escapeHtml(c.by||"")})${c.q!=null && QV_PERIODS[c.q] ? ` [${QV_PERIODS[c.q].label}]` : ""}: ${escapeHtml(c.text||"")}</span></div>`).join("")}</div>` : ""}`;
+  const ov = prioModalShell(calc ? "📐 الإنجاز والبسط والمقام" : "👁 تفاصيل الإنجاز", body, `<span style="flex:1"></span><button type="button" class="pr-btn" id="kvClose">إغلاق</button>`);
+  ov.querySelector(".pr-modal").classList.add("ka-modal");
+  ov.querySelector("#kvClose").onclick = prioCloseModal;
 }
 // سطر توثيق البسط والمقام للتقارير
 function kcAuditLine(k){
