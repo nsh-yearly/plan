@@ -846,7 +846,7 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .okr-deleg-list{display:flex;flex-direction:column;gap:6px;}
 .okr-deleg-row{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid #E2E8F0;border-radius:10px;cursor:pointer;}
 .okr-deleg-row:has(input:checked){background:#E3F2E8;border-color:#BFE0CA;}
-.okr-deleg-row input{width:18px;height:18px;}
+.okr-deleg-row input[type=checkbox]{width:18px;height:18px;}
 .okr-deleg-row b{display:block;color:#0D2B47;font-size:14px;}
 .okr-deleg-row small{color:#6B7A8A;font-size:12px;}
 /* ===== العرض التفاعلي للأهداف ===== */
@@ -3799,6 +3799,10 @@ tr.rejected-row td{background:#FDF6F6;}
       <option value="male">♂ ذكر (Mr)</option>
       <option value="female">♀ أنثى (Ms)</option>
     </select>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+      <div><label style="display:block;font-size:12px;font-weight:700;color:var(--navy);margin:10px 0 4px;">رقم الهاتف (واتساب)</label><input type="tel" id="pmePhone" dir="ltr" placeholder="9XXXXXXX" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:8px;font-size:13px;"></div>
+      <div><label style="display:block;font-size:12px;font-weight:700;color:var(--navy);margin:10px 0 4px;">البريد الإلكتروني (اختياري)</label><input type="email" id="pmeEmail" dir="ltr" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:8px;font-size:13px;"></div>
+    </div>
     <label style="display:block;font-size:12px;font-weight:700;color:var(--navy);margin:10px 0 4px;">كلمة المرور</label>
     <input type="text" id="pmePassword" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:8px;font-size:13px;" value="plan2026">
     <div id="pmeProjectsWrap" style="display:none;">
@@ -9144,17 +9148,21 @@ function renderProjectManagersAdminList(){
     return `
       <div class="program-admin-row">
         <div>
-          <div class="pa-name">👤 ${escapeHtml(pm.name)} <span style="background:${pm.role==="head"?"#E2F1F2":"#EEF2F7"};color:${pm.role==="head"?"#1E5A60":"#3A4656"};border-radius:999px;padding:1px 8px;font-size:11px;">${ROLE_LABELS[pm.role]||"موظف"}</span>${pm.actFor && pm.actFor.deptId ? ` <span style="background:${mgrProxyActive(pm)?"#FFF4D6":"#F2F2F2"};color:${mgrProxyActive(pm)?"#7A5A00":"#777"};border-radius:999px;padding:1px 8px;font-size:11px;" title="مخوَّل بالإنابة عن مدير الدائرة">🤝 بالإنابة عن المدير${pm.actFor.until ? " حتى " + escapeHtml(pm.actFor.until) : ""}</span>` : ""}${pm.role!=="head" && pm.delegate===true ? ` <span style="background:#E3F2E8;color:#1E7A3D;border-radius:999px;padding:1px 8px;font-size:11px;">✍️ مفوَّض بالإدخال</span>` : ""} <span style="font-weight:400;color:var(--text-muted);">— رقم وظيفي: ${escapeHtml(pm.employeeId)}${pm.jobTitle?" — "+escapeHtml(pm.jobTitle):""}</span></div>
+          <div class="pa-name">👤 ${escapeHtml(pm.name)} <span style="background:${pm.role==="head"?"#E2F1F2":"#EEF2F7"};color:${pm.role==="head"?"#1E5A60":"#3A4656"};border-radius:999px;padding:1px 8px;font-size:11px;">${ROLE_LABELS[pm.role]||"موظف"}</span>${pm.actFor && pm.actFor.deptId ? ` <span style="background:${mgrProxyActive(pm)?"#FFF4D6":"#F2F2F2"};color:${mgrProxyActive(pm)?"#7A5A00":"#777"};border-radius:999px;padding:1px 8px;font-size:11px;" title="مخوَّل بالإنابة عن مدير الدائرة">🤝 بالإنابة عن المدير${pm.actFor.until ? " حتى " + escapeHtml(pm.actFor.until) : ""}</span>` : ""}${pm.role!=="head" && pm.delegate===true ? ` <span style="background:${okrDelegActive(pm)?"#E3F2E8":"#F2F2F2"};color:${okrDelegActive(pm)?"#1E7A3D":"#777"};border-radius:999px;padding:1px 8px;font-size:11px;">✍️ مفوَّض بالإدخال${pm.delegateUntil ? " حتى " + escapeHtml(pm.delegateUntil) : ""}${okrDelegActive(pm) ? "" : " (منتهٍ)"}</span>` : ""} <span style="font-weight:400;color:var(--text-muted);">— رقم وظيفي: ${escapeHtml(pm.employeeId)}${pm.jobTitle?" — "+escapeHtml(pm.jobTitle):""}${pm.phone ? ` — 📱 <span dir="ltr">${escapeHtml(pm.phone)}</span>` : ` — <span style="color:#A24A08;">📱 بلا هاتف</span>`}</span></div>
           <div class="pa-meta">${pm.deptId ? `🏢 ${escapeHtml(deptName(pm.deptId))}${pm.sectionId ? " › "+escapeHtml(sectionName(pm.sectionId)) : ""}` : `<span style="color:#B3261E;font-weight:700;">⚠️ غير مرتبط بدائرة</span>`} | ${pm.role==="head" ? "رئيس قسم" : "موظف"}</div>
         </div>
         <div class="pa-actions">
           <button class="pa-edit-btn" data-id="${escapeAttr(pm.employeeId)}" data-action="editpm">✎ تعديل</button>
+          ${pm.role==="head" && pm.sectionId ? `<button class="pa-edit-btn" style="background:#E3F2E8;color:#1E5A33;" data-sec="${escapeAttr(pm.sectionId)}" data-action="delegpm" title="تفويض موظفين بالإدخال نيابة عن رئيس القسم">🤝 التفويض${okrDelegatesOf(pm.sectionId).length ? " (" + okrDelegatesOf(pm.sectionId).length + ")" : ""}</button>` : ""}
           <button class="pa-delete-btn" data-id="${escapeAttr(pm.employeeId)}" data-action="deletepm">🗑️ حذف</button>
         </div>
       </div>`;
   }).join("");
   list.querySelectorAll("[data-action='editpm']").forEach(btn=>{
     btn.onclick = ()=> openProjectManagerEditModal(btn.dataset.id);
+  });
+  list.querySelectorAll("[data-action='delegpm']").forEach(btn=>{
+    btn.onclick = ()=> openOkrDelegModal(btn.dataset.sec, renderProgramsAdminScreen);
   });
   list.querySelectorAll("[data-action='deletepm']").forEach(btn=>{
     btn.onclick = async ()=>{
@@ -9223,6 +9231,8 @@ function openProjectManagerEditModal(employeeId){
   document.getElementById("pmeEmployeeId").disabled = !!pm;
   document.getElementById("pmeJobTitle").value = pm ? (pm.jobTitle||"") : "";
   document.getElementById("pmeGender").value = pm ? (pm.gender||"") : "";
+  document.getElementById("pmePhone").value = pm ? (pm.phone||"") : "";
+  document.getElementById("pmeEmail").value = pm ? (pm.email||"") : "";
   document.getElementById("pmePassword").value = pm ? pm.password : "plan2026";
   document.getElementById("pmeProjectSearch").value = "";
   document.getElementById("pmeDuplicateNote").classList.add("hidden");
@@ -9244,6 +9254,8 @@ function openProjectManagerEditModal(employeeId){
       document.getElementById("pmeName").value = existingPM.name;
       document.getElementById("pmeJobTitle").value = existingPM.jobTitle||"";
       document.getElementById("pmeGender").value = existingPM.gender||"";
+      document.getElementById("pmePhone").value = existingPM.phone||"";
+      document.getElementById("pmeEmail").value = existingPM.email||"";
       document.getElementById("pmePassword").value = existingPM.password;
       fillPMOrgFields(existingPM.role, existingPM.deptId, existingPM.sectionId);
       const assignedToExisting = ALL_PROJECTS.filter(p=> Array.isArray(p.assignedProjectManagerIds) && p.assignedProjectManagerIds.includes(enteredId)).map(p=>p.id);
@@ -9272,6 +9284,7 @@ document.getElementById("pmEditSave").onclick = async ()=>{
   const jobTitle = document.getElementById("pmeJobTitle").value.trim();
   const gender = document.getElementById("pmeGender").value;
   const password = document.getElementById("pmePassword").value.trim();
+  const phone = cleanPhoneNumber(document.getElementById("pmePhone").value.trim()), email = document.getElementById("pmeEmail").value.trim();
   const selectedProjectIds = [...pmeSelectedProjectIds];
   const org = { role: document.getElementById("pmeRole").value, deptId: document.getElementById("pmeDept").value, sectionId: document.getElementById("pmeSection").value };
   if(!name || !employeeId || !password){ alert("الرجاء تعبئة الاسم والرقم الوظيفي وكلمة المرور."); return; }
@@ -9282,10 +9295,11 @@ document.getElementById("pmEditSave").onclick = async ()=>{
   let ok;
   if(mode==="add"){
     ok = await addProjectManager(name, employeeId, password, selectedProjectIds, jobTitle, gender, org);
+    if(ok) await db.collection(PROJECT_MANAGERS_COLLECTION).doc(employeeId).set({ phone, email }, { merge:true });
   }else{
     const oldEmployeeId = modal.dataset.employeeId;
     const prevRec = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===oldEmployeeId) || {};
-    const upd = { name, jobTitle, password, gender: gender||null, role: org.role, deptId: org.deptId, sectionId: org.sectionId };
+    const upd = { name, jobTitle, password, gender: gender||null, phone, email, role: org.role, deptId: org.deptId, sectionId: org.sectionId };
     if(prevRec.delegate && (org.role==="head" || org.sectionId!==prevRec.sectionId)) upd.delegate = false; // التفويض مرتبط بالقسم: يسقط عند النقل أو الترقية لرئيس قسم
     await db.collection(PROJECT_MANAGERS_COLLECTION).doc(oldEmployeeId).update(upd);
     await updateProjectManagerAssignments(oldEmployeeId, selectedProjectIds);
@@ -17263,10 +17277,11 @@ let SEC_GOALS = [];
 function okrMyHeadRec(){ if(currentRole()!=="pm") return null; const me = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===currentProjectManagerId); return me || null; }
 function okrIsHeadOf(sectionId){ const me = okrMyHeadRec(); return !!(me && me.role==="head" && me.sectionId===sectionId); }
 // المفوَّض بالإدخال: موظف (ليس رئيس قسم) يمنحه رئيس القسم أو مدير الدائرة أو قسم التخطيط صلاحيات الإدخال نفسها لرئيس القسم في قسمه
-function okrIsDelegateOf(sectionId){ const me = okrMyHeadRec(); return !!(me && me.role!=="head" && me.delegate===true && me.sectionId===sectionId); }
+function okrDelegActive(m){ return !!(m && m.role!=="head" && m.delegate===true && (!m.delegateUntil || m.delegateUntil >= followLocalDateStr(new Date()))); }
+function okrIsDelegateOf(sectionId){ const me = okrMyHeadRec(); return !!(okrDelegActive(me) && me.sectionId===sectionId); }
 function okrIsEntrantOf(sectionId){ return okrIsHeadOf(sectionId) || okrIsDelegateOf(sectionId); }
 function okrCanManageDelegates(sectionId){ const sec = getSection(sectionId); return currentRole()==="admin" || (sec && okrIsDeptMgr(sec.deptId)) || okrIsHeadOf(sectionId); }
-function okrDelegatesOf(sectionId){ return ALL_PROJECT_MANAGERS.filter(x=> x.sectionId===sectionId && x.role!=="head" && x.delegate===true); }
+function okrDelegatesOf(sectionId){ return ALL_PROJECT_MANAGERS.filter(x=> x.sectionId===sectionId && okrDelegActive(x)); }
 function okrIsDeptMgr(deptId){ return currentRole()==="manager" && deptOfManager(currentManager)===deptId; }
 function okrCanEditGoal(p){
   if(p._shared) return false;
@@ -18704,26 +18719,29 @@ function okrDelegStripHTML(secs){
   const note = me && me.role!=="head" && me.delegate===true ? `<div class="okr-deleg" style="background:#E3F2E8;border-color:#BFE0CA;">✅ أنت مفوَّض بإدخال أهداف القسم ونتائجها وتحديث إنجازها وإرسالها لاعتماد مدير الدائرة.</div>` : "";
   return note + rows;
 }
-function openOkrDelegModal(sectionId){
+function openOkrDelegModal(sectionId, after){
   if(!okrCanManageDelegates(sectionId)) return;
   const emps = ALL_PROJECT_MANAGERS.filter(x=> x.sectionId===sectionId && x.role!=="head").sort((a,b)=> String(a.name).localeCompare(String(b.name),"ar"));
   const body = `<p class="note-meta" style="margin:0 0 10px;line-height:1.8;">المفوَّض يملك صلاحيات رئيس القسم في الإدخال: إضافة أهداف القسم ونتائجها وتعديلها، وإرسالها للاعتماد، وتحديث المتحقق والأنشطة. يبقى الاعتماد لمدير الدائرة، والرد على طلبات الشراكة لرئيس القسم.</p>
-    ${emps.length ? `<div class="okr-deleg-list">${emps.map(e=>`<label class="okr-deleg-row"><input type="checkbox" value="${escapeAttr(e.employeeId)}" ${e.delegate===true?"checked":""}><span><b>${escapeHtml(e.name)}</b><small>${escapeHtml(e.jobTitle||"")} ${e.employeeId ? "• " + escapeHtml(e.employeeId) : ""}</small></span></label>`).join("")}</div>`
+    ${emps.length ? `<div class="okr-deleg-list">${emps.map(e=>{ const exp = e.delegate===true && e.delegateUntil && e.delegateUntil < followLocalDateStr(new Date());
+      return `<div class="okr-deleg-row mp-row ${e.delegate===true?"on":""}"><label class="mp-chk"><input type="checkbox" value="${escapeAttr(e.employeeId)}" ${e.delegate===true?"checked":""}><span><b>${escapeHtml(e.name)}</b><small>${escapeHtml(e.jobTitle||"")} ${e.employeeId ? "• " + escapeHtml(e.employeeId) : ""}${exp ? ` • <em style="color:#B3202E;font-style:normal;">انتهى التفويض</em>` : ""}</small></span></label>
+        <label class="mp-until">حتى <input type="date" data-until value="${escapeAttr(e.delegate===true ? (e.delegateUntil||"") : "")}" min="${followLocalDateStr(new Date())}"><small>فارغ = دائم</small></label></div>`; }).join("")}</div>`
       : `<div class="empty-note">لا يوجد موظفون مسجّلون في ${escapeHtml(sectionName(sectionId))}. يُضاف الموظفون من «الهيكل والحسابات».</div>`}`;
   const ov = prioModalShell(`👥 تفويض الإدخال — ${escapeHtml(sectionName(sectionId))}`, body, emps.length ? `<button type="button" class="pr-btn" id="dlgCancel">إلغاء</button><button type="button" class="pr-btn pri" id="dlgSave">حفظ التفويض</button>` : "");
   const c = ov.querySelector("#dlgCancel"); if(c) c.onclick = prioCloseModal;
+  ov.querySelectorAll(".okr-deleg-row input[type=checkbox]").forEach(cb=> cb.onchange = ()=> cb.closest(".okr-deleg-row").classList.toggle("on", cb.checked));
   const sv = ov.querySelector("#dlgSave"); if(!sv) return;
   sv.onclick = async ()=>{
     sv.disabled = true;
     const who = currentRole()==="admin" ? ADMIN_NAME : currentRole()==="manager" ? currentManager : currentProjectManagerName;
-    const changes = [...ov.querySelectorAll(".okr-deleg-row input")].map(i=>({ id:i.value, on:i.checked })).filter(x=>{ const e = emps.find(m=>m.employeeId===x.id); return e && (e.delegate===true)!==x.on; });
+    const changes = [...ov.querySelectorAll(".okr-deleg-row")].map(r=>({ id: r.querySelector("input[type=checkbox]").value, on: r.querySelector("input[type=checkbox]").checked, until: r.querySelector("[data-until]").value || "" })).filter(x=>{ const e = emps.find(m=>m.employeeId===x.id); return e && ((e.delegate===true)!==x.on || (x.on && (e.delegateUntil||"")!==x.until)); });
     try{
       for(const x of changes){
-        await db.collection(PROJECT_MANAGERS_COLLECTION).doc(x.id).set({ delegate:x.on, delegateBy: x.on ? who : "", delegateAt: x.on ? new Date().toISOString() : "" }, { merge:true });
-        const e = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===x.id); if(e) e.delegate = x.on;
-        logActivity(who, "okr_delegate", `${x.on ? "تفويض" : "إلغاء تفويض"} ${(e||{}).name||x.id} — ${sectionName(sectionId)}`);
+        await db.collection(PROJECT_MANAGERS_COLLECTION).doc(x.id).set({ delegate:x.on, delegateUntil: x.on ? x.until : "", delegateBy: x.on ? who : "", delegateAt: x.on ? new Date().toISOString() : "" }, { merge:true });
+        const e = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===x.id); if(e){ e.delegate = x.on; e.delegateUntil = x.on ? x.until : ""; }
+        logActivity(who, "okr_delegate", `${x.on ? "تفويض" : "إلغاء تفويض"} ${(e||{}).name||x.id} — ${sectionName(sectionId)}${x.on ? (x.until ? " حتى " + x.until : " (دائم)") : ""}`);
       }
-      prioCloseModal(); renderSecGoals();
+      prioCloseModal(); if(typeof after==="function") after(); else renderSecGoals();
     }catch(err){ console.error(err); alert("تعذّر حفظ التفويض: " + err.message); sv.disabled = false; }
   };
 }
