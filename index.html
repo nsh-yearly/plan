@@ -869,6 +869,11 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 #notifFab{position:fixed;left:18px;bottom:18px;z-index:1150;border:none;background:#133D64;color:#fff;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:800;box-shadow:0 8px 22px rgba(19,61,100,.3);cursor:pointer;}
 @media (max-width:760px){ #notifPop,#notifFab{bottom:76px;left:10px;} }
 @media print{ #notifPop,#notifFab{display:none!important;} }
+
+.okr-cov{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#566476;flex-wrap:wrap;}
+.okr-cov-bar{display:inline-block;width:70px;height:6px;border-radius:9px;background:#E6ECF2;overflow:hidden;font-style:normal;}
+.okr-cov-bar>i{display:block;height:100%;border-radius:9px;}
+.okr-cov-l{margin:4px 0 6px;}
 /* ===== تجربة المريض ===== */
 .px-pair{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 12px 10px;margin-bottom:10px;overflow-x:auto;}
 .px-pc{flex:1;min-width:84px;text-align:center;}
@@ -17412,25 +17417,38 @@ function okrKrSumChip(p){
 }
 function okrGoalMetrics(p){
   const krs = okrKRs(p);
-  const m = { okr:true, noData:true, planned:0, actual:0, spi:null, weight: Number(p.weight)||0, krCount: krs.length, late:false };
+  const m = { okr:true, noData:true, planned:0, actual:0, spi:null, weight: Number(p.weight)||0, krCount: krs.length, late:false, approved: okrStatus(p)==="approved", cov:0 };
   if(!krs.length){ m.status = "okrnone"; return m; }
   const W = krWeightSum(krs) || krs.length;
-  let sum = 0, any = false;
-  krs.forEach(k=>{ const a = krAch(k); const w = krWeightSum(krs) ? (Number(k.weight)||0) : 1; if(a.pct!==null){ any = true; sum += a.pct*w; } if(a.late) m.late = true; });
-  m.noData = !any;
+  let sum = 0, any = false, ent = 0;
+  krs.forEach(k=>{ const a = krAch(k); const w = krWeightSum(krs) ? (Number(k.weight)||0) : 1; if(a.pct!==null){ any = true; sum += a.pct*w; ent += w; } if(a.late) m.late = true; });
+  m.noData = !any; m.cov = Math.round(ent / W * 100);
   m.actual = any ? Math.round(sum / W) : 0;
   m.status = m.actual>=100 ? "okrdone" : m.late ? "okrlate" : any ? "okrprog" : "okrnotstarted";
   return m;
 }
+/* الإنجاز التجميعي (نظام إجادة):
+   - يدخل في الحساب الأهداف المعتمدة فقط، وكل هدف معتمد يُحسب حتى لو لم يُدخل له إنجاز (= 0)
+   - تجميع الأقسام/الدوائر: متوسط كل الوحدات التي لديها أهداف معتمدة (الوحدة بلا إدخال = 0)، وتُستبعد الوحدة التي لا خطة معتمدة لها
+   - cov «اكتمال الإدخال»: نسبة أوزان النتائج التي أُدخلت قيمها من مجموع الأوزان */
+function okrCovHTML(m){
+  if(!m || !m.eligible) return `<span class="okr-cov">لا توجد أهداف معتمدة</span>`;
+  const c = Number(m.cov)||0, col = c>=75 ? "#1E7A3D" : c>=40 ? "#A86A00" : "#B3202E";
+  return `<span class="okr-cov" title="الإنجاز يُحسب من كل الأهداف المعتمدة، وما لم يُدخل يُحسب صفرًا. «اكتمال الإدخال» = أوزان النتائج المُدخلة قيمها من مجموع الأوزان">اكتمال الإدخال <b style="color:${col}">${c}%</b><i class="okr-cov-bar"><i style="width:${Math.min(100,c)}%;background:${col}"></i></i></span>`;
+}
 function okrAggregate(list){
   const items = list.filter(Boolean);
-  const m = { okr:true, noData:true, planned:0, actual:0, spi:null, count:items.length, counted:0, late:false };
-  const withData = items.filter(x=> !x.noData);
-  if(!withData.length){ m.status = items.length ? "okrnotstarted" : "okrnone"; return m; }
-  const ws = withData.map(x=> Number(x.weight)||0);
+  const m = { okr:true, noData:true, planned:0, actual:0, spi:null, count:items.length, counted:0, late:false, eligible:false, cov:0 };
+  const elig = items.filter(x=> x.krCount!==undefined ? (x.approved && x.krCount>0) : x.eligible);
+  m.eligible = elig.length>0;
+  const withData = elig.filter(x=> !x.noData);
+  const ws = elig.map(x=> x.krCount!==undefined ? (Number(x.weight)||0) : 0);
   const W = ws.reduce((a,b)=>a+b,0);
-  m.actual = Math.round(W ? withData.reduce((s,x,i)=> s + x.actual*ws[i], 0)/W : withData.reduce((s,x)=>s+x.actual,0)/withData.length);
-  m.noData = false; m.counted = withData.length; m.late = items.some(x=>x.late);
+  const avg = f=> W ? elig.reduce((s,x,i)=> s + f(x)*ws[i], 0)/W : (elig.length ? elig.reduce((s,x)=> s+f(x), 0)/elig.length : 0);
+  m.cov = Math.round(avg(x=> Number(x.cov)||0));
+  if(!withData.length){ m.status = items.length ? "okrnotstarted" : "okrnone"; return m; }
+  m.actual = Math.round(avg(x=> x.noData ? 0 : x.actual));
+  m.noData = false; m.counted = withData.length; m.late = elig.some(x=>x.late);
   m.status = m.actual>=100 ? "okrdone" : m.late ? "okrlate" : "okrprog";
   return m;
 }
@@ -18475,7 +18493,7 @@ function renderOkrManager(){
       ${okrYearTabsHTML(y, "data-okr-year")}
     </div>
     <div class="pr-kpis">
-      <div class="pr-kpi"><div class="k">إنجاز الدائرة</div><div class="v">${m.noData ? "—" : m.actual + "%"}</div><div class="s">مرجّح بأوزان الأهداف</div></div>
+      <div class="pr-kpi"><div class="k">إنجاز الدائرة</div><div class="v">${m.noData ? "—" : m.actual + "%"}</div><div class="s">${okrCovHTML(m)}</div></div>
       <div class="pr-kpi"><div class="k">الأهداف</div><div class="v">${goals.length}</div><div class="s">${goals.reduce((s,p)=>s+okrKRs(p).length,0)} نتيجة رئيسية</div></div>
       <div class="pr-kpi" style="border-inline-start:4px solid #1E7A3D;"><div class="k">معتمدة</div><div class="v">${cnt("approved")}</div><div class="s">${cnt("pending")} بانتظار الاعتماد</div></div>
       <div class="pr-kpi" style="border-inline-start:4px solid #B3202E;"><div class="k">تحتاج إجراء</div><div class="v">${cnt("draft") + cnt("returned")}</div><div class="s">${cnt("returned")} مُعاد للتعديل • ${cnt("draft")} مسودة</div></div>
@@ -18595,7 +18613,7 @@ function okrRepHTMLInner(){
   const date = (document.getElementById("orDate")||{}).value || todayLocalStr();
   const data = okrRepData();
   const allGoals = data.flatMap(x=>x.goals);
-  const overall = okrAggregate(data.map(x=> okrAggregate(x.goals.map(okrGoalMetrics))).filter(m=>!m.noData));
+  const overall = okrAggregate(data.map(x=> okrAggregate(x.goals.map(okrGoalMetrics))));
   const pct = m=> m.noData ? "—" : m.actual + "%";
   let h = "";
   if(o.cover) h += `<section class="orp-cover"><div class="orc-bar"></div>
@@ -19090,7 +19108,7 @@ function renderSecGoals(){
   const allSecs = secs;
   if(r!=="pm" && SECG_UI.sec && secs.some(x=>x.id===SECG_UI.sec)) secs = secs.filter(x=> x.id===SECG_UI.sec);
   const all = secs.flatMap(x=> okrSecGoals(x.id, y));
-  const m = okrAggregate(secs.map(x=>{ const a = okrAggregate(okrSecGoals(x.id, y).map(okrGoalMetrics)); return a; }).filter(a=>!a.noData));
+  const m = okrAggregate(secs.map(x=> okrAggregate(okrSecGoals(x.id, y).map(okrGoalMetrics))));
   const cnt = k=> all.filter(p=> okrStatus(p)===k).length;
   const canAddFor = sid=> r==="admin" || okrIsDeptMgr(deptId) || okrIsEntrantOf(sid);
   box.innerHTML = `
@@ -19099,7 +19117,7 @@ function renderSecGoals(){
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button><button type="button" class="org-btn" id="secgExcel" title="تصدير الأهداف والنتائج والأنشطة إلى ملف Excel">📥 تصدير Excel</button>` : ""}${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${okrYearTabsHTML(y, "data-secg-year")}</div></div>
     ${spPendingBoxHTML()}
     <div class="pr-kpis">
-      <div class="pr-kpi"><div class="k">إنجاز ${secs.length===1 ? "القسم" : "الأقسام"}</div><div class="v">${m.noData ? "—" : m.actual + "%"}</div><div class="s">${secs.length===1 ? "مرجّح بأوزان الأهداف" : "متوسط الأقسام"}</div></div>
+      <div class="pr-kpi"><div class="k">إنجاز ${secs.length===1 ? "القسم" : "الأقسام"}</div><div class="v">${m.noData ? "—" : m.actual + "%"}</div><div class="s">${okrCovHTML(m)}</div></div>
       <div class="pr-kpi"><div class="k">الأهداف</div><div class="v">${all.length}</div><div class="s">${all.reduce((s,p)=>s+okrKRs(p).length,0)} نتيجة رئيسية</div></div>
       <div class="pr-kpi" style="border-inline-start:4px solid #1D6FAD;"><div class="k">بانتظار اعتماد مدير الدائرة</div><div class="v">${cnt("pending")}</div></div>
       <div class="pr-kpi" style="border-inline-start:4px solid #1E7A3D;"><div class="k">معتمدة</div><div class="v">${cnt("approved")}</div><div class="s">${cnt("returned")} مُعاد • ${cnt("draft")} مسودة</div></div>
@@ -19171,7 +19189,7 @@ function boardSummary(title, m, goals, extra, trendGetter){
   const k = boardKrStats(goals);
   const trend = trendGetter ? `<div class="bd-qt"><div class="bd-qt-h">📅 الإنجاز الربعي</div>${quarterTrendHTML(OKR_UI.year, trendGetter, m.noData ? null : m.actual)}</div>` : "";
   return `<div class="bd-sum">${boardRing(m.noData ? null : m.actual, 130)}
-    <div class="bd-sum-main"><div class="bd-sum-t">${title}</div><div class="note-meta">${extra||""}</div>
+    <div class="bd-sum-main"><div class="bd-sum-t">${title}</div><div class="note-meta">${extra||""}</div>${m.eligible ? `<div class="okr-cov-l">${okrCovHTML(m)}</div>` : ""}
       <div class="bd-kpis"><div><b>${goals.length}</b><span>أهداف</span></div><div><b>${k.krs.length}</b><span>نتائج رئيسية</span></div><div><b style="color:#1E7A3D;">${k.st.done}</b><span>تحققت</span></div><div><b style="color:#B3202E;">${k.st.late}</b><span>متأخرة</span></div></div>
       ${k.krs.length ? k.bar : ""}</div>${trend}</div>`;
 }
@@ -19211,7 +19229,7 @@ function renderPerfBoard(){
   }else{
     const depts = DEPARTMENTS;
     const all = depts.flatMap(d=> okrDeptGoals(d.id, y));
-    const m = okrAggregate(depts.map(d=> okrAggregate(okrDeptGoals(d.id, y).map(okrGoalMetrics))).filter(x=>!x.noData));
+    const m = okrAggregate(depts.map(d=> okrAggregate(okrDeptGoals(d.id, y).map(okrGoalMetrics))));
     h = `<div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🏆 لوحة أداء الدوائر</h1><div class="note-meta" style="font-size:13.5px;">اضغط على أي دائرة لعرض لوحة أدائها التفصيلية</div></div>${yearTabs}</div>`
       + quarterBadgesBannerHTML(y)
       + boardSummary("إنجاز المديرية", m, all, `${okrYLabel(y)} • ${depts.length} دائرة`, sn=> sn.overall)
@@ -19255,11 +19273,11 @@ function krAchAsOf(k, end){
 }
 function okrGoalMetricsAsOf(p, end){
   const krs = okrKRs(p);
-  const m = { okr:true, noData:true, actual:0, weight:Number(p.weight)||0, late:false };
+  const m = { okr:true, noData:true, actual:0, weight:Number(p.weight)||0, late:false, krCount: krs.length, approved: okrStatus(p)==="approved", cov:0 };
   if(!krs.length) return m;
-  const W = krWeightSum(krs) || krs.length; let sum = 0, any = false;
-  krs.forEach(k=>{ const a = krAchAsOf(k, end); const w = krWeightSum(krs) ? (Number(k.weight)||0) : 1; if(a.pct!==null){ any = true; sum += a.pct*w; } if(a.late) m.late = true; });
-  m.noData = !any; m.actual = any ? Math.round(sum/W) : 0;
+  const W = krWeightSum(krs) || krs.length; let sum = 0, any = false, ent = 0;
+  krs.forEach(k=>{ const a = krAchAsOf(k, end); const w = krWeightSum(krs) ? (Number(k.weight)||0) : 1; if(a.pct!==null){ any = true; sum += a.pct*w; ent += w; } if(a.late) m.late = true; });
+  m.noData = !any; m.actual = any ? Math.round(sum/W) : 0; m.cov = Math.round(ent / W * 100);
   return m;
 }
 function snapPct(m){ return m.noData ? null : m.actual; }
