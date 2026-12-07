@@ -2267,6 +2267,9 @@ tr.rejected-row td{background:#FDF6F6;}
   body.printing-okrrep #okrRepPrintContainer{display:block !important;}
   body.printing-okrrep .orp-cover{page:orcover;max-width:none;width:210mm;height:297mm;aspect-ratio:auto;margin:0;break-after:page;}
   @page orcover{ size:A4 portrait; margin:0; }
+  /* تفاصيل الأهداف والمخطط الزمني في تقرير الخطة: صفحات أفقية لعرض الأنشطة دون اقتطاع */
+  body.printing-okrrep .orp-dept{page:orland;break-before:page;}
+  @page orland{ size:A4 landscape; margin:9mm 10mm; }
   @page{ size:A4 portrait; margin:14mm 12mm; }
   body.printing-plandoc > *:not(#planDocPrintContainer){display:none !important;}
   body.printing-plandoc #planDocPrintContainer{display:block !important;}
@@ -18124,26 +18127,31 @@ function okrGanttHTML(goals, year, opt){
   const y = Number(year) || defaultPlanYear();
   const nowM = (new Date().getFullYear()===y) ? new Date().getMonth() : -1;
   const mStart = m=> new Date(y, m, 1), mEnd = m=> new Date(y, m+1, 0, 23, 59);
-  const cells = (s, e, color, late)=> OKR_MONTHS.map((_,m)=>{
-    const on = s && e && okrDate(s) <= mEnd(m) && okrDate(e) >= mStart(m);
-    return `<td class="gt-c${m===nowM?" now":""}">${on ? `<i style="background:${late ? "#C62F3D" : color}"></i>` : ""}</td>`; }).join("");
+  // خلايا الأشهر: شريط متصل يبدأ وينتهي بحواف مستديرة
+  const cells = (s, e, color, cls)=>{ const on = OKR_MONTHS.map((_,m)=> !!(s && e && okrDate(s) <= mEnd(m) && okrDate(e) >= mStart(m)));
+    return OKR_MONTHS.map((_,m)=>{ const st = on[m] && !on[m-1], en = on[m] && !on[m+1];
+      return `<td class="gt-c${m===nowM?" now":""}">${on[m] ? `<i class="${cls||""}${st?" s":""}${en?" e":""}" style="background:${color}"></i>` : ""}</td>`; }).join(""); };
+  const empty = ()=> OKR_MONTHS.map((_,m)=>`<td class="gt-c${m===nowM?" now":""}"></td>`).join("");
   const rows = [];
   goals.forEach(p=>{
     const krs = okrKRs(p); const all = krs.flatMap(k=> k.activities||[]);
     if(opt.onlyWithActs && !all.length) return;
     const ds = all.filter(a=> a.start && a.end);
     const gs = ds.length ? ds.map(a=>a.start).sort()[0] : null, ge = ds.length ? ds.map(a=>a.end).sort().slice(-1)[0] : null;
-    rows.push(`<tr class="gt-g"><td class="gt-n"><span class="orp-code">${okrGoalLabel(p)}</span>${escapeHtml(p.name)}</td>${cells(gs, ge, "#9FC3DF", false)}</tr>`);
+    if(goals.length>1) rows.push(`<tr class="gt-g"><td class="gt-n" colspan="3"><span class="gt-gno">${okrGoalLabel(p)}</span>${escapeHtml(p.name)}</td>${cells(gs, ge, "#0F5E63", "g")}</tr>`);
     krs.forEach((k,ki)=>{
       const acts = k.activities||[]; if(!acts.length) return;
-      rows.push(`<tr class="gt-k"><td class="gt-n">${okrNoTag(okrKrNo(p,ki))}${escapeHtml(k.name||"")}</td>${OKR_MONTHS.map((_,m)=>`<td class="gt-c${m===nowM?" now":""}"></td>`).join("")}</tr>`);
-      acts.forEach((a,j)=>{ const st = actStatus(a), late = actLate(a);
-        rows.push(`<tr class="gt-a"><td class="gt-n">${okrNoTag(okrActNo(p,ki,j))}${escapeHtml(a.name||"")}${a.owner ? `<small> — ${escapeHtml(a.owner)}</small>` : ""}<em class="gt-st" style="color:${late?"#B3202E":ACT_STATUS[st].color}">${late ? "متأخر" : ACT_STATUS[st].label}</em></td>${a.start && a.end ? cells(a.start, a.end, ACT_STATUS[st].color, late) : `<td colspan="12" class="gt-nod">بلا تواريخ</td>`}</tr>`); });
+      const kd = acts.filter(a=> a.start && a.end); const ks = kd.length ? kd.map(a=>a.start).sort()[0] : null, ke = kd.length ? kd.map(a=>a.end).sort().slice(-1)[0] : null;
+      rows.push(`<tr class="gt-k"><td class="gt-n" colspan="3"><span class="gt-kno">${okrKrNo(p,ki)}</span>${escapeHtml(k.name||"")}</td>${cells(ks, ke, "#9FC3DF", "k")}</tr>`);
+      acts.forEach((a,j)=>{ const st = actStatus(a), late = actLate(a), col = late ? "#C62F3D" : ACT_STATUS[st].color;
+        rows.push(`<tr class="gt-a"><td class="gt-no">${okrActNo(p,ki,j)}</td><td class="gt-n">${escapeHtml(a.name||"")}${a.owner ? `<small>👤 ${escapeHtml(a.owner)}</small>` : ""}</td><td class="gt-st" style="color:${col}">${late ? "متأخر" : ACT_STATUS[st].label}</td>${a.start && a.end ? cells(a.start, a.end, col) : `<td colspan="12" class="gt-nod">بلا تواريخ</td>`}</tr>`); });
     });
   });
   if(!rows.length) return `<div class="orp-gm">لا توجد أنشطة مُدخلة لعرض المخطط الزمني.</div>`;
-  return `<table class="gt"><thead><tr><th class="gt-n">الهدف / النتيجة / النشاط — ${y}</th>${OKR_MONTHS.map((m,i)=>`<th class="${i===nowM?"now":""}">${m}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>
-    <div class="gt-leg"><span><i style="background:#9AA7B4"></i>لم يبدأ</span><span><i style="background:#237EC2"></i>قيد التنفيذ</span><span><i style="background:#1E7A3D"></i>مكتمل</span><span><i style="background:#8A6D3B"></i>متوقف</span><span><i style="background:#C62F3D"></i>متأخر</span><span><i style="background:#9FC3DF"></i>مدة الهدف</span></div>`;
+  return `<table class="gt"><colgroup><col style="width:5%"><col style="width:31%"><col style="width:8%">${OKR_MONTHS.map(()=>`<col>`).join("")}</colgroup>
+    <thead><tr><th>#</th><th class="gt-n">النتيجة / النشاط</th><th>الحالة</th>${OKR_MONTHS.map((m,i)=>`<th class="${i===nowM?"now":""}">${m}</th>`).join("")}</tr>
+    <tr class="gt-q"><th colspan="3">${y}</th>${["الربع الأول","الربع الثاني","الربع الثالث","الربع الرابع"].map(q=>`<th colspan="3">${q}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>
+    <div class="gt-leg"><span><i style="background:#9AA7B4"></i>لم يبدأ</span><span><i style="background:#237EC2"></i>قيد التنفيذ</span><span><i style="background:#1E7A3D"></i>مكتمل</span><span><i style="background:#8A6D3B"></i>متوقف</span><span><i style="background:#C62F3D"></i>متأخر</span><span><i style="background:#9FC3DF"></i>مدة النتيجة</span>${nowM>=0 ? `<span><i style="background:#FFF1C9;border:1px solid #E3C26B"></i>الشهر الحالي</span>` : ""}</div>`;
 }
 // جدول أنشطة نتيجة واحدة للتقارير المطبوعة
 function okrActsTableHTML(p, ki, acts, colspan){
@@ -18156,13 +18164,22 @@ function openKrActivitiesModal(p, idx, rerender){
   const krs = okrKRs(p).map(k=>({ ...k, activities: (k.activities||[]).map(a=>({ ...a, status: actStatus(a) })) })); const k = krs[idx]; if(!k) return;
   const can = okrCanEditGoal(p) || (!!p.assigned && okrCanProgressKr(p, k));
   const y = Number(p.year) || defaultPlanYear();
+  // المسؤول من قائمة موظفي القسم (أو موظفي الدائرة لأهداف الدائرة)
+  const staff = (()=>{ const secId = p._sec ? p.sectionId : null;
+    const list = ALL_PROJECT_MANAGERS.filter(m=> secId ? m.sectionId===secId : m.deptId===p.deptId);
+    const groups = {}; list.forEach(m=>{ const g = secId ? "" : (m.sectionId ? sectionName(m.sectionId) : "تابعون للدائرة مباشرة"); (groups[g] = groups[g] || []).push(m.name); });
+    if(!secId){ const mg = managerOfDept(p.deptId); if(mg) groups["مدير الدائرة"] = [mg]; }
+    Object.values(groups).forEach(a=> a.sort((x,y2)=> x.localeCompare(y2,"ar")));
+    return groups; })();
+  const ownerOpts = cur=>{ const all = Object.values(staff).flat();
+    return `<option value="">— غير محدد —</option>${cur && !all.includes(cur) ? `<option value="${escapeAttr(cur)}" selected>${escapeHtml(cur)}</option>` : ""}${Object.entries(staff).map(([g,names])=>{ const o2 = names.map(n=>`<option value="${escapeAttr(n)}" ${n===cur?"selected":""}>${escapeHtml(n)}</option>`).join(""); return g ? `<optgroup label="${escapeAttr(g)}">${o2}</optgroup>` : o2; }).join("")}`; };
   const draw = ()=>{
     const acts = k.activities;
     const row = (a,i)=>{ const w = actWeeks(a), late = actLate(a);
       return `<div class="ka-row${late?" late":""}" data-ai="${i}">
         <div class="ka-seq">${can ? `<span class="step-drag-handle ka-h" title="اسحب لإعادة الترتيب">⠿⠿</span>` : ""}${okrNoTag(okrActNo(p, idx, i))}</div>
         <div class="ka-f ka-name"><span>النشاط</span>${can ? `<textarea rows="2" data-af="name" data-ai="${i}" placeholder="اسم النشاط">${escapeHtml(a.name||"")}</textarea>` : `<b>${escapeHtml(a.name||"")}</b>`}</div>
-        <div class="ka-f"><span>المسؤول</span>${can ? `<input type="text" data-af="owner" data-ai="${i}" value="${escapeAttr(a.owner||"")}" placeholder="اختياري">` : escapeHtml(a.owner||"—")}</div>
+        <div class="ka-f"><span>المسؤول</span>${can ? `<select data-af="owner" data-ai="${i}">${ownerOpts(a.owner)}</select>` : escapeHtml(a.owner||"—")}</div>
         <div class="ka-f"><span>تاريخ البدء</span>${can ? `<input type="date" data-af="start" data-ai="${i}" value="${escapeAttr(a.start||"")}">` : (okrFmtDate(a.start)||"—")}</div>
         <div class="ka-f"><span>تاريخ الانتهاء</span>${can ? `<input type="date" data-af="end" data-ai="${i}" value="${escapeAttr(a.end||"")}">` : (okrFmtDate(a.end)||"—")}</div>
         <div class="ka-f ka-w"><span>المدة</span><b>${w ? w + " أسبوع" : "—"}</b></div>
@@ -18180,7 +18197,7 @@ function openKrActivitiesModal(p, idx, rerender){
       const a = k.activities[Number(el.dataset.ai)]; const f = el.dataset.af; a[f] = el.value;
       if(f==="status"){ a.done = a.status==="done"; a.progress = a.done ? 100 : 0; }
       if(f==="start" || f==="end"){ const r = el.closest(".ka-row"); const w = actWeeks(a); r.querySelector(".ka-w b").textContent = w ? w + " أسبوع" : "—"; if(a.start && a.end && a.end < a.start){ el.style.borderColor = "#B3202E"; el.title = "تاريخ الانتهاء أسبق من تاريخ البدء"; } else { r.querySelectorAll("input[type=date]").forEach(d=>{ d.style.borderColor = ""; d.title = ""; }); } }
-      if(f!=="name" && f!=="owner") gantt();
+      if(f!=="name") gantt();
     }));
     ov.querySelectorAll("[data-adel]").forEach(b=> b.onclick = ()=>{ if(String(k.activities[Number(b.dataset.adel)].name||"").trim() && !confirm("حذف هذا النشاط؟")) return; k.activities.splice(Number(b.dataset.adel),1); draw(); ov.dataset && (document.getElementById("prioModal").dataset.dirty = "1"); });
     if(can) wireDragList(ov.querySelector("#kaList"), ".ka-row", ".ka-h", order=>{ k.activities = order.map(i=> k.activities[i]); document.getElementById("prioModal").dataset.dirty = "1"; draw(); document.getElementById("prioModal").dataset.dirty = "1"; });
@@ -18380,45 +18397,40 @@ function okrRepHTMLInner(){
   }
   if(o.details) data.forEach(x=>{
     const dm = okrAggregate(x.goals.map(okrGoalMetrics));
-    h += `<section class="orp-sec orp-dept"><h2>${escapeHtml(x.d.name)}</h2><div class="orp-dmeta">${SECR ? "رئيس القسم: " + escapeHtml(ALL_PROJECT_MANAGERS.filter(m=> m.sectionId===x.d.id && m.role==="head").map(m=>m.name).join("، ")||"—") : "مدير الدائرة: " + escapeHtml(managerOfDept(x.d.id)||"—")} • ${x.goals.length} أهداف • نسبة الإنجاز: <b>${pct(dm)}</b></div>
-      ${x.goals.length ? x.goals.map(p=>{ const m = okrGoalMetrics(p); const krs = okrKRs(p);
-        return `<div class="orp-goal"><div class="orp-gh"><span class="orp-code">${okrGoalLabel(p)}</span><b>${escapeHtml(p.name)}${p.nameEn ? `<span class="ij-en" dir="ltr">${escapeHtml(p.nameEn)}</span>` : ""}</b></div>
-          <div class="orp-gm">التصنيف: ${escapeHtml(p.category||OKR_CATEGORIES[0])} • وزن الهدف: <b>${Number(p.weight)||0}%</b> • الحالة: ${OKR_STATUS[okrStatus(p)].label}${o.actual ? ` • الإنجاز: <b>${pct(m)}</b>` : ""}${okrGoalDirs(p).length ? `<br>الاتجاهات الاستراتيجية: ${okrGoalDirs(p).map(dd=>escapeHtml(directionName(dd))).join("، ")}` : ""}${(p.priorityIds||[]).length ? `<br>الأولويات: ${(p.priorityIds||[]).map(prioById).filter(Boolean).map(z=>escapeHtml(z.title)).join("، ")}` : ""}</div>
-          ${krs.length ? `<table class="orp-t"><thead><tr><th>النتيجة الرئيسية</th><th>نوع المؤشر</th><th>الوزن</th>${o.targets ? "<th>منخفض</th><th>متوقع</th><th>عالي</th>" : ""}${o.actual ? "<th>المتحقق</th><th>الإنجاز</th>" : ""}</tr></thead><tbody>
-            ${krs.map((k,ki)=>{ const a = krAch(k); const last = (k.comments||[]).slice(-1)[0]; const span = 3 + (o.targets?3:0) + (o.actual?2:0);
-              return `<tr><td style="text-align:start;">${okrNoTag(okrKrNo(p,ki))}${escapeHtml(k.name)}${k.nameEn ? `<span class="ij-en" dir="ltr">${escapeHtml(k.nameEn)}</span>` : ""}</td><td>${KR_TYPES[k.type]||""}</td><td>${krAbsW(p,k)}%</td>${o.targets ? `<td>${okrFmtVal(k,k.low)}</td><td><b>${okrFmtVal(k,k.expected)}</b></td><td>${okrFmtVal(k,k.high)}</td>` : ""}${o.actual ? `<td>${okrFmtVal(k,k.actual)}</td><td><b>${a.pct==null?"—":a.pct+"%"}</b>${a.late?" ⚠️":""}</td>` : ""}</tr>
-              ${o.comments && last ? `<tr class="orp-cm"><td colspan="${span}">💬 (${escapeHtml(okrFmtDate(last.at))}) ${escapeHtml(last.by||"")}: ${escapeHtml(last.text||"")}</td></tr>` : ""}
-              ${o.calc && kcAuditLine(k) ? `<tr class="orp-cm"><td colspan="${span}">${kcAuditLine(k)}</td></tr>` : ""}
-              ${o.activities ? okrActsTableHTML(p, ki, k.activities||[], span) : ""}`; }).join("")}
-          </tbody></table>` : `<div class="orp-gm">لا توجد نتائج رئيسية.</div>`}</div>`; }).join("") : `<div class="orp-gm">لا توجد أهداف لهذا ${SECR ? "القسم" : "الدائرة"} في ${y}.</div>`}</section>`;
-  });
-  if(o.gantt) data.forEach(x=>{
-    if(!x.goals.some(p=> okrKRs(p).some(k=> (k.activities||[]).length))) return;
-    h += `<section class="orp-sec orp-dept"><h2>📊 المخطط الزمني — ${escapeHtml(x.d.name)}</h2>${okrGanttHTML(x.goals, y, { onlyWithActs:true })}</section>`;
+    h += `<section class="orp-sec orp-dept"><div class="sgp-dh"><h2>${escapeHtml(x.d.name)}</h2><span>${SECR ? "رئيس القسم: " + escapeHtml(ALL_PROJECT_MANAGERS.filter(m=> m.sectionId===x.d.id && m.role==="head").map(m=>m.name).join("، ")||"—") : "مدير الدائرة: " + escapeHtml(managerOfDept(x.d.id)||"—")} • ${x.goals.length} أهداف • ${x.goals.reduce((t,p)=> t + okrKRs(p).length, 0)} نتيجة رئيسية • نسبة الإنجاز: <b>${pct(dm)}</b></span></div>
+      ${x.goals.length ? x.goals.map((p,gi)=> okrGoalPrintBlock(p, { year:y, Y:y, acts:o.activities, actual:o.actual, targets:o.targets, comments:o.comments, calc:o.calc, gantt:o.gantt, brk: gi>0 })).join("") : `<div class="orp-gm">لا توجد أهداف لهذا ${SECR ? "القسم" : "الدائرة"} في ${y}.</div>`}</section>`;
   });
   return `<div class="orp" style="--orp-f:${(document.getElementById("orFont")||{}).value||1};">${h || `<div class="orp-gm">اختر محتوى التقرير.</div>`}</div>`;
 }
-const OKRGANTT_CSS = `.gt{width:100%;border-collapse:collapse;font-size:.85em;table-layout:fixed;}
-.gt th,.gt td{border:1px solid #DCE5EE;padding:3px 4px;}
-.gt thead th{background:#133D64;color:#fff;font-weight:700;text-align:center;font-size:.9em;}
+const OKRGANTT_CSS = `.gt{width:100%;border-collapse:collapse;font-size:.86em;table-layout:fixed;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.gt th,.gt td{border:1px solid #E1E8EF;padding:4px 5px;vertical-align:middle;}
+.gt thead th{background:#133D64;color:#fff;font-weight:700;text-align:center;}
+.gt thead tr.gt-q th{background:#E3EDF6;color:#133D64;font-size:.85em;padding:2px;}
 .gt thead th.now{background:#C9971C;}
-.gt .gt-n{width:38%;text-align:start;}
-.gt thead .gt-n{text-align:start;}
-.gt-c{padding:3px 0 !important;position:relative;}
+.gt .gt-n{text-align:start;line-height:1.45;}
+.gt .gt-n small{display:block;color:#6B7A8A;font-size:.85em;}
+.gt .gt-no{text-align:center;color:#33475B;font-weight:700;font-size:.9em;direction:ltr;}
+.gt .gt-st{text-align:center;font-weight:800;font-size:.88em;}
+.gt-c{padding:0 !important;height:24px;}
+.gt-c:nth-child(3n+3){border-left:1px solid #B8C8D8;}
 .gt-c.now{background:#FFF8E6;}
-.gt-c i{display:block;height:12px;border-radius:3px;margin:0 1px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-.gt-g td{background:#EEF4FA;font-weight:800;color:#0D2B47;}
-.gt-g .gt-c i{height:7px;opacity:.85;}
-.gt-k td{background:#FAFCFE;font-weight:700;color:#1D3A5F;font-size:.95em;}
-.gt-a .gt-n{padding-inline-start:16px;}
-.gt-a small{color:#6B7A8A;}
-.gt-st{float:left;font-style:normal;font-size:.85em;font-weight:800;}
+.gt-c i{display:block;height:12px;margin:0;}
+.gt-c i.s{border-top-right-radius:6px;border-bottom-right-radius:6px;margin-right:3px;}
+.gt-c i.e{border-top-left-radius:6px;border-bottom-left-radius:6px;margin-left:3px;}
+.gt-c i.g{height:8px;} .gt-c i.k{height:7px;opacity:.9;}
+.gt-g td{background:#0F5E63;color:#fff;font-weight:800;}
+.gt-g .gt-c{background:#E7F2F2;}
+.gt-gno{background:#fff;color:#0F5E63;border-radius:6px;padding:0 7px;margin-inline-end:6px;font-size:.88em;}
+.gt-k td{background:#E6F0FA;font-weight:800;color:#0E2238;}
+.gt-k .gt-c{background:#EEF4FA;}
+.gt-kno{background:#1D4E89;color:#fff;border-radius:5px;padding:0 6px;margin-inline-end:6px;font-size:.88em;}
+.gt-a td{background:#fff;}
+.gt tbody tr{break-inside:avoid;}
 .gt-nod{text-align:center;color:#9AA7B4;font-size:.85em;}
-.gt-leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:.82em;color:#566476;}
-.gt-leg i{display:inline-block;width:14px;height:9px;border-radius:2px;margin-inline-end:4px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-.gt-sec{margin-top:14px;break-inside:auto;}
-.gt-sec h3{font-size:1.05em;color:#133D64;margin:0 0 6px;}
-.gt tr{break-inside:avoid;}`;
+.gt-leg{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:.82em;color:#566476;}
+.gt-leg i{display:inline-block;width:16px;height:9px;border-radius:3px;margin-inline-end:5px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.gt-sec{margin-top:14px;}
+.gt-sec h3{font-size:1.05em;color:#133D64;margin:0 0 6px;}`;
 const OKRREP_CSS = OKRGANTT_CSS + `.orp-acts>td{padding:0 0 6px !important;background:#fff;}
 .orp-at{width:100%;border-collapse:collapse;font-size:.88em;margin:2px 0;}
 .orp-at th{background:#E9F1F8;color:#133D64;font-weight:700;border:1px solid #D7E2EC;padding:3px 5px;}
@@ -18465,7 +18477,7 @@ function renderOkrReportScreen(){
   const optRow = (k,l)=> `<label class="or-opt"><input type="checkbox" data-oro="${k}" ${o[k]?"checked":""}> ${l}</label>`;
   if(!box.dataset.built){
     box.dataset.built = "1";
-    box.innerHTML = `<style>${OKRREP_CSS}</style>
+    box.innerHTML = `<style>${OKRREP_CSS}${SECPRINT_CSS}</style>
     <div class="section-title">📘 تقرير الخطة</div>
     <div class="section-desc">تقرير رسمي يُولَّد من بيانات المنصة: ملخص الإنجاز، والاتجاهات الاستراتيجية، وأهداف كل دائرة ونتائجها الرئيسية. اختر المحتوى وراجع المعاينة، ثم اطبعه أو احفظه PDF، أو صدّره إلى Excel.</div>
     <div class="pd-layout"><div class="pd-panel">
@@ -18603,6 +18615,35 @@ function openSecPrintModal(secIds, year){
     secGoalsPrint(chosen, year);
   };
 }
+/* ---------- كتلة هدف للطباعة (موحّدة لتقرير المناقشة وتقرير الخطة) ----------
+   الهدف: شريط مميز • كل نتيجة: جدول رأسه شريط النتيجة + عناوين الأنشطة (يتكرر كعنوان تكملة عند الانتقال لصفحة جديدة)
+   والمخطط الزمني للهدف في صفحة مستقلة بعده */
+function okrGoalPrintBlock(p, o){
+  const year = o.year, Y = o.Y || year || defaultPlanYear();
+  const stLabel = (OKR_STATUS[okrStatus(p)]||{}).label || "";
+  const krs = okrKRs(p), m = okrGoalMetrics(p), st = okrStatus(p);
+  const pg = p._sec && p.parentCode ? PROGRAMS.find(x=>x.code===p.parentCode) : null;
+  const partners = p._sec ? secPartners(p).filter(x=> x.status==="active").map(x=> sectionName(x.sectionId)) : [];
+  const hasActs = krs.some(k=> (k.activities||[]).length);
+  const krTable = (k,i)=>{ const a = krAch(k); const acts = o.acts ? (k.activities||[]) : []; const last = (k.comments||[]).slice(-1)[0];
+    const extra = [o.comments && last ? `💬 (${escapeHtml(okrFmtDate(last.at))}) ${escapeHtml(last.by||"")}: ${escapeHtml(last.text||"")}` : "", o.calc ? kcAuditLine(k) : "", (n=> n && (n.note || n.ret) ? `🏛️ ${escapeHtml(n.note||"")}` : "")(((p.dg||{}).krNotes||{})[k.id])].filter(Boolean);
+    return `<table class="sgp-kt"><thead>
+      <tr class="sgp-kr"><th colspan="7"><div class="sgp-krb"><span class="sgp-krn">${okrKrNo(p,i)}</span><span class="sgp-krt">${escapeHtml(k.name||"")}${k.nameEn ? `<span class="ij-en" dir="ltr">${escapeHtml(k.nameEn)}</span>` : ""}${p._sec && partners.length ? ` <small>(${escapeHtml(sectionName(krOwnerSection(p,k)))})</small>` : ""}</span>
+        <span class="sgp-krm"><i>${KR_TYPES[k.type]||""}</i><i>الوزن <b>${indNum(krAbsW(p,k),1)}%</b></i>${o.targets!==false ? `<i>منخفض ${escapeHtml(okrFmtVal(k,k.low))}</i><i>متوقع <b>${escapeHtml(okrFmtVal(k,k.expected))}</b></i><i>عالي ${escapeHtml(okrFmtVal(k,k.high))}</i>` : ""}${o.actual ? `<i class="act">المتحقق ${escapeHtml(okrFmtVal(k,k.actual))}</i><i class="act">الإنجاز <b>${a.pct==null ? "—" : a.pct + "%"}</b></i>` : ""}</span></div>
+        ${extra.length ? `<div class="sgp-krx">${extra.map(t=>`<span>${t}</span>`).join("")}</div>` : ""}</th></tr>
+      ${acts.length ? `<tr class="sgp-ah"><th style="width:6%;">#</th><th>النشاط</th><th style="width:14%;">المسؤول</th><th style="width:10%;">البداية</th><th style="width:10%;">النهاية</th><th style="width:8%;">المدة</th><th style="width:10%;">الحالة</th></tr>` : ""}
+    </thead>${acts.length ? `<tbody>${acts.map((x,j)=>{ const ast = actStatus(x), late = actLate(x), wk = actWeeks(x); return `<tr><td>${okrActNo(p,i,j)}</td><td style="text-align:start;">${escapeHtml(x.name||"")}</td><td>${escapeHtml(x.owner||"—")}</td><td>${okrFmtDate(x.start)||"—"}</td><td>${okrFmtDate(x.end)||"—"}</td><td>${wk ? wk + " أسبوع" : "—"}</td><td style="font-weight:800;color:${late?"#B3202E":ACT_STATUS[ast].color}">${late ? "متأخر" : ACT_STATUS[ast].label}</td></tr>`; }).join("")}</tbody>` : ""}</table>`; };
+  const ok = okrWEq(krAbsSum(p, krs), p.weight);
+  return `<div class="sgp-goal${o.brk ? " brk" : ""}">
+    <div class="sgp-gh"><span class="sgp-gno">${okrGoalLabel(p)}${!year && p.year ? " • " + p.year : ""}</span><b>${escapeHtml(p.name)}${p.nameEn ? `<span class="ij-en" dir="ltr">${escapeHtml(p.nameEn)}</span>` : ""}</b>${okrDgState(p)==="approved" ? `<span class="sgp-st dg">🏛️ معتمد نهائيًا</span>` : ""}<span class="sgp-st">${escapeHtml(stLabel)}</span></div>
+    <div class="sgp-gm">التصنيف: <b>${escapeHtml(p.category||OKR_CATEGORIES[0])}</b> • وزن الهدف: <b>${Number(p.weight)||0}%</b>${p._sec ? ` • ينعكس على هدف الدائرة: ${pg ? escapeHtml(pg.name) : "غير مرتبط"}` : (okrGoalDirs(p).length ? ` • الاتجاهات: ${okrGoalDirs(p).map(id=> escapeHtml(directionName(id))).join("، ")}` : "")}${p._shared ? ` • 🤝 هدف مشترك من ${escapeHtml(sectionName(p.sectionId))}` : ""}${partners.length ? ` • 🤝 الأقسام الشريكة: ${escapeHtml(partners.join("، "))}` : ""}${o.actual ? ` • الإنجاز: <b>${m.noData ? "—" : m.actual + "%"}</b>` : ""}</div>
+    ${st==="returned" && p.reviewNote ? `<div class="sgp-gm sgp-warn">↩️ ملاحظة الإعادة: ${escapeHtml(p.reviewNote)}</div>` : ""}
+    ${p.dg && p.dg.note ? `<div class="sgp-gm" style="color:#6B4E00;">🏛️ توجيه المدير العام: ${escapeHtml(p.dg.note)}</div>` : ""}
+    ${krs.length ? krs.map(krTable).join("") + `<div class="sgp-wsum ${ok ? "" : "sgp-warn"}">${ok ? "✅" : "⚠️"} مجموع أوزان النتائج ${indNum(krAbsSum(p, krs),1)}% من وزن الهدف ${indNum(Number(p.weight)||0,1)}%${ok ? "" : " — يجب أن يتساويا"}</div>` : `<div class="sgp-gm">لم تُضف نتائج رئيسية لهذا الهدف بعد.</div>`}
+    ${o.notes ? `<div class="sgp-notes"><span>ملاحظات المناقشة:</span><i></i><i></i><i></i></div>` : ""}
+  </div>
+  ${o.gantt && hasActs ? `<div class="sgp-gantt"><div class="sgp-gh"><span class="sgp-gno">${okrGoalLabel(p)}</span><b>📊 المخطط الزمني للأنشطة — ${escapeHtml(p.name)}</b><span class="sgp-st">${Y}</span></div>${okrGanttHTML([p], Y, { onlyWithActs:true })}</div>` : ""}`;
+}
 function secPrintHTML(secIds, year){
   const o = SECPRINT, today = okrFmtDate(new Date().toISOString());
   const stLabel = p=> (OKR_STATUS[okrStatus(p)]||{}).label || "";
@@ -18637,27 +18678,7 @@ function secPrintHTML(secIds, year){
           return `<tr><td><span class="orp-code">${okrGoalNo(p)||"—"}</span></td><td style="text-align:start;">${escapeHtml(p.name)}${p._shared ? ` <small>(مشترك من ${escapeHtml(sectionName(p.sectionId))})</small>` : ""}</td><td>${escapeHtml(p.category||OKR_CATEGORIES[0])}</td><td><b>${indNum(Number(p.weight)||0,1)}%</b></td><td>${krs.length}</td><td>${krs.reduce((a,k)=> a + (k.activities||[]).length, 0)}</td><td style="color:${ok?"#1E7A3D":"#B3202E"};font-weight:800;">${ok ? "✓" : "⚠"} ${indNum(ks,1)}%</td><td style="color:${stColor(st)};font-weight:800;">${escapeHtml(stLabel(p))}</td>${o.actual ? `<td><b>${m.noData ? "—" : m.actual + "%"}</b></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="9">لا توجد أهداف لهذا القسم.</td></tr>`}
       </tbody><tfoot><tr><td colspan="3">المجموع</td><td>${indNum(w,1)}%</td><td>${nKr}</td><td>${nAct}</td><td>${indNum(kw,1)}%</td><td>معتمدة ${cnt("approved")} • بانتظار ${cnt("pending")} • مُعادة ${cnt("returned")} • مسودة ${cnt("draft")}</td>${o.actual ? `<td>${sm.noData ? "—" : sm.actual + "%"}</td>` : ""}</tr></tfoot></table>
     </div>`;
-    const goalBlocks = goals.map(p=>{
-      const krs = okrKRs(p), m = okrGoalMetrics(p), st = okrStatus(p);
-      const pg = p.parentCode ? PROGRAMS.find(x=>x.code===p.parentCode) : null;
-      const partners = secPartners(p).filter(x=> x.status==="active").map(x=> sectionName(x.sectionId));
-      const hasActs = krs.some(k=> (k.activities||[]).length);
-      const krTable = (k,i)=>{ const a = krAch(k); const acts = o.acts ? (k.activities||[]) : [];
-        // رأس الجدول = شريط النتيجة + عناوين الأنشطة: عند الانتقال لصفحة جديدة يتكرر تلقائيًا كعنوان تكملة للنتيجة
-        return `<table class="sgp-kt"><thead>
-          <tr class="sgp-kr"><th colspan="7"><div class="sgp-krb"><span class="sgp-krn">${okrKrNo(p,i)}</span><span class="sgp-krt">${escapeHtml(k.name||"")}${k.nameEn ? `<span class="ij-en" dir="ltr">${escapeHtml(k.nameEn)}</span>` : ""}${p._sec && partners.length ? ` <small>(${escapeHtml(sectionName(krOwnerSection(p,k)))})</small>` : ""}</span>
-            <span class="sgp-krm"><i>${KR_TYPES[k.type]||""}</i><i>الوزن <b>${indNum(krAbsW(p,k),1)}%</b></i><i>منخفض ${escapeHtml(okrFmtVal(k,k.low))}</i><i>متوقع <b>${escapeHtml(okrFmtVal(k,k.expected))}</b></i><i>عالي ${escapeHtml(okrFmtVal(k,k.high))}</i>${o.actual ? `<i>المتحقق ${escapeHtml(okrFmtVal(k,k.actual))}</i><i>الإنجاز <b>${a.pct==null ? "—" : a.pct + "%"}</b></i>` : ""}</span></div></th></tr>
-          ${acts.length ? `<tr class="sgp-ah"><th style="width:6%;">#</th><th>النشاط</th><th style="width:14%;">المسؤول</th><th style="width:10%;">البداية</th><th style="width:10%;">النهاية</th><th style="width:8%;">المدة</th><th style="width:10%;">الحالة</th></tr>` : ""}
-        </thead>${acts.length ? `<tbody>${acts.map((x,j)=>{ const ast = actStatus(x), late = actLate(x), wk = actWeeks(x); return `<tr><td>${okrActNo(p,i,j)}</td><td style="text-align:start;">${escapeHtml(x.name||"")}</td><td>${escapeHtml(x.owner||"—")}</td><td>${okrFmtDate(x.start)||"—"}</td><td>${okrFmtDate(x.end)||"—"}</td><td>${wk ? wk + " أسبوع" : "—"}</td><td style="font-weight:800;color:${late?"#B3202E":ACT_STATUS[ast].color}">${late ? "متأخر" : ACT_STATUS[ast].label}</td></tr>`; }).join("")}</tbody>` : ""}</table>`; };
-      const ok = okrWEq(krAbsSum(p, krs), p.weight);
-      return `<div class="sgp-goal">
-        <div class="sgp-gh"><span class="sgp-gno">${okrGoalLabel(p)}${!year && p.year ? " • " + p.year : ""}</span><b>${escapeHtml(p.name)}${p.nameEn ? `<span class="ij-en" dir="ltr">${escapeHtml(p.nameEn)}</span>` : ""}</b><span class="sgp-st">${escapeHtml(stLabel(p))}</span></div>
-        <div class="sgp-gm">التصنيف: <b>${escapeHtml(p.category||OKR_CATEGORIES[0])}</b> • وزن الهدف: <b>${Number(p.weight)||0}%</b> • ينعكس على هدف الدائرة: ${pg ? escapeHtml(pg.name) : "غير مرتبط"}${p._shared ? ` • 🤝 هدف مشترك من ${escapeHtml(sectionName(p.sectionId))}` : ""}${partners.length ? ` • 🤝 الأقسام الشريكة: ${escapeHtml(partners.join("، "))}` : ""}${o.actual ? ` • الإنجاز: <b>${m.noData ? "—" : m.actual + "%"}</b>` : ""}</div>
-        ${st==="returned" && p.reviewNote ? `<div class="sgp-gm sgp-warn">↩️ ملاحظة الإعادة: ${escapeHtml(p.reviewNote)}</div>` : ""}
-        ${krs.length ? krs.map(krTable).join("") + `<div class="sgp-wsum ${ok ? "" : "sgp-warn"}">${ok ? "✅" : "⚠️"} مجموع أوزان النتائج ${indNum(krAbsSum(p, krs),1)}% من وزن الهدف ${indNum(Number(p.weight)||0,1)}%${ok ? "" : " — يجب أن يتساويا"}</div>` : `<div class="sgp-gm">لم تُضف نتائج رئيسية لهذا الهدف بعد.</div>`}
-        ${o.notes ? `<div class="sgp-notes"><span>ملاحظات المناقشة:</span><i></i><i></i><i></i></div>` : ""}
-      </div>
-      ${o.gantt && hasActs ? `<div class="sgp-gantt"><div class="sgp-gh"><span class="sgp-gno">${okrGoalLabel(p)}</span><b>📊 المخطط الزمني للأنشطة — ${escapeHtml(p.name)}</b><span class="sgp-st">${Y}</span></div>${okrGanttHTML([p], Y, { onlyWithActs:true })}</div>` : ""}`; }).join("");
+    const goalBlocks = goals.map(p=> okrGoalPrintBlock(p, { year, Y, acts:o.acts, actual:o.actual, notes:o.notes, gantt:o.gantt, targets:true, brk:true })).join("");
     const sign = o.sign ? `<div class="sgp-signw"><table class="sgp-sign"><thead><tr><th></th><th>أعدّه</th><th>رئيس القسم</th><th>مدير الدائرة</th></tr></thead><tbody>
         <tr><td>الاسم</td><td></td><td>${escapeHtml(heads[0]||"")}</td><td>${escapeHtml(managerOfDept(sec.deptId)||"")}</td></tr><tr><td>التوقيع</td><td></td><td></td><td></td></tr><tr><td>التاريخ</td><td></td><td></td><td></td></tr></tbody></table></div>` : "";
     return `<section class="sgp-page">${cover}${goalBlocks}${sign}</section>`; }).join("");
@@ -18688,7 +18709,12 @@ const SECPRINT_CSS = `.sgp-page{break-after:page;}
 .sgp-sum tbody tr:nth-child(even) td{background:#FAFCFE;}
 .sgp-sum tfoot td{background:#F2F6FA;font-weight:800;color:#133D64;}
 /* الهدف: لون مميز (أخضر مزرق داكن) */
-.sgp-goal{break-before:page;}
+.sgp-goal.brk{break-before:page;}
+.sgp-goal,.sgp-gantt,.sgp-dh{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.sgp-dh{margin-bottom:10px;} .sgp-dh h2{margin-bottom:4px !important;} .sgp-dh>span{color:#4A5B6E;font-size:.95em;}
+.sgp-st.dg{background:#FFF1C9;color:#6B4E00;border-color:#E3C26B;}
+.sgp-krx{display:flex;flex-direction:column;gap:2px;margin-top:5px;padding-top:4px;border-top:1px dashed #BFD4E8;font-size:.88em;color:#33475B;}
+.sgp-krm i.act{background:#E3F2E8;border-color:#B8DCC4;}
 .sgp-gh{display:flex;align-items:center;gap:10px;background:#0F5E63;color:#fff;border-radius:10px;padding:9px 14px;font-size:1.15em;}
 .sgp-gh b{flex:1;line-height:1.5;} .sgp-gh .ij-en{color:#CFE9EA !important;}
 .sgp-gno{background:#fff;color:#0F5E63;font-weight:800;border-radius:7px;padding:1px 10px;font-size:.85em;white-space:nowrap;}
