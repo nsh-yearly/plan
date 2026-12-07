@@ -829,7 +829,17 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .iss-h{display:flex;justify-content:space-between;gap:8px;} .iss-h small{color:#6B7A8A;}
 .iss-r{color:#1E5A33;margin-top:4px;} .iss-r small{color:#6B7A8A;}
 .iss-f{display:flex;gap:6px;margin-top:6px;} .iss-f input{flex:1;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-family:inherit;}
-.qd-t{width:100%;min-height:52vh;padding:12px;border:1px solid var(--border);border-radius:10px;font-family:inherit;font-size:14px;line-height:1.9;box-sizing:border-box;}
+
+/* ===== التبويبات الداخلية للبنود المدمجة ===== */
+.hub-tabs{position:sticky;top:0;z-index:880;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);padding:8px 18px;scrollbar-width:none;}
+.hub-tabs::-webkit-scrollbar{display:none;}
+.hub-t{font-weight:800;color:var(--navy);font-size:14px;margin-inline-end:8px;white-space:nowrap;}
+.hub-tab{border:1px solid var(--border);background:#fff;color:#33475B;border-radius:999px;padding:6px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
+.hub-tab:hover{background:#F2F6FA;}
+.hub-tab.on{background:#133D64;color:#fff;border-color:#133D64;}
+.hub-tab .app-nav-badge{position:static;margin:0;}
+@media (max-width:900px){ .hub-tabs{top:58px;padding:7px 10px;} .hub-t{display:none;} }
+@media print{ .hub-tabs{display:none !important;} }
 /* ===== تجربة المريض ===== */
 .px-pair{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 12px 10px;margin-bottom:10px;overflow-x:auto;}
 .px-pc{flex:1;min-width:84px;text-align:center;}
@@ -2341,6 +2351,7 @@ tr.rejected-row td{background:#FDF6F6;}
   <button type="button" class="app-logout" id="appTopLogout" aria-label="تسجيل الخروج" title="تسجيل الخروج"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg></button>
 </header>
 <nav id="appBottomBar" class="app-bottombar hidden" aria-label="التنقل"></nav>
+<div id="hubTabs" class="hub-tabs hidden" role="tablist" aria-label="تبويبات الصفحة"></div>
 <div id="appDrawer" class="app-drawer hidden" role="dialog" aria-label="كل الصفحات">
   <div class="app-drawer-panel">
     <div class="app-drawer-head"><b>كل الصفحات</b><button type="button" id="appDrawerClose" aria-label="إغلاق">✕</button></div>
@@ -10040,7 +10051,7 @@ function buildActivityFilters(){
 }
 
 const ACTION_LABELS = {
-  login:"🟢 تسجيل دخول", okr_dg_approve:"🏛️ اعتماد المدير العام لهدف", okr_dg_undo:"↶ إلغاء قرار المدير العام", okr_assign_owner:"👤 إسناد هدف/نتائج/أنشطة لموظفين", okr_excel_export:"📥 تصدير أهداف إلى Excel", okr_issue_open:"⚠️ تسجيل معوّق / طلب دعم", okr_issue_resolve:"✅ معالجة معوّق", okr_quarter_draft:"📝 مسودة تقرير ربعي", okr_dg_return:"🏛️ إرجاع هدف بتوجيه المدير العام", qv_lock:"🔒 إقفال ربع", qv_unlock:"🔓 فتح ربع", qv_unlock_kr:"🔓 فتح خانة نتيجة للتعديل", qv_lock_kr:"🔒 إعادة إقفال خانة نتيجة", logout:"⚪ تسجيل خروج", proxy_grant:"🤝 تخويل بالإنابة عن مدير الدائرة", proxy_revoke:"✖️ إلغاء تخويل بالإنابة", proxy_end:"↩️ إنهاء العمل بالإنابة", okr_kr_move:"↔️ نقل نتيجة رئيسية", add_project:"📥 إضافة مشروع",
+  login:"🟢 تسجيل دخول", okr_dg_approve:"🏛️ اعتماد المدير العام لهدف", okr_dg_undo:"↶ إلغاء قرار المدير العام", okr_assign_owner:"👤 إسناد هدف/نتائج/أنشطة لموظفين", okr_excel_export:"📥 تصدير أهداف إلى Excel", okr_issue_open:"⚠️ تسجيل معوّق / طلب دعم", okr_issue_resolve:"✅ معالجة معوّق", okr_dg_return:"🏛️ إرجاع هدف بتوجيه المدير العام", qv_lock:"🔒 إقفال ربع", qv_unlock:"🔓 فتح ربع", qv_unlock_kr:"🔓 فتح خانة نتيجة للتعديل", qv_lock_kr:"🔒 إعادة إقفال خانة نتيجة", logout:"⚪ تسجيل خروج", proxy_grant:"🤝 تخويل بالإنابة عن مدير الدائرة", proxy_revoke:"✖️ إلغاء تخويل بالإنابة", proxy_end:"↩️ إنهاء العمل بالإنابة", okr_kr_move:"↔️ نقل نتيجة رئيسية", add_project:"📥 إضافة مشروع",
   edit_project:"✎ تعديل مشروع", delete_project:"🗑️ حذف مشروع", view_overview:"📊 متابعة (لوحة التقدم)",
   fill_project_detail:"📋 تعبئة خطة تفصيلية", fill_program_card:"🪪 تعبئة بطاقة هدف", change_password:"🔑 تغيير كلمة المرور",
   send_reminder:"📧 إرسال تذكير تأخر", backup_export:"💾 تصدير نسخة احتياطية", add_decision:"📝 تسجيل قرار/ملاحظة", send_request:"📮 إرسال طلب لقسم التخطيط", weekly_report:"📊 إنشاء تقرير أسبوعي", confirm_reminder_sent:"✓ تأكيد إرسال تذكير", bulk_export_plans:"📑 تصدير مجمّع للخطط التفصيلية", change_admin_password:"🔑 تغيير كلمة مرور حساب التخطيط", delete_decision:"🗑️ حذف قرار/ملاحظة", delete_request:"🗑️ حذف طلب", delete_announcement:"🗑️ حذف رسالة تنبيه", view_competition_report:"🏆 عرض تقرير المنافسة", add_planning_note:"📝 إضافة نقطة ملاحظة", mark_planning_note_edited:"🟡 تعليم نقطة كمُعدَّلة", confirm_planning_note:"🟢 تأكيد تنفيذ نقطة", revert_planning_note:"↩️ إرجاع نقطة لغير مُنفَّذة", delete_planning_note:"🗑️ حذف نقطة ملاحظة", add_challenge:"🚨 تسجيل تحدٍّ جديد", resolve_challenge:"✅ حل تحدٍّ داخليًا", escalate_challenge:"⬆️ تصعيد تحدٍّ للمدير العام", dg_respond_challenge:"💬 رد المدير العام على تحدٍّ", delete_challenge:"🗑️ حذف تحدٍّ", change_dg_password:"🔑 تغيير كلمة مرور المدير العام", set_spi_baseline:"🎯 تحديد خط أساس SPI", request_spi_unlock:"🔓 طلب إعادة تحديد خط أساس SPI", approve_spi_unlock:"✅ سماح بإعادة تحديد خط أساس SPI", view_spi_screen:"📈 عرض صفحة مؤشر الأداء الزمني SPI", view_analytics_screen:"🔬 عرض صفحة التحليلات المتقدمة", send_custom_message:"✉️ إرسال مراسلة مخصصة", delete_custom_message:"🗑️ حذف مراسلة من السجل", send_challenge_whatsapp_alert:"📤 تنبيه واتساب بتحدٍّ للمدير التنفيذي", resolve_request:"✅ تنفيذ طلب مع تعليق", edit_request_note:"✎ تعديل تعليق تنفيذ طلب",
@@ -14754,8 +14765,57 @@ function shellItems(role){
   }
   // رابط مباشر لمنصة رصد (الخطة الخمسية) — صفحة دخولها المستقلة، دون أي ربط بقواعد بياناتها
   { const ri = items.findIndex(it=> it.key==="ref"); items.splice(ri>=0 ? ri+1 : items.length, 0, { key:"rasd", ico:"↗️", label:"منصة رصد — الخطة الخمسية", act:()=> window.open(RASD_URL, "_blank", "noopener"), noActive:true }); }
+  items = shellHubify(role, items);
   // حذف عناوين المجموعات الفارغة
   return items.filter((it,i)=> !it.group || (items[i+1] && !items[i+1].group));
+}
+/* ---------- دمج الصفحات في بنود رئيسية مع تبويبات داخلية ---------- */
+const SHELL_HUBS = {
+  manager: [
+    { key:"hub_goals",  ico:"🎯", label:"الأهداف",          short:"الأهداف", members:[["input","أهداف الدائرة"],["secgoals","أهداف الأقسام"]] },
+    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير", short:"الأداء",  members:[["board","لوحة الأداء"],["goals","حسب الاتجاهات"],["okrreport","تقرير الخطة"]] },
+    { key:"hub_follow", ico:"📋", label:"المتابعة",         short:"المتابعة", members:[["comms","الملاحظات والتحديات"],["ref","مرجع الأولويات"]] }
+  ],
+  pm: [
+    { key:"hub_goals",  ico:"🎯", label:"الأهداف والمهام",  short:"الأهداف", members:[["secgoals","أهداف القسم"],["mytasks","مهامي"]] },
+    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير", short:"الأداء",  members:[["board","لوحة الأداء"],["okrreport","تقرير الخطة"]] }
+  ],
+  admin: [
+    { key:"hub_goals",  ico:"🎯", label:"الأهداف والاعتماد", short:"الأهداف", members:[["okrreview","اعتماد أهداف الدوائر"],["goals","تحقق الأهداف"]] },
+    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير",  short:"الأداء",  members:[["board","لوحة أداء الدوائر"],["okrreport","تقرير الخطة"]] },
+    { key:"hub_follow", ico:"📋", label:"المتابعة",          short:"المتابعة", members:[["decisions","الملاحظات والقرارات"],["requests","طلبات المدراء"],["ref","مرجع الأولويات"]] },
+    { key:"hub_admin",  ico:"⚙️", label:"الإدارة",           short:"الإدارة", members:[["structure","الهيكل والحسابات"],["passwords","كلمات المرور"],["activity","سجل النشاط"],["backup","نسخة احتياطية"]] }
+  ],
+  dg: [
+    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير", short:"الأداء", members:[["goals","تحقق الأهداف"],["board","لوحة أداء الدوائر"],["okrreport","تقرير الخطة"]] }
+  ]
+};
+let SHELL_ITEMS = [];
+function shellHubify(role, items){
+  const defs = SHELL_HUBS[role]; if(!defs) return items;
+  const used = new Set(), hubs = [];
+  defs.forEach(h=>{
+    const mem = h.members.map(([k,tl])=>{ const it = items.find(x=> x.key===k); return it ? { ...it, tab: tl } : null; }).filter(Boolean);
+    if(!mem.length) return;
+    mem.forEach(m=> used.add(m.key));
+    if(mem.length===1){ hubs.push({ ...mem[0], bottom:true }); return; }
+    const badged = mem.find(m=> m.badge);
+    hubs.push({ key:h.key, ico:h.ico, label:h.label, short:h.short, hub:true, members:mem, badge: badged ? badged.badge : undefined, bottom:true, act: ()=>{ SHELL_ACTIVE_KEY = mem[0].key; mem[0].act(); } });
+  });
+  const head = items.filter(it=> !used.has(it.key) && ["home","proxygo","proxyback"].includes(it.key));
+  const rest = items.filter(it=> !it.group && !used.has(it.key) && !["home","proxygo","proxyback"].includes(it.key)).map(it=> ({ ...it, bottom:false }));
+  return [...head.map(it=> ({ ...it, bottom: it.key==="home" ? true : it.bottom })), ...hubs, ...(rest.length ? [{ group:"المزيد" }, ...rest] : [])];
+}
+function shellIsActive(it){ return SHELL_ACTIVE_KEY===it.key || !!(it.members && it.members.some(m=> m.key===SHELL_ACTIVE_KEY)); }
+// شريط التبويبات الداخلية أعلى الصفحة للبند الرئيسي الحالي
+function renderHubTabs(){
+  const bar = document.getElementById("hubTabs"); if(!bar) return;
+  const hub = SHELL_ITEMS.find(it=> it.members && it.members.some(m=> m.key===SHELL_ACTIVE_KEY));
+  if(!hub || !document.body.classList.contains("shell-on")){ bar.classList.add("hidden"); bar.innerHTML = ""; return; }
+  bar.innerHTML = `<span class="hub-t">${hub.ico} ${escapeHtml(hub.label)}</span>${hub.members.map(m=>`<button type="button" role="tab" class="hub-tab${m.key===SHELL_ACTIVE_KEY?" on":""}" data-hubtab="${m.key}" aria-selected="${m.key===SHELL_ACTIVE_KEY}">${m.ico} ${escapeHtml(m.tab||m.label)}${m.badge ? `<span class="app-nav-badge hidden" data-badge-src="${m.badge}"></span>` : ""}</button>`).join("")}`;
+  bar.classList.remove("hidden");
+  bar.querySelectorAll("[data-hubtab]").forEach(b=> b.onclick = ()=>{ const m = hub.members.find(x=> x.key===b.dataset.hubtab); if(!m) return; if(!m.noActive) SHELL_ACTIVE_KEY = m.key; m.act(); markShellActive(); });
+  syncShellBadgesOnly();
 }
 function shellItemsBase(role){
   if(role==="admin") return [
@@ -14830,22 +14890,22 @@ function shellKeyForScreen(id){
 }
 function shellItemHTML(it, light){
   if(it.group) return `<div class="app-nav-group">${escapeHtml(it.group)}</div>`;
-  return `<button type="button" class="app-nav-item${SHELL_ACTIVE_KEY===it.key?" active":""}${it.accent?" nav-accent":""}" data-key="${it.key}"><span class="ico" aria-hidden="true">${it.ico}</span><span>${escapeHtml(it.label)}</span>${it.badge ? `<span class="app-nav-badge hidden" data-badge-src="${it.badge}"></span>` : ""}</button>`;
+  return `<button type="button" class="app-nav-item${shellIsActive(it)?" active":""}${it.accent?" nav-accent":""}" data-key="${it.key}"><span class="ico" aria-hidden="true">${it.ico}</span><span>${escapeHtml(it.label)}</span>${it.badge ? `<span class="app-nav-badge hidden" data-badge-src="${it.badge}"></span>` : ""}</button>`;
 }
 function renderAppShell(){
   const role = currentRole();
-  const items = shellItems(role);
+  const items = shellItems(role); SHELL_ITEMS = items;
   document.getElementById("appNav").innerHTML = items.map(it=>shellItemHTML(it)).join("");
   document.getElementById("appDrawerNav").innerHTML = items.map(it=>shellItemHTML(it, true)).join("");
   const bottom = items.filter(it=>it.bottom).slice(0,4);
-  document.getElementById("appBottomBar").innerHTML = bottom.map(it=>`<button type="button" data-key="${it.key}" class="${SHELL_ACTIVE_KEY===it.key?"active":""}"><span class="ico" aria-hidden="true">${it.ico}</span><span>${escapeHtml(it.short || it.label)}</span>${it.badge ? `<span class="app-nav-badge hidden" data-badge-src="${it.badge}"></span>` : ""}</button>`).join("")
+  document.getElementById("appBottomBar").innerHTML = bottom.map(it=>`<button type="button" data-key="${it.key}" class="${shellIsActive(it)?"active":""}"><span class="ico" aria-hidden="true">${it.ico}</span><span>${escapeHtml(it.short || it.label)}</span>${it.badge ? `<span class="app-nav-badge hidden" data-badge-src="${it.badge}"></span>` : ""}</button>`).join("")
     + `<button type="button" data-key="__more"><span class="ico" aria-hidden="true">☰</span><span>المزيد</span></button>`;
   const run = (key)=>{
     if(key==="__more"){ document.getElementById("appDrawer").classList.remove("hidden"); return; }
     const it = items.find(x=>x.key===key);
     if(!it) return;
     document.getElementById("appDrawer").classList.add("hidden");
-    if(!it.noActive) SHELL_ACTIVE_KEY = key;
+    if(!it.noActive && !it.hub) SHELL_ACTIVE_KEY = key;
     it.act();
     // إعادة رسم شاشة إدخال المشاريع عند العودة إليها حتى تظهر أي تغييرات حدثت أثناء التنقل (مثل قرارات نهاية السنة)
     if(!document.getElementById("managerScreen").classList.contains("hidden") && key==="input") renderManagerPrograms();
@@ -14866,9 +14926,11 @@ function renderAppShell(){
   document.getElementById("appTopUser").textContent = `${name} — ${roleLabel}`;
   document.getElementById("appUserAvatar").textContent = (name||"م").trim().replace(/^(د\.|م\.)\s*/,"").charAt(0) || "م";
   syncShellBadges();
+  renderHubTabs();
 }
 function markShellActive(){
-  document.querySelectorAll("#appNav [data-key], #appDrawerNav [data-key], #appBottomBar [data-key]").forEach(b=> b.classList.toggle("active", b.dataset.key===SHELL_ACTIVE_KEY));
+  document.querySelectorAll("#appNav [data-key], #appDrawerNav [data-key], #appBottomBar [data-key]").forEach(b=>{ const it = SHELL_ITEMS.find(x=> x.key===b.dataset.key); b.classList.toggle("active", it ? shellIsActive(it) : b.dataset.key===SHELL_ACTIVE_KEY); });
+  renderHubTabs();
 }
 function syncShellBadges(){
   if(typeof okrEnsureSnapshots==="function" && document.body.classList.contains("shell-on")) okrEnsureSnapshots();
@@ -14876,6 +14938,9 @@ function syncShellBadges(){
   const osb = document.getElementById("okrSecBadgeSrc"); if(osb && typeof okrSecPendingCount==="function") osb.textContent = String(okrSecPendingCount());
   const mtb = document.getElementById("myTasksBadgeSrc"); if(mtb && currentRole()==="pm") mtb.textContent = String(myTasksData().due);
   const okb = document.getElementById("okrPendingBadgeSrc"); if(okb && typeof okrPendingCount==="function") okb.textContent = currentRole()==="admin" ? String(okrPendingCount()) : "0";
+  syncShellBadgesOnly();
+}
+function syncShellBadgesOnly(){
   document.querySelectorAll("[data-badge-src]").forEach(el=>{
     const src = document.getElementById(el.dataset.badgeSrc);
     const show = src && !src.classList.contains("hidden") && String(src.textContent||"").trim() && String(src.textContent).trim()!=="0";
@@ -14890,10 +14955,11 @@ function updateAppShell(screenId){
   document.documentElement.classList.toggle("shell-scroll", on);
   ["appSidebar","appBottomBar","appTopBar"].forEach(id=> document.getElementById(id).classList.toggle("hidden", !on));
   document.getElementById("appDrawer").classList.add("hidden");
-  if(!on){ shellRole = null; SHELL_ACTIVE_KEY = null; return; }
+  if(!on){ shellRole = null; SHELL_ACTIVE_KEY = null; renderHubTabs(); return; }
   const role = currentRole();
   const k = shellKeyForScreen(screenId);
   if(k) SHELL_ACTIVE_KEY = k;
+  else if(screenId==="managerScreen" && !["input","goals","comms"].includes(SHELL_ACTIVE_KEY)) SHELL_ACTIVE_KEY = "input";
   if(shellRole!==role){ shellRole = role; renderAppShell(); }
   else markShellActive();
 }
@@ -18331,12 +18397,11 @@ function renderOkrManager(){
       <div class="okr-secstrip">${ss.map(o=>`<button type="button" class="okr-secchip ${o.cls}" data-secjump="${o.x.id}"><b>${escapeHtml(o.x.name)}</b>
         <div class="okr-secnums"><div><strong>${o.g.length}</strong><small>${o.g.length===1 ? "هدف" : "أهداف"}</small></div><div><strong>${o.ap}</strong><small>معتمد</small></div><div><strong>${o.sm.noData ? "—" : o.sm.actual + "%"}</strong><small>الإنجاز</small></div></div>
         ${o.pend ? `<span class="okr-secpend">⏳ ${o.pend} بانتظار اعتمادك</span>` : !o.g.length ? `<span class="okr-secpend none">لم تُدخَل أهداف بعد</span>` : o.cls==="wip" ? `<span class="okr-secpend">${o.g.length - o.ap} غير معتمد</span>` : ""}</button>`).join("")}</div>` : `<span class="note-meta">لا توجد أقسام مسجّلة للدائرة.</span>`; })()}
-    <div class="okr-bar"><button type="button" class="pr-add" id="okrAddGoal">＋ إضافة هدف</button>${okrWeightWarn(deptId, y)}<button type="button" class="org-btn" id="okrDeptDraft" style="margin-inline-start:auto;">📝 مسودة التقرير الربعي</button><button type="button" class="org-btn" id="okrDeptExcel">📥 تصدير Excel</button></div>
+    <div class="okr-bar"><button type="button" class="pr-add" id="okrAddGoal">＋ إضافة هدف</button>${okrWeightWarn(deptId, y)}<button type="button" class="org-btn" id="okrDeptExcel" style="margin-inline-start:auto;">📥 تصدير Excel</button></div>
     ${qvReminderHTML(goals, y)}${okrIssuesBannerHTML(goals)}
     <div id="okrGoalsList">${goals.length ? goals.map(p=> okrGoalCardHTML(p)).join("") : `<div class="empty-note">لا توجد أهداف لدائرتك في ${okrYLabel(y)} بعد. ابدأ بزر «إضافة هدف».</div>`}</div>`;
   container.querySelectorAll("[data-okr-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.okrYear); renderOkrManager(); });
   document.getElementById("okrAddGoal").onclick = ()=> openOkrGoalModal(deptId, y, null, renderOkrManager);
-  document.getElementById("okrDeptDraft").onclick = ()=> openQuarterDraftModal([{ key:"dept", name: deptName(deptId), goals: ()=> okrDeptGoals(deptId, y) }, ...sectionsOfDept(deptId).map(x=> ({ key:x.id, name:x.name, goals: ()=> okrSecGoals(x.id, y).filter(p=> !p._shared) }))], y);
   document.getElementById("okrDeptExcel").onclick = ()=> openOkrExportModal({ deptId, dept:true, secIds: sectionsOfDept(deptId).map(x=>x.id), year: y });
   container.querySelectorAll("[data-secjump]").forEach(b=> b.onclick = ()=>{ SECG_UI.sec = b.dataset.secjump; openSecGoals(); window.scrollTo(0,0); document.body.scrollTop = 0; const m = document.querySelector("main, .app-main"); if(m) m.scrollTop = 0; });
   bindOkrCards(container, renderOkrManager);
@@ -18941,7 +19006,7 @@ function renderSecGoals(){
   box.innerHTML = `
     <div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🏷️ ${r==="pm" && secs.length===1 ? "أهداف القسم" : "أهداف أقسام الدائرة"}</h1>
       <div class="note-meta" style="font-size:13.5px;">${escapeHtml(deptName(deptId)||"—")} — يضيف رئيس القسم (أو الموظف المفوَّض) أهداف القسم ونتائجها ويربطها بأهداف الدائرة، ويعتمدها مدير الدائرة</div></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button><button type="button" class="org-btn" id="secgExcel" title="تصدير الأهداف والنتائج والأنشطة إلى ملف Excel">📥 تصدير Excel</button><button type="button" class="org-btn" id="secgDraft" title="مسودة نصية للتقرير الربعي من بيانات المنصة">📝 مسودة التقرير الربعي</button>` : ""}${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${okrYearTabsHTML(y, "data-secg-year")}</div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button><button type="button" class="org-btn" id="secgExcel" title="تصدير الأهداف والنتائج والأنشطة إلى ملف Excel">📥 تصدير Excel</button>` : ""}${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${okrYearTabsHTML(y, "data-secg-year")}</div></div>
     ${spPendingBoxHTML()}
     <div class="pr-kpis">
       <div class="pr-kpi"><div class="k">إنجاز ${secs.length===1 ? "القسم" : "الأقسام"}</div><div class="v">${m.noData ? "—" : m.actual + "%"}</div><div class="s">${secs.length===1 ? "مرجّح بأوزان الأهداف" : "متوسط الأقسام"}</div></div>
@@ -18963,7 +19028,6 @@ function renderSecGoals(){
     ${ICH_UI.view==="chart" && all.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;">${secs.filter(x=>canAddFor(x.id)).map(x=>`<button type="button" class="pr-tag-btn" style="padding:7px 14px;font-size:13px;" data-secg-add="${x.id}">＋ إضافة هدف لـ${escapeHtml(x.name)}</button>`).join("")}</div>` : ""}
     ${goalsAchievementLegendHTML()}`;
   box.querySelectorAll("[data-deleg]").forEach(b=> b.onclick = ()=> openOkrDelegModal(b.dataset.deleg));
-  const sdb = document.getElementById("secgDraft"); if(sdb) sdb.onclick = ()=> openQuarterDraftModal(secs.map(x=> ({ key:x.id, name:x.name, goals: ()=> okrSecGoals(x.id, y).filter(p=> !p._shared) })), y);
   const sxb = document.getElementById("secgExcel"); if(sxb) sxb.onclick = ()=> openOkrExportModal({ deptId, secIds: secs.map(x=>x.id), year: y });
   const spb = document.getElementById("secgPrint"); if(spb) spb.onclick = ()=> openSecPrintModal(secs.filter(x=> okrSecGoals(x.id, y).length).map(x=>x.id), y);
   const sgb = document.getElementById("secgBoard"); if(sgb) sgb.onclick = ()=>{ if(r!=="pm"){ BOARD_UI.dept = deptId; BOARD_UI.sec = secs.length===1 ? secs[0].id : ""; } openPerfBoard(); };
@@ -19378,81 +19442,6 @@ function okrIssuesBannerHTML(goals){
   const open = []; goals.forEach(p=> (p.keyResults||[]).forEach((k,i)=> krOpenIssues(k).forEach(x=> open.push({ p, k, i, x }))));
   if(!open.length) return "";
   return `<div class="iss-banner"><b>⚠️ ${open.length} ${open.length===1 ? "معوّق مفتوح" : "معوقات مفتوحة"} تحتاج دعمًا:</b>${open.slice(0,6).map(o=>`<button type="button" class="iss-chip" data-okr-issues="${o.p.code}|${o.i}">${okrKrNo(o.p,o.i)} — ${escapeHtml(o.x.text.length>60 ? o.x.text.slice(0,60)+"…" : o.x.text)}</button>`).join("")}${open.length>6 ? `<span class="note-meta">و${open.length-6} أخرى</span>` : ""}</div>`;
-}
-
-/* ==================== مسودة التقرير الربعي (نص جاهز للمراجعة) ==================== */
-function okrQuarterDraftText(unitName, goals, y, qi){
-  const per = QV_PERIODS[qi], rng = qvRange(y, qi);
-  QV_VIEW = qi; let txt;
-  try{
-    const m = okrAggregate(goals.map(okrGoalMetrics));
-    const krs = goals.flatMap(p=> okrKRs(p).map((k,i)=> ({ p, k, i, a: krAch(k) })));
-    const good = krs.filter(x=> x.a.pct!=null && x.a.pct>=100), mid = krs.filter(x=> x.a.pct!=null && x.a.pct>=60 && x.a.pct<100), low = krs.filter(x=> x.a.pct!=null && x.a.pct<60), none = krs.filter(x=> x.a.pct==null);
-    const pEnd = new Date(`${y}-${per.to}T23:59:59`), pStart = qi ? new Date(`${y}-${QV_PERIODS[qi-1].to}T23:59:59`) : new Date(y,0,1);
-    const acts = goals.flatMap(p=> okrKRs(p).flatMap((k,i)=> (k.activities||[]).map((a,j)=> ({ p, k, i, a, j }))));
-    const doneIn = acts.filter(x=> actStatus(x.a)==="done" && x.a.end && okrDate(x.a.end) <= pEnd);
-    const cut = new Date(Math.min(pEnd.getTime(), okrToday().getTime() - 1));
-    const late = acts.filter(x=> actStatus(x.a)!=="done" && actStatus(x.a)!=="hold" && x.a.end && okrDate(x.a.end) <= cut);
-    const nextS = pEnd, nextE = new Date(pEnd.getTime() + 92*864e5);
-    const upcoming = acts.filter(x=> actStatus(x.a)!=="done" && x.a.start && okrDate(x.a.start) > pStart && okrDate(x.a.start) <= nextE && okrDate(x.a.end||x.a.start) > nextS);
-    const issues = goals.flatMap(p=> (p.keyResults||[]).flatMap((k,i)=> (k.issues||[]).map(x=> ({ p, k, i, x }))));
-    const lastC = k=>{ const c = (k.comments||[]).filter(c=> c.text && !/^تحديث (قيمة|بيانات)/.test(c.text)).slice(-1)[0]; return c ? ` — ${c.text}` : ""; };
-    const L = [];
-    L.push(`تقرير ${per.label} — ${unitName} — خطة ${y}`);
-    L.push(`الفترة: ${rng} (تراكمي)`);
-    L.push("");
-    L.push(`أولًا: ملخص الأداء`);
-    const gW = n=> n===1 ? "هدفًا واحدًا" : n===2 ? "هدفين" : (n>=3 && n<=10) ? n + " أهداف" : n + " هدفًا";
-    L.push(`تتضمن الخطة ${gW(goals.length)} و${krs.length} ${dxKrWord(krs.length)}، وبلغت نسبة الإنجاز الموزونة ${m.noData ? "— (لم تُدخل قيم بعد)" : m.actual + "%"} حتى نهاية ${per.label}.`);
-    L.push(`حققت ${good.length} ${dxKrWord(good.length).replace(" رئيسية","")} المستهدف المتوقع أو تجاوزته، و${mid.length} في المسار المتوسط (60–99%)، و${low.length} دون 60%${none.length ? `، ولم تُدخل قيم ${none.length} ${none.length===1?"نتيجة":"نتائج"}` : ""}.`);
-    L.push("");
-    L.push(`ثانيًا: أبرز الإنجازات`);
-    if(good.length || doneIn.length){
-      good.forEach(x=> L.push(`• (${okrKrNo(x.p,x.i)}) ${x.k.name}: ${okrFmtVal(x.k, x.k.actual)} مقابل المتوقع ${okrFmtVal(x.k, x.k.expected)} (${x.a.pct}%)`));
-      if(doneIn.length) L.push(`• تنفيذ ${doneIn.length} ${doneIn.length===1?"نشاط":"أنشطة"}، منها: ${doneIn.slice(0,6).map(x=> x.a.name).join("؛ ")}${doneIn.length>6 ? "…" : ""}.`);
-    } else L.push("• لا توجد إنجازات مسجّلة للفترة.");
-    L.push("");
-    L.push(`ثالثًا: النتائج التي تحتاج متابعة`);
-    if(low.length || mid.length) [...low, ...mid].sort((a,b)=> a.a.pct-b.a.pct).forEach(x=> L.push(`• (${okrKrNo(x.p,x.i)}) ${x.k.name}: ${okrFmtVal(x.k, x.k.actual)} مقابل المتوقع ${okrFmtVal(x.k, x.k.expected)} (${x.a.pct}%)${lastC(x.k)}`));
-    else L.push("• لا توجد.");
-    if(none.length) L.push(`• نتائج لم تُدخل قيمها: ${none.map(x=> okrKrNo(x.p,x.i)).join("، ")}.`);
-    L.push("");
-    L.push(`رابعًا: الأنشطة المتأخرة`);
-    if(late.length) late.forEach(x=> L.push(`• (${okrActNo(x.p,x.i,x.j)}) ${x.a.name} — كان موعد انتهائه ${okrFmtDate(x.a.end)}${x.a.owner ? " — المسؤول: " + x.a.owner : ""}`)); else L.push("• لا توجد أنشطة متأخرة.");
-    L.push("");
-    L.push(`خامسًا: المعوقات وطلبات الدعم`);
-    if(issues.length) issues.forEach(o=> L.push(`• (${okrKrNo(o.p,o.i)}) ${o.x.text}${o.x.status==="resolved" ? ` — تمت المعالجة: ${o.x.res||""}` : " — قائم"}`)); else L.push("• لا توجد معوقات مسجّلة.");
-    L.push("");
-    L.push(`سادسًا: الخطوات القادمة (الربع التالي)`);
-    if(upcoming.length) upcoming.slice(0,12).forEach(x=> L.push(`• (${okrActNo(x.p,x.i,x.j)}) ${x.a.name}: ${okrFmtDate(x.a.start)} ← ${okrFmtDate(x.a.end)}${x.a.owner ? " — " + x.a.owner : ""}`));
-    else L.push("• لا توجد أنشطة مخطط لها في الربع التالي.");
-    txt = L.join("\n");
-  } finally { QV_VIEW = null; }
-  return txt;
-}
-function openQuarterDraftModal(units, year){
-  const y = Number(year) || defaultPlanYear();
-  const cur = qvCurIdx(y), now = new Date();
-  // الفترة الافتراضية: آخر فترة انتهت (أو الجارية قبل انتهاء أولها)
-  let defQ = 0; for(let i=0;i<4;i++) if(now > new Date(`${y}-${QV_PERIODS[i].to}T23:59:59`)) defQ = i;
-  const st = { u: units[0] ? units[0].key : "", q: defQ };
-  const gen = ()=>{ const u = units.find(x=> x.key===st.u) || units[0]; return u ? okrQuarterDraftText(u.name, u.goals(), y, st.q) : ""; };
-  const body = `<div class="xe-grid">${units.length>1 ? `<div class="pr-fld"><label>الجهة</label><select id="qdU">${units.map(u=>`<option value="${u.key}">${escapeHtml(u.name)}</option>`).join("")}</select></div>` : ""}
-      <div class="pr-fld"><label>الفترة</label><select id="qdQ">${QV_PERIODS.map((q,i)=>`<option value="${i}" ${i===st.q?"selected":""}>${q.label} (${qvRange(y,i)})</option>`).join("")}</select></div></div>
-    <div class="note-meta" style="margin:4px 0 6px;">مسودة مولّدة تلقائيًا من بيانات المنصة (القيم، التعليقات، الأنشطة، المعوقات). راجعها وعدّل صياغتها ثم انسخها أو اطبعها.</div>
-    <textarea id="qdT" class="qd-t" dir="rtl"></textarea>`;
-  const ov = prioModalShell("📝 مسودة التقرير الربعي", body, `<span class="pr-err" id="qdMsg" style="flex:1;"></span><button type="button" class="pr-btn" id="qdCopy">📋 نسخ</button><button type="button" class="pr-btn" id="qdWord">⬇️ Word</button><button type="button" class="pr-btn pri" id="qdPrint">🖨️ طباعة</button>`);
-  ov.querySelector(".pr-modal").classList.add("ka-modal"); ov.dataset.nodirty = "1";
-  const $ = q=> ov.querySelector(q);
-  const fill = ()=>{ $("#qdT").value = gen(); };
-  if($("#qdU")) $("#qdU").onchange = e=>{ st.u = e.target.value; fill(); };
-  $("#qdQ").onchange = e=>{ st.q = Number(e.target.value); fill(); };
-  fill();
-  const html = ()=> `<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Arial,Tahoma;font-size:14pt;line-height:1.8;direction:rtl;padding:24px;} h1{font-size:18pt;color:#133D64;} p{margin:0 0 4px;} .h{font-weight:bold;color:#133D64;margin-top:12px;}</style></head><body>${$("#qdT").value.split("\n").map((l,i)=> i===0 ? `<h1>${escapeHtml(l)}</h1>` : /^(أولًا|ثانيًا|ثالثًا|رابعًا|خامسًا|سادسًا):/.test(l) ? `<p class="h">${escapeHtml(l)}</p>` : `<p>${escapeHtml(l)||"&nbsp;"}</p>`).join("")}</body></html>`;
-  $("#qdCopy").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("#qdT").value); $("#qdMsg").textContent = "✅ تم النسخ"; }catch(e){ $("#qdT").select(); document.execCommand("copy"); $("#qdMsg").textContent = "✅ تم النسخ"; } };
-  $("#qdWord").onclick = ()=>{ const b = new Blob(["﻿" + html()], { type:"application/msword" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `تقرير_${QV_PERIODS[st.q].label}_${y}.doc`.replace(/\s+/g,"_"); document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 800); };
-  $("#qdPrint").onclick = ()=>{ const w = window.open("", "_blank"); if(!w){ $("#qdMsg").textContent = "اسمح بالنوافذ المنبثقة للطباعة"; return; } w.document.write(html()); w.document.close(); setTimeout(()=> w.print(), 300); };
-  logActivity(getActorName(), "okr_quarter_draft", `${y} — ${QV_PERIODS[st.q].label}`);
 }
 
 /* ---------- إسناد الأهداف والنتائج والأنشطة لموظفين داخل القسم ----------
