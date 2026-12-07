@@ -17429,7 +17429,7 @@ function okrGoalMetrics(p){
 }
 /* الإنجاز التجميعي (نظام إجادة):
    - يدخل في الحساب الأهداف المعتمدة فقط، وكل هدف معتمد يُحسب حتى لو لم يُدخل له إنجاز (= 0)
-   - تجميع الأقسام/الدوائر: متوسط كل الوحدات التي لديها أهداف معتمدة (الوحدة بلا إدخال = 0)، وتُستبعد الوحدة التي لا خطة معتمدة لها
+   - تجميع الأقسام/الدوائر: متوسط مرجّح بعدد النتائج الرئيسية المعتمدة لكل وحدة (الوحدة بلا إدخال = 0)، وتُستبعد الوحدة التي لا خطة معتمدة لها
    - cov «اكتمال الإدخال»: نسبة أوزان النتائج التي أُدخلت قيمها من مجموع الأوزان */
 function okrCovHTML(m){
   if(!m || !m.eligible) return `<span class="okr-cov">لا توجد أهداف معتمدة</span>`;
@@ -17442,7 +17442,8 @@ function okrAggregate(list){
   const elig = items.filter(x=> x.krCount!==undefined ? (x.approved && x.krCount>0) : x.eligible);
   m.eligible = elig.length>0;
   const withData = elig.filter(x=> !x.noData);
-  const ws = elig.map(x=> x.krCount!==undefined ? (Number(x.weight)||0) : 0);
+  const ws = elig.map(x=> x.krCount!==undefined ? (Number(x.weight)||0) : (Number(x.krN)||0));
+  m.krN = elig.reduce((t,x)=> t + (x.krCount!==undefined ? x.krCount : (Number(x.krN)||0)), 0);
   const W = ws.reduce((a,b)=>a+b,0);
   const avg = f=> W ? elig.reduce((s,x,i)=> s + f(x)*ws[i], 0)/W : (elig.length ? elig.reduce((s,x)=> s+f(x), 0)/elig.length : 0);
   m.cov = Math.round(avg(x=> Number(x.cov)||0));
@@ -19117,7 +19118,7 @@ function renderSecGoals(){
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button><button type="button" class="org-btn" id="secgExcel" title="تصدير الأهداف والنتائج والأنشطة إلى ملف Excel">📥 تصدير Excel</button>` : ""}${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${okrYearTabsHTML(y, "data-secg-year")}</div></div>
     ${spPendingBoxHTML()}
     <div class="pr-kpis">
-      <div class="pr-kpi"><div class="k">إنجاز ${secs.length===1 ? "القسم" : "الأقسام"}</div><div class="v">${m.noData ? "—" : m.actual + "%"}</div><div class="s">${okrCovHTML(m)}</div></div>
+      <div class="pr-kpi"><div class="k">${secs.length===1 ? "إنجاز القسم" : "متوسط إنجاز الأقسام"}</div><div class="v">${m.noData ? "—" : m.actual + "%"}</div><div class="s">${okrCovHTML(m)}</div></div>
       <div class="pr-kpi"><div class="k">الأهداف</div><div class="v">${all.length}</div><div class="s">${all.reduce((s,p)=>s+okrKRs(p).length,0)} نتيجة رئيسية</div></div>
       <div class="pr-kpi" style="border-inline-start:4px solid #1D6FAD;"><div class="k">بانتظار اعتماد مدير الدائرة</div><div class="v">${cnt("pending")}</div></div>
       <div class="pr-kpi" style="border-inline-start:4px solid #1E7A3D;"><div class="k">معتمدة</div><div class="v">${cnt("approved")}</div><div class="s">${cnt("returned")} مُعاد • ${cnt("draft")} مسودة</div></div>
