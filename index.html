@@ -853,6 +853,22 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .ql-eform{display:flex;flex-wrap:wrap;gap:6px;width:100%;}
 .ql-eform select{font-family:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;min-width:150px;flex:1;}
 .ql-e.on{background:#E2F1F2;border-color:#74B5BB;color:#1E5A60;font-weight:800;}
+
+#notifPop{position:fixed;left:18px;bottom:18px;z-index:1150;width:min(380px,calc(100vw - 24px));max-height:70vh;display:flex;flex-direction:column;background:#fff;border:1px solid #C9D6E3;border-top:4px solid #133D64;border-radius:14px;box-shadow:0 14px 40px rgba(19,61,100,.22);font-size:13px;animation:npIn .35s ease;}
+@keyframes npIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+#notifPop .np-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px;color:#133D64;}
+#notifPop .np-x{border:none;background:#EEF3F8;border-radius:50%;width:26px;height:26px;cursor:pointer;}
+#notifPop .np-sum{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px;font-size:12px;color:#566476;}
+#notifPop .np-sum span{background:#F3F6FA;border-radius:999px;padding:2px 8px;}
+#notifPop .np-list{overflow:auto;padding:0 12px;display:flex;flex-direction:column;gap:6px;}
+#notifPop .np-it{border:1px solid #E3EAF2;border-radius:10px;padding:7px 9px;background:#FBFCFE;}
+#notifPop .np-t small{color:#8593A3;font-size:11px;}
+#notifPop .np-tx{margin-top:3px;color:#33475B;line-height:1.6;}
+#notifPop .np-go{margin-top:4px;border:1px solid #C9D6E3;background:#fff;border-radius:7px;padding:1px 10px;font-family:inherit;font-size:11.5px;cursor:pointer;}
+#notifPop .np-f{padding:8px 12px 10px;display:flex;justify-content:flex-end;}
+#notifFab{position:fixed;left:18px;bottom:18px;z-index:1150;border:none;background:#133D64;color:#fff;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:800;box-shadow:0 8px 22px rgba(19,61,100,.3);cursor:pointer;}
+@media (max-width:760px){ #notifPop,#notifFab{bottom:76px;left:10px;} }
+@media print{ #notifPop,#notifFab{display:none!important;} }
 /* ===== تجربة المريض ===== */
 .px-pair{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 12px 10px;margin-bottom:10px;overflow-x:auto;}
 .px-pc{flex:1;min-width:84px;text-align:center;}
@@ -6033,7 +6049,7 @@ function listenToPrograms(cb){
         return; // سيُعاد استدعاء onSnapshot تلقائيًا بعد اكتمال التعبئة
       }
       PROGRAMS = arr.sort((a,b)=> a.code.localeCompare(b.code, undefined, {numeric:true}));
-      cb();
+      cb(); notifSchedule();
     }, err=>{ console.error(err); cb(); });
   }catch(err){
     console.error("listenToPrograms error:", err);
@@ -14984,8 +15000,9 @@ function updateAppShell(screenId){
   document.documentElement.classList.toggle("shell-scroll", on);
   ["appSidebar","appBottomBar","appTopBar"].forEach(id=> document.getElementById(id).classList.toggle("hidden", !on));
   document.getElementById("appDrawer").classList.add("hidden");
-  if(!on){ shellRole = null; SHELL_ACTIVE_KEY = null; renderHubTabs(); return; }
+  if(!on){ shellRole = null; SHELL_ACTIVE_KEY = null; renderHubTabs(); notifHide(true); return; }
   const role = currentRole();
+  notifSchedule();
   const k = shellKeyForScreen(screenId);
   if(k) SHELL_ACTIVE_KEY = k;
   else if(screenId==="managerScreen" && !["input","goals","comms"].includes(SHELL_ACTIVE_KEY)) SHELL_ACTIVE_KEY = "input";
@@ -17484,7 +17501,7 @@ function listenToSecGoals(cb){
   try{
     db.collection(SECTION_GOALS_COLLECTION).onSnapshot(snap=>{
       const arr = []; snap.forEach(doc=> arr.push({ ...doc.data(), code: doc.id, _sec:true }));
-      SEC_GOALS = arr; cb && cb();
+      SEC_GOALS = arr; cb && cb(); notifSchedule();
     }, err=>{ console.error(err); cb && cb(); });
   }catch(err){ console.error("listenToSecGoals error:", err); }
 }
@@ -19512,6 +19529,72 @@ function openKrIssuesModal(p, idx, rerender){
   ov.querySelectorAll("[data-resb]").forEach(b=> b.onclick = ()=>{ const n = Number(b.dataset.resb), r = ov.querySelector(`[data-res="${n}"]`).value.trim();
     const list = issues.map((x,j)=> j===n ? { ...x, status:"resolved", res: r || "تمت المعالجة", resBy:getActorName(), resAt:new Date().toISOString() } : x);
     save(list, "okr_issue_resolve", `${p.code} — ${raw.name}`); });
+}
+
+/* ---------- 🔔 نص منبثق للتنبيهات: معوقات مرفوعة/معالَجة، ملاحظات وإعادة للتعديل، تحديثات الإنجاز ----------
+   يظهر تلقائيًا عند الدخول وعند وصول جديد، لكل مستخدم حسب نطاقه. «تم الاطلاع» يحفظ آخر وقت اطّلاع على هذا الجهاز */
+let NOTIF_T = null, NOTIF_CLOSED_AT = 0;
+function notifSchedule(){ clearTimeout(NOTIF_T); NOTIF_T = setTimeout(()=>{ try{ notifCheck(); }catch(e){ console.error("notif:", e); } }, 900); }
+function notifKey(){ const r = currentRole(); return "masar_seen_" + r + "_" + (r==="manager" ? currentManager : r==="pm" ? currentProjectManagerId : r==="dg" ? "dg" : "admin"); }
+function notifSeen(){ try{ const v = Number(localStorage.getItem(notifKey())); if(v) return v; }catch(e){} return Date.now() - 7*864e5; }
+function notifSetSeen(t){ try{ localStorage.setItem(notifKey(), String(t)); }catch(e){} }
+function notifTime(v){ if(v==null || v==="") return 0; if(typeof v==="number") return v; if(v && v.toMillis) return v.toMillis(); const d = new Date(v); return isNaN(d) ? 0 : d.getTime(); }
+function notifScope(){
+  const r = currentRole(), all = [...PROGRAMS, ...SEC_GOALS];
+  if(r==="admin") return all;
+  if(r==="dg") return PROGRAMS.slice();
+  if(r==="manager"){ const d = deptOfManager(currentManager); return all.filter(p=> p.deptId===d); }
+  const me = okrMyHeadRec(); if(!me) return [];
+  return all.filter(p=> (p._sec && p.sectionId===me.sectionId && okrIsEntrantOf(me.sectionId)) || okrIsMine(p) || (p.keyResults||[]).some(k=> okrIsMine(k) || (k.activities||[]).some(a=> okrIsMine(a))));
+}
+function notifItems(){
+  const seen = notifSeen(), me = getActorName(), mine = by=> by && (by===me || by===currentManager || by===currentProjectManagerName);
+  const out = [];
+  notifScope().forEach(p=>{
+    if(!p || !p.code) return;
+    const gl = okrGoalLabel(p);
+    const rt = notifTime(p.returnedAt);
+    if(p.okrStatus==="returned" && rt > seen && p.reviewNote) out.push({ t: rt, ic:"↩️", ttl:"ملاحظات وإعادة للتعديل", tx: `${gl} — ${p.name}: ${p.reviewNote}`, p });
+    const d = p.dg; if(d && d.status==="approved" && notifTime(d.at) > seen && (d.note || Object.values(d.krNotes||{}).some(v=> v && v.note))) out.push({ t: notifTime(d.at), ic:"🏛️", ttl:"توجيهات المدير العام", tx: `${gl} — ${p.name}${d.note ? ": " + d.note : ""}`, p });
+    (p.keyResults||[]).forEach((k,i)=>{
+      const kl = `${okrKrNo(p, i)} ${k.name}`;
+      (k.issues||[]).forEach(x=>{
+        if(x.status!=="resolved" && notifTime(x.at) > seen && !mine(x.by)) out.push({ t: notifTime(x.at), ic:"⚠️", ttl:"معوّق مرفوع", tx: `${kl}: ${x.text}`, by: x.by, p, i, go:"iss" });
+        if(x.status==="resolved" && notifTime(x.resAt) > seen && !mine(x.resBy)) out.push({ t: notifTime(x.resAt), ic:"✅", ttl:"معالجة معوّق", tx: `${kl}: ${x.res || "تمت المعالجة"}`, by: x.resBy, p, i, go:"iss" });
+      });
+      (k.comments||[]).forEach(c=>{ if(notifTime(c.at) > seen && !mine(c.by)) out.push({ t: notifTime(c.at), ic:"🔄", ttl:"تحديث إنجاز", tx: `${kl}: ${c.text||""}${c.value!=null && c.value!=="" ? " — القيمة: " + okrFmtVal(k, c.value) : ""}`, by: c.by, p, i, go:"view" }); });
+    });
+  });
+  return out.sort((a,b)=> b.t - a.t);
+}
+function notifHide(reset){ const el = document.getElementById("notifPop"); if(el) el.remove(); const f = document.getElementById("notifFab"); if(f) f.remove(); if(reset) NOTIF_CLOSED_AT = 0; }
+function notifFab(n){
+  let f = document.getElementById("notifFab"); if(!n){ if(f) f.remove(); return; }
+  if(!f){ f = document.createElement("button"); f.type = "button"; f.id = "notifFab"; document.body.appendChild(f); }
+  f.textContent = "🔔 " + n; f.title = "تنبيهات جديدة"; f.onclick = ()=>{ NOTIF_CLOSED_AT = 0; notifCheck(true); };
+}
+function notifCheck(force){
+  if(!document.body.classList.contains("shell-on")) return notifHide();
+  const items = notifItems(), newest = items.length ? items[0].t : 0;
+  if(!items.length){ notifHide(); return; }
+  if(!force && NOTIF_CLOSED_AT && newest <= NOTIF_CLOSED_AT){ notifFab(items.length); return; }
+  const fab = document.getElementById("notifFab"); if(fab) fab.remove();
+  let el = document.getElementById("notifPop");
+  if(!el){ el = document.createElement("div"); el.id = "notifPop"; el.setAttribute("role","status"); document.body.appendChild(el); }
+  const cnt = t=> items.filter(x=> x.ttl===t).length;
+  const sum = [["⚠️","معوّق مرفوع"],["✅","معالجة معوّق"],["↩️","ملاحظات وإعادة للتعديل"],["🏛️","توجيهات المدير العام"],["🔄","تحديث إنجاز"]].map(([ic,t])=> cnt(t) ? `<span>${ic} ${t}: <b>${cnt(t)}</b></span>` : "").join("");
+  const shown = items.slice(0, 8);
+  el.innerHTML = `<div class="np-h"><b>🔔 ${items.length===1 ? "لديك تنبيه جديد" : items.length===2 ? "لديك تنبيهان جديدان" : "لديك " + items.length + (items.length<=10 ? " تنبيهات جديدة" : " تنبيهًا جديدًا")}</b><button type="button" class="np-x" title="إخفاء مؤقت">✕</button></div>
+    <div class="np-sum">${sum}</div>
+    <div class="np-list">${shown.map((x,n)=> `<div class="np-it"><div class="np-t">${x.ic} <b>${escapeHtml(x.ttl)}</b> <small>${escapeHtml(x.by||"")}${x.by ? " • " : ""}${escapeHtml(new Date(x.t).toLocaleDateString("ar-OM"))}</small></div>
+      <div class="np-tx">${escapeHtml(x.tx.length>140 ? x.tx.slice(0,140)+"…" : x.tx)}</div>${x.go ? `<button type="button" class="np-go" data-npgo="${n}">عرض</button>` : ""}</div>`).join("")}
+      ${items.length>shown.length ? `<div class="note-meta" style="text-align:center;">و${items.length-shown.length} أخرى</div>` : ""}</div>
+    <div class="np-f"><button type="button" class="pr-btn pri np-ok">✔️ تم الاطلاع</button></div>`;
+  el.querySelector(".np-x").onclick = ()=>{ NOTIF_CLOSED_AT = newest; el.remove(); notifFab(items.length); };
+  el.querySelector(".np-ok").onclick = ()=>{ notifSetSeen(Math.max(newest, Date.now())); NOTIF_CLOSED_AT = 0; notifHide(); };
+  el.querySelectorAll("[data-npgo]").forEach(b=> b.onclick = ()=>{ const x = shown[Number(b.dataset.npgo)], p = okrFindGoal(x.p.code) || x.p;
+    if(x.go==="iss") openKrIssuesModal(p, x.i, ()=>{ try{ secGoalsRefreshVisible(); }catch(e){} });
+    else openKrViewModal(p, x.i); });
 }
 // شريط المعوقات المفتوحة لمجموعة أهداف
 function okrIssuesBannerHTML(goals){
