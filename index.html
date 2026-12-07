@@ -846,7 +846,12 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .mp-tabs button.on{background:#133D64;color:#fff;border-color:#133D64;cursor:default;}
 .iss-del{float:left;border:none;background:#FBE3E5;color:#8E1825;border-radius:7px;padding:1px 8px;font-size:11.5px;cursor:pointer;font-family:inherit;}
 .ql-early{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:12.5px;color:#566476;}
-.ql-e{border:1px solid #C9D6E3;background:#fff;border-radius:999px;padding:3px 10px;font-family:inherit;font-size:12px;cursor:pointer;}
+.ql-e{border:1px solid #C9D6E3;background:#fff;border-radius:999px;padding:3px 10px;font-family:inherit;font-size:12px;display:inline-flex;gap:6px;align-items:center;}
+.ql-e button{border:none;background:#FBE3E5;color:#8E1825;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:11px;line-height:1;}
+.ql-eh{width:100%;font-weight:700;color:#33475B;}
+.ql-elist{display:flex;flex-wrap:wrap;gap:6px;width:100%;}
+.ql-eform{display:flex;flex-wrap:wrap;gap:6px;width:100%;}
+.ql-eform select{font-family:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;min-width:150px;flex:1;}
 .ql-e.on{background:#E2F1F2;border-color:#74B5BB;color:#1E5A60;font-weight:800;}
 /* ===== تجربة المريض ===== */
 .px-pair{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 12px 10px;margin-bottom:10px;overflow-x:auto;}
@@ -17221,7 +17226,10 @@ function qvOpenDate(year, qi){ return new Date(`${year}-${QV_PERIODS[qi].open}T0
 function qvReportDate(year, qi){ return qi<3 ? new Date(Number(year), [4,7,10][qi], 0, 23, 59, 59) : new Date(Number(year)+1, 1, 0, 23, 59, 59); }
 function qvFmtDate(d){ return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`; }
 // فتح مبكر لإدخال فترة قبل بدايتها (للتجربة والعرض) — يتحكم به قسم التخطيط من «إقفال الأرباع»
-function qvOpenEarly(year, qi){ const L = QLOCKS[String(year)]; return !!(L && Array.isArray(L.early) && L.early[qi]); }
+// يُفتح لجهة محددة فقط (قسم بعينه، أو أهداف الدائرة نفسها) لمنع العبث: earlyTo = [{qi, deptId, sectionId}]
+function qvEarlyList(year){ const L = QLOCKS[String(year)]; return (L && Array.isArray(L.earlyTo)) ? L.earlyTo : []; }
+function qvOpenEarly(year, qi, p){ if(!p) return false; const sid = p.sectionId || "";
+  return qvEarlyList(year).some(e=> Number(e.qi)===Number(qi) && e.deptId===p.deptId && (e.sectionId||"")===sid); }
 function qvLocked(year, qi){ const L = QLOCKS[String(year)]; return !!(L && Array.isArray(L.locked) && L.locked[qi]); }
 function krQv(k){
   if(k && Array.isArray(k.qv)) return [0,1,2,3].map(i=> k.qv[i]===undefined || k.qv[i]==="" ? null : k.qv[i]);
@@ -17232,12 +17240,12 @@ function krQvLastIdx(k){ const v = krQv(k); for(let i=3;i>=0;i--) if(v[i]!=null)
 // حالة خانة الفترة: future (لم تبدأ) / locked (مقفلة) / open
 function krQState(p, k, qi){
   const y = Number(p.year) || defaultPlanYear();
-  if(new Date() < qvOpenDate(y, qi) && !qvOpenEarly(y, qi)) return "future";
+  if(new Date() < qvOpenDate(y, qi) && !qvOpenEarly(y, qi, p)) return "future";
   if(qvLocked(y, qi) && !((k.qOpen||[])[qi])) return "locked";
   return "open";
 }
 // الفترة الجارية لسنة الخطة (-1 قبل بداية السنة)
-function qvCurIdx(year){ const now = new Date(); let c = -1; for(let i=0;i<4;i++) if(now >= qvOpenDate(year, i) || qvOpenEarly(year, i)) c = i; return c; }
+function qvCurIdx(year, p){ const now = new Date(); let c = -1; for(let i=0;i<4;i++) if(now >= qvOpenDate(year, i) || qvOpenEarly(year, i, p)) c = i; return c; }
 // المقارنة بالمتوقع حتى الفترة (توزيع متساوٍ 25/50/75/100%) — للمؤشرات العددية التصاعدية فقط
 function krTrack(k, year){
   if(k.type!=="number") return null;
@@ -17250,7 +17258,7 @@ function krTrack(k, year){
 }
 function krQvStripHTML(p, k){
   if(k.type==="date") return okrFmtVal(k, k.actual);
-  const v = krQv(k), y = Number(p.year) || defaultPlanYear(), cur = qvCurIdx(y), now = new Date();
+  const v = krQv(k), y = Number(p.year) || defaultPlanYear(), cur = qvCurIdx(y, p), now = new Date();
   return `<div class="qv-strip">${QV_PERIODS.map((q,i)=>{
     const late = v[i]==null && now > qvReportDate(y, i);
     const cls = v[i]!=null ? "has" : late ? "late" : i>cur ? "fut" : "";
@@ -17276,22 +17284,51 @@ function listenToQLocks(){
   if(!firebaseReady) return;
   try{ db.collection(QLOCKS_COLLECTION).onSnapshot(snap=>{ const o = {}; snap.forEach(d=> o[d.id] = d.data()); QLOCKS = o; try{ secGoalsRefreshVisible(); }catch(e){} }, err=> console.error("qlocks:", err)); }catch(err){ console.error(err); }
 }
+function qlEarlyTarget(e){ return e.sectionId ? ((SECTIONS.find(x=> x.id===e.sectionId)||{}).name || "قسم محذوف") + " — " + (deptName(e.deptId)||"—") : "🏛️ أهداف دائرة " + (deptName(e.deptId)||"—"); }
+function qlEarlyHTML(y){
+  const qs = QV_PERIODS.map((q,qi)=> new Date() < qvOpenDate(y, qi) ? `<option value="${qi}">${q.label}</option>` : "").join("");
+  const list = qvEarlyList(y);
+  return `<div class="ql-early" data-qey="${y}"><div class="ql-eh">🧪 فتح مبكر للإدخال لجهة محددة (للتجربة والعرض قبل بداية الفترة)</div>
+    ${list.length ? `<div class="ql-elist">${list.map((e,n)=> `<span class="ql-e on">✅ ${escapeHtml(QV_PERIODS[e.qi] ? QV_PERIODS[e.qi].label : "")} — ${escapeHtml(qlEarlyTarget(e))}<button type="button" data-qerm="${y}|${n}" title="إلغاء الفتح المبكر">✕</button></span>`).join("")}</div>` : ""}
+    ${qs ? `<div class="ql-eform"><select class="qe-q">${qs}</select>
+      <select class="qe-d"><option value="">— اختر الدائرة —</option>${DEPARTMENTS.map(d=> `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("")}</select>
+      <select class="qe-s" disabled><option value="">— اختر القسم —</option></select>
+      <button type="button" class="pr-tag-btn qe-add" disabled>🧪 فتح</button></div>` : `<small class="note-meta">كل الفترات بدأت</small>`}</div>`;
+}
+async function qlSaveEarly(y, arr, act, det){
+  try{ await db.collection(QLOCKS_COLLECTION).doc(String(y)).set({ earlyTo: arr, updatedAt: new Date().toISOString(), by: getActorName() }, { merge:true });
+    QLOCKS[String(y)] = { ...(QLOCKS[String(y)]||{}), earlyTo: arr };
+    logActivity(getActorName(), act, det); openQLocksModal(); }catch(err){ alert("تعذّر الحفظ: " + err.message); }
+}
 // إقفال الأرباع — لقسم التخطيط
 function openQLocksModal(){
   const years = YEARS.slice();
   const row = y=> `<div class="ql-y"><b>خطة ${y}</b><div class="ql-qs">${QV_PERIODS.map((q,qi)=>{ const L = qvLocked(y, qi); return `<button type="button" class="ql-b ${L?"on":""}" data-ql="${y}|${qi}">
       <span>${L ? "🔒" : "🔓"} ${q.label}</span><small>${qvRange(y,qi)}</small><small>التقرير: ${qvFmtDate(qvReportDate(y,qi))}</small><em>${L ? "مقفل — اضغط للفتح" : "مفتوح — اضغط للإقفال"}</em></button>`; }).join("")}</div>
-    <div class="ql-early"><span>🧪 فتح مبكر للإدخال (للتجربة والعرض قبل بداية الفترة):</span>${QV_PERIODS.map((q,qi)=>{ const E = qvOpenEarly(y, qi), started = new Date() >= qvOpenDate(y, qi); return started ? "" : `<button type="button" class="ql-e ${E?"on":""}" data-qe="${y}|${qi}">${E ? "✅" : "⬜"} ${q.label}</button>`; }).join("") || `<small class="note-meta">كل الفترات بدأت</small>`}</div></div>`;
+    ${qlEarlyHTML(y)}</div>`;
   const ov = prioModalShell("🔒 إقفال الأرباع بعد إصدار التقرير", `<div class="pr-ev" style="margin:0 0 10px;">بعد إصدار التقرير الربعي أقفِل الفترة لتثبيت الأرقام. لا يستطيع الموظفون تعديل الخانة المقفلة، ويمكنك فتح خانة نتيجة معيّنة عند طلب التعديل من نافذة «تحديث الإنجاز» للنتيجة.</div>${years.map(row).join("")}`, `<span style="flex:1"></span><button type="button" class="pr-btn" id="qlClose">إغلاق</button>`);
   ov.querySelector("#qlClose").onclick = prioCloseModal;
-  ov.querySelectorAll("[data-qe]").forEach(b=> b.onclick = async ()=>{
-    const [y, qi] = b.dataset.qe.split("|"); const cur = (QLOCKS[y] && Array.isArray(QLOCKS[y].early)) ? QLOCKS[y].early.slice() : [false,false,false,false];
-    cur[qi] = !cur[qi];
-    if(cur[qi] && !confirm(`فتح إدخال «${QV_PERIODS[qi].label}» لخطة ${y} قبل بدايتها؟\nسيتمكّن كل المستخدمين من إدخال قيم هذه الفترة وأشهرها (البسط والمقام). القيم المُدخلة تُحفظ كبيانات فعلية، ويمكنك إلغاء الفتح المبكر في أي وقت.`)) return;
-    try{ await db.collection(QLOCKS_COLLECTION).doc(y).set({ early: cur, updatedAt: new Date().toISOString(), by: getActorName() }, { merge:true });
-      QLOCKS[y] = { ...(QLOCKS[y]||{}), early: cur };
-      logActivity(getActorName(), cur[qi] ? "qv_early_open" : "qv_early_close", `${y} — ${QV_PERIODS[qi].label}`);
-      openQLocksModal(); }catch(err){ alert("تعذّر الحفظ: " + err.message); }
+  ov.querySelectorAll(".ql-early[data-qey]").forEach(box=>{
+    const y = box.dataset.qey, dS = box.querySelector(".qe-d"), sS = box.querySelector(".qe-s"), add = box.querySelector(".qe-add");
+    if(dS){
+      dS.onchange = ()=>{ const d = dS.value;
+        sS.innerHTML = `<option value="">— اختر القسم —</option>` + (d ? `<option value="__dept">🏛️ أهداف الدائرة نفسها</option>` + sectionsOfDept(d).map(x=> `<option value="${x.id}">${escapeHtml(x.name)}</option>`).join("") : "");
+        sS.disabled = !d; add.disabled = true; };
+      sS.onchange = ()=> add.disabled = !sS.value;
+      add.onclick = ()=>{
+        const qi = Number(box.querySelector(".qe-q").value), e = { qi, deptId: dS.value, sectionId: sS.value==="__dept" ? "" : sS.value };
+        const list = qvEarlyList(y);
+        if(list.some(x=> Number(x.qi)===qi && x.deptId===e.deptId && (x.sectionId||"")===e.sectionId)) return alert("هذه الجهة مفتوحة مسبقًا لهذه الفترة.");
+        if(!confirm(`فتح إدخال «${QV_PERIODS[qi].label}» لخطة ${y} قبل بدايتها لـ:\n${qlEarlyTarget(e)}\n\nسيتمكّن مستخدمو هذه الجهة فقط من إدخال قيم الفترة وأشهرها (البسط والمقام). القيم المُدخلة تُحفظ كبيانات فعلية، ويمكنك إلغاء الفتح في أي وقت.`)) return;
+        qlSaveEarly(y, list.concat([e]), "qv_early_open", `${y} — ${QV_PERIODS[qi].label} — ${qlEarlyTarget(e)}`);
+      };
+    }
+  });
+  ov.querySelectorAll("[data-qerm]").forEach(b=> b.onclick = ()=>{
+    const [y, n] = b.dataset.qerm.split("|"), list = qvEarlyList(y).slice(), e = list[Number(n)];
+    if(!e || !confirm(`إلغاء الفتح المبكر لـ ${qlEarlyTarget(e)}؟`)) return;
+    list.splice(Number(n), 1);
+    qlSaveEarly(y, list, "qv_early_close", `${y} — ${QV_PERIODS[e.qi] ? QV_PERIODS[e.qi].label : ""} — ${qlEarlyTarget(e)}`);
   });
   ov.querySelectorAll("[data-ql]").forEach(b=> b.onclick = async ()=>{
     const [y, qi] = b.dataset.ql.split("|"); const cur = (QLOCKS[y] && QLOCKS[y].locked) ? QLOCKS[y].locked.slice() : [false,false,false,false];
@@ -18177,7 +18214,7 @@ function openKrCalcModal(p, idx, rerender){
   const nd = JSON.parse(JSON.stringify(k.nd || {}));
   const defined = ()=> count ? !!String(calc.num).trim() : !!(String(calc.num).trim() && (calc.denMode==="fixed" ? Number(calc.den0)>0 : String(calc.den).trim()));
   const mState = m=>{ const qi = Math.floor((m-1)/3); const st = krQState(p, k, qi);
-    if(new Date() < new Date(y, m-1, 1) && !qvOpenEarly(y, qi)) return "future";
+    if(new Date() < new Date(y, m-1, 1) && !qvOpenEarly(y, qi, p)) return "future";
     if(st==="locked" && !isAdmin) return "locked"; return "open"; };
   const rowsMonths = calc.freq==="q" ? [3,6,9,12] : [1,2,3,4,5,6,7,8,9,10,11,12];
   const head = `<div class="pr-ev" style="margin:0 0 10px;">${okrNoTag(okrKrNo(p, idx))}<b>${escapeHtml(k.name)}</b><br>نوع المؤشر: ${KR_TYPES[k.type]} • المستهدفات: منخفض ${okrFmtVal(k,k.low)} • متوقع <b>${okrFmtVal(k,k.expected)}</b> • عالي ${okrFmtVal(k,k.high)}</div>
@@ -19385,7 +19422,7 @@ function myTasksData(){
   });
   out.total = out.goals.length + out.krs.length + out.acts.length;
   const cur = qvCurIdx(Number(y));
-  const krDue = (p,k)=> k.type!=="date" && okrStatus(p)==="approved" && cur>=0 && !k._live && krQv(k)[cur]==null;
+  const krDue = (p,k)=>{ const c = Math.max(cur, qvCurIdx(Number(y), p)); return k.type!=="date" && okrStatus(p)==="approved" && c>=0 && !k._live && krQv(k)[c]==null; };
   out.due = out.acts.filter(x=> actLate(x.a)).length + out.krs.filter(x=> krDue(x.p, x.k)).length + out.goals.reduce((t,p)=> t + okrKRs(p).filter(k=> krDue(p,k)).length, 0);
   return out;
 }
