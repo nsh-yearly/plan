@@ -18263,7 +18263,14 @@ function renderOkrAdmin(){
   if(OKR_UI.year==null) OKR_UI.year = defaultPlanYear();
   const y = OKR_UI.year;
   const all = PROGRAMS.filter(p=> !y || !p.year || Number(p.year)===y);
-  const list = all.filter(p=> (!OKR_UI.adminDept || p.deptId===OKR_UI.adminDept) && (!OKR_UI.adminStatus || okrStatus(p)===OKR_UI.adminStatus));
+  // حالات المدير العام: dg_ok (معتمد نهائيًا) / dg_wait (معتمد من التخطيط بانتظار المدير العام) / dg_ret (أعاده المدير العام)
+  const stMatch = p=>{ const f = OKR_UI.adminStatus; if(!f) return true;
+    if(f==="dg_ok") return okrDgState(p)==="approved";
+    if(f==="dg_wait") return okrDgState(p)==="pending";
+    if(f==="dg_ret") return okrDgState(p)==="returned";
+    return okrStatus(p)===f; };
+  const list = all.filter(p=> (!OKR_UI.adminDept || p.deptId===OKR_UI.adminDept) && stMatch(p));
+  const dgCnt = k=> all.filter(p=> okrDgState(p)===k).length;
   const cnt = k=> all.filter(p=> okrStatus(p)===k).length;
   const depts = DEPARTMENTS.filter(d=> list.some(p=>p.deptId===d.id));
   box.innerHTML = `
@@ -18273,10 +18280,12 @@ function renderOkrAdmin(){
       <div class="pr-kpi" style="border-inline-start:4px solid #1E7A3D;"><div class="k">معتمدة</div><div class="v">${cnt("approved")}</div></div>
       <div class="pr-kpi" style="border-inline-start:4px solid #B3202E;"><div class="k">مُعادة للتعديل</div><div class="v">${cnt("returned")}</div></div>
       <div class="pr-kpi"><div class="k">مسودات لدى الدوائر</div><div class="v">${cnt("draft")}</div></div>
+      <div class="pr-kpi okra-f" data-okra-f="dg_wait" style="border-inline-start:4px solid #9AA7B4;cursor:pointer;"><div class="k">🏛️ بانتظار اعتماد المدير العام</div><div class="v">${dgCnt("pending")}</div></div>
+      <div class="pr-kpi okra-f" data-okra-f="dg_ok" style="border-inline-start:4px solid #C9971C;cursor:pointer;"><div class="k">🏛️ معتمدة من المدير العام</div><div class="v">${dgCnt("approved")}</div></div>
     </div>
     <div class="org-head-tools" style="margin-bottom:12px;">
       <select id="okraDept" class="org-select"><option value="">كل الدوائر</option>${DEPARTMENTS.map(d=>`<option value="${d.id}" ${d.id===OKR_UI.adminDept?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>
-      <select id="okraStatus" class="org-select"><option value="">كل الحالات</option>${Object.entries(OKR_STATUS).map(([k,v])=>`<option value="${k}" ${k===OKR_UI.adminStatus?"selected":""}>${v.label}</option>`).join("")}</select>
+      <select id="okraStatus" class="org-select"><option value="">كل الحالات</option><optgroup label="اعتماد قسم التخطيط">${Object.entries(OKR_STATUS).map(([k,v])=>`<option value="${k}" ${k===OKR_UI.adminStatus?"selected":""}>${v.label}</option>`).join("")}</optgroup><optgroup label="اعتماد المدير العام">${[["dg_wait","🏛️ بانتظار اعتماد المدير العام"],["dg_ok","🏛️ معتمد من المدير العام"],["dg_ret","🏛️ أعاده المدير العام"]].map(([k,l])=>`<option value="${k}" ${k===OKR_UI.adminStatus?"selected":""}>${l}</option>`).join("")}</optgroup></select>
       <button type="button" class="pr-add" id="okraAdd" style="margin-inline-start:auto;">＋ إضافة هدف لدائرة</button>
     </div>
     ${depts.length ? depts.map(d=>{ const g = list.filter(p=>p.deptId===d.id).sort((a,b)=>dirCodeCmp(a.code,b.code)); const dm = okrAggregate(okrDeptGoals(d.id, y).map(okrGoalMetrics));
@@ -18285,6 +18294,7 @@ function renderOkrAdmin(){
   box.querySelectorAll("[data-okra-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.okraYear); renderOkrAdmin(); });
   document.getElementById("okraDept").onchange = e=>{ OKR_UI.adminDept = e.target.value; renderOkrAdmin(); };
   document.getElementById("okraStatus").onchange = e=>{ OKR_UI.adminStatus = e.target.value; renderOkrAdmin(); };
+  box.querySelectorAll("[data-okra-f]").forEach(el=> el.onclick = ()=>{ OKR_UI.adminStatus = OKR_UI.adminStatus===el.dataset.okraF ? "" : el.dataset.okraF; renderOkrAdmin(); });
   document.getElementById("okraAdd").onclick = ()=> openOkrGoalModal(OKR_UI.adminDept || (DEPARTMENTS[0]||{}).id, y, null, renderOkrAdmin);
   bindOkrCards(box, renderOkrAdmin);
 }
