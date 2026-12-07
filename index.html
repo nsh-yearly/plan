@@ -14662,21 +14662,21 @@ function shellItems(role){
     const r = items.findIndex(it=>it.group==="التقارير والتحليل");
     if(r>=0) items.splice(r+1, 0, { key:"okrreport", ico:"📘", label:"تقرير الخطة", act:()=> openOkrReport() });
     const i2 = items.findIndex(it=>it.key==="goals");
-    items.splice(i2+1, 0, { key:"board", ico:"🏆", label:"لوحة أداء الدوائر", act:()=>{ BOARD_UI.dept = ""; openPerfBoard(); } });
+    items.splice(i2+1, 0, { key:"board", ico:"🏆", label:"لوحة أداء الدوائر", act:()=>{ BOARD_UI.dept = ""; BOARD_UI.sec = ""; openPerfBoard(); } });
     items.splice(i2+1, 0, { key:"okrreview", ico:"✅", label:"اعتماد أهداف الدوائر", short:"الاعتماد", act:()=> openOkrAdmin(), badge:"okrPendingBadgeSrc", bottom:true });
     const r2 = items.findIndex(it=>it.key==="okrreport");
     items.splice(r2>=0 ? r2+1 : items.length, 0, { key:"qlocks", ico:"🔒", label:"إقفال الأرباع", noActive:true, act:()=> openQLocksModal() });
   }
   if(role==="manager"){
     items = items.filter(it=> it.key!=="dept").map(it=> it.key==="input" ? { ...it, ico:"🏢", label:"الدائرة وأهدافها", short:"الدائرة" } : it.key==="goals" ? { ...it, ico:"📊", label:"الإنجاز حسب الاتجاهات", short:"الإنجاز" } : it);
-    items.splice(1, 0, { key:"board", ico:"📈", label:"لوحة أداء الدائرة", short:"الأداء", act:()=> openPerfBoard() });
+    items.splice(1, 0, { key:"board", ico:"📈", label:"لوحة أداء الدائرة", short:"الأداء", act:()=>{ BOARD_UI.sec = ""; openPerfBoard(); } });
     items.splice(1, 0, { key:"secgoals", ico:"🏷️", label:"أهداف الأقسام", short:"الأقسام", act:()=> openSecGoals(), badge:"okrSecBadgeSrc", bottom:true });
     const g = items.findIndex(it=>it.key==="goals");
     items.splice(g+1, 0, { key:"okrreport", ico:"📘", label:"تقرير الخطة", act:()=> openOkrReport() });
   }
   if(role==="dg"){
     const g0 = items.findIndex(it=>it.key==="goals");
-    items.splice(g0+1, 0, { key:"board", ico:"🏆", label:"لوحة أداء الدوائر", act:()=>{ BOARD_UI.dept = ""; openPerfBoard(); }, bottom:true });
+    items.splice(g0+1, 0, { key:"board", ico:"🏆", label:"لوحة أداء الدوائر", act:()=>{ BOARD_UI.dept = ""; BOARD_UI.sec = ""; openPerfBoard(); }, bottom:true });
     const g = items.findIndex(it=>it.key==="goals");
     items.splice(g+1, 0, { key:"okrreport", ico:"📘", label:"تقرير الخطة", act:()=> openOkrReport() });
   }
@@ -18783,7 +18783,7 @@ function renderSecGoals(){
     </div>
     ${okrDelegStripHTML(secs)}
     ${qvReminderHTML(secs.flatMap(x=> okrSecGoals(x.id, y).filter(p=> !p._shared)), y)}
-    ${all.length ? `<div class="ind-views" style="margin-bottom:12px;"><button type="button" class="ind-view ${ICH_UI.view==="chart"?"active":""}" data-ichv="chart">📊 العرض التفاعلي</button><button type="button" class="ind-view ${ICH_UI.view==="table"?"active":""}" data-ichv="table">🗂️ جدول الأهداف والنتائج</button></div>` : ""}
+    ${all.length ? `<div style="margin-bottom:10px;"><button type="button" class="pr-tag-btn" style="padding:6px 12px;font-size:13px;" id="secgBoard">📈 لوحة أداء الأهداف</button></div>` : ""}
     ${(all.length || (secs.length===1 && allSecs.length>1 && r!=="pm")) && ICH_UI.view==="chart" ? `<div class="pr-card" style="margin-bottom:16px;"><div class="pr-card-h"><b>نسب أداء أهداف ${secs.length===1 ? escapeHtml(secs[0].name) : "الأقسام"}</b><span class="note-meta">مرّر على الهدف لعرض تفاصيله ونتائجه • اضغط لفتحه</span></div>
       ${r!=="pm" && allSecs.length>1 ? `<div class="ich-secf"><button type="button" class="${secs.length>1 ? "on" : ""}" data-ichsec="">كل الأقسام <b>${allSecs.reduce((t,x)=> t + okrSecGoals(x.id, y).length, 0)}</b></button>${allSecs.map(x=>{ const n = okrSecGoals(x.id, y).length; return `<button type="button" class="${secs.length===1 && secs[0].id===x.id ? "on" : ""}${n ? "" : " empty"}" data-ichsec="${x.id}">${escapeHtml(x.name)} <b>${n}</b></button>`; }).join("")}</div>` : ""}
       ${!all.length ? `<div class="empty-note">لا توجد أهداف لهذا القسم في ${okrYLabel(y)}.</div>` : ""}${all.length ? ichRowsHTML(secs.flatMap(x=> okrSecGoals(x.id, y).map(p=> p._shared ? p : { ...p, _for: x.id })).filter((p,i,arr)=> arr.findIndex(z=>z.code===p.code && z._for===p._for)===i)) : ""}</div>` : ""}
@@ -18796,7 +18796,7 @@ function renderSecGoals(){
     ${goalsAchievementLegendHTML()}`;
   box.querySelectorAll("[data-deleg]").forEach(b=> b.onclick = ()=> openOkrDelegModal(b.dataset.deleg));
   const spb = document.getElementById("secgPrint"); if(spb) spb.onclick = ()=> openSecPrintModal(secs.filter(x=> okrSecGoals(x.id, y).length).map(x=>x.id), y);
-  box.querySelectorAll("[data-ichv]").forEach(b=> b.onclick = ()=>{ ICH_UI.view = b.dataset.ichv; renderSecGoals(); });
+  const sgb = document.getElementById("secgBoard"); if(sgb) sgb.onclick = ()=>{ if(r!=="pm"){ BOARD_UI.dept = deptId; BOARD_UI.sec = secs.length===1 ? secs[0].id : ""; } openPerfBoard(); };
   bindIch(box, code=>{ ICH_UI.view = "table"; OKR_UI.open[code] = true; renderSecGoals(); setTimeout(()=>{ const c = document.querySelector(`#secGoalsBox [data-okr-card="${CSS.escape(code)}"]`); if(c) c.scrollIntoView({ behavior:"smooth", block:"start" }); }, 60); });
   box.querySelectorAll("[data-secg-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.secgYear); renderSecGoals(); });
   const ds = document.getElementById("secgDept"); if(ds) ds.onchange = e=>{ SECG_UI.dept = e.target.value; SECG_UI.sec = ""; renderSecGoals(); };
@@ -18817,7 +18817,7 @@ function secGoalsRefreshVisible(){
 }
 
 /* ---------- لوحات الأداء (القسم / الدائرة / الدوائر) ---------- */
-const BOARD_UI = { dept:"" };
+const BOARD_UI = { dept:"", sec:"" };
 function boardColor(pct){ return pct==null ? "#9AA7B4" : pct>=80 ? "#1E7A3D" : pct>=60 ? "#C9971C" : "#B3202E"; }
 function boardRing(pct, size){
   size = size || 96;
@@ -18831,8 +18831,8 @@ function boardRing(pct, size){
 function boardCards(items){
   // items: [{ title, sub, pct }]
   const sorted = [...items].sort((a,b)=> (b.pct==null?-1:b.pct) - (a.pct==null?-1:a.pct));
-  return `<div class="bd-grid">${sorted.map((x,i)=>{ const tag = x.sec ? "button" : "div";
-    return `<${tag} ${x.sec ? `type="button" data-bd-sec="${x.sec}" title="عرض أهداف القسم"` : ""} class="bd-card${x.sec ? " bd-click" : ""}${x.pct==null?" nod":""}"><span class="bd-rank">${i+1}</span>${boardRing(x.pct)}<div class="bd-t">${escapeHtml(x.title)}${x.medals ? ` ${x.medals}` : ""}</div>${x.sub ? `<div class="bd-s">${x.sub}</div>` : ""}${x.delta || ""}${x.sec ? `<div class="bd-go">عرض أهداف القسم ←</div>` : ""}</${tag}>`; }).join("")}</div>`;
+  return `<div class="bd-grid">${sorted.map((x,i)=>{ const tag = x.sec || x.goal ? "button" : "div";
+    return `<${tag} ${x.sec ? `type="button" data-bd-sec="${x.sec}" title="لوحة أداء أهداف القسم"` : x.goal ? `type="button" data-bd-goal="${escapeAttr(x.goal)}" data-bd-gsec="${x.secOf||""}" title="فتح الهدف ونتائجه"` : ""} class="bd-card${x.sec || x.goal ? " bd-click" : ""}${x.pct==null?" nod":""}"><span class="bd-rank">${i+1}</span>${boardRing(x.pct)}<div class="bd-t">${escapeHtml(x.title)}${x.medals ? ` ${x.medals}` : ""}</div>${x.sub ? `<div class="bd-s">${x.sub}</div>` : ""}${x.delta || ""}${x.sec ? `<div class="bd-go">عرض أهداف القسم ←</div>` : ""}</${tag}>`; }).join("")}</div>`;
 }
 function boardKrStats(goals){
   const krs = goals.flatMap(p=> okrKRs(p));
@@ -18861,14 +18861,14 @@ function renderPerfBoard(){
   const y = OKR_UI.year, r = currentRole();
   const yearTabs = okrYearTabsHTML(y, "data-bd-year");
   let h = "";
-  if(r==="pm"){
-    const me = okrMyHeadRec() || {};
+  if(r==="pm" || (BOARD_UI.sec && r!=="pm")){
+    const me = r==="pm" ? (okrMyHeadRec() || {}) : { sectionId: BOARD_UI.sec, deptId: (getSection(BOARD_UI.sec)||{}).deptId };
     const sec = getSection(me.sectionId);
     const goals = sec ? okrSecGoals(sec.id, y) : [];
     const m = okrAggregate(goals.map(okrGoalMetrics));
-    h = `<div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">📈 لوحة أداء القسم</h1><div class="note-meta" style="font-size:13.5px;">${escapeHtml(sec ? sec.name : "—")} — ${escapeHtml(deptName(me.deptId)||"")}</div></div>${yearTabs}</div>`
+    h = `<div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">📈 لوحة أداء أهداف القسم</h1><div class="note-meta" style="font-size:13.5px;">${escapeHtml(sec ? sec.name : "—")} — ${escapeHtml(deptName(me.deptId)||"")}</div></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="pm" ? `<button type="button" class="org-btn" id="bdSecBack">← لوحة أداء الدائرة</button>` : ""}${sec ? `<button type="button" class="org-btn" id="bdSecGoals">🗂️ جدول الأهداف والنتائج</button>` : ""}${yearTabs}</div></div>`
       + (sec ? boardSummary(`إنجاز ${escapeHtml(sec.name)} ${badgeChipsFor(y, null, sec.id)}`, m, goals, `${okrYLabel(y)} • مرجّح بأوزان الأهداف`, sn=> (sn.sections||{})[sec.id])
-        + `<h2 class="bd-h">🏅 ترتيب أهداف القسم حسب نسبة الإنجاز</h2>` + (goals.length ? boardCards(goals.map(p=>({ title:p.name, sub:`${okrGoalLabel(p)} • الوزن ${Number(p.weight)||0}% • ${okrKRs(p).length} نتائج`, pct: okrGoalMetrics(p).noData ? null : okrGoalMetrics(p).actual }))) : `<div class="empty-note">لا توجد أهداف للقسم في ${okrYLabel(y)}.</div>`)
+        + `<h2 class="bd-h">🏅 ترتيب أهداف القسم حسب نسبة الإنجاز</h2>` + (goals.length ? boardCards(goals.map(p=>({ title:p.name, sub:`${okrGoalLabel(p)} • الوزن ${Number(p.weight)||0}% • ${okrKRs(p).length} نتائج`, pct: okrGoalMetrics(p).noData ? null : okrGoalMetrics(p).actual, goal: p.code, secOf: sec.id }))) : `<div class="empty-note">لا توجد أهداف للقسم في ${okrYLabel(y)}.</div>`)
         + `<h2 class="bd-h">🎯 ترتيب النتائج الرئيسية (مؤشرات الأداء)</h2>` + (goals.some(p=>okrKRs(p).length) ? boardKrCards(goals) : `<div class="empty-note">لا توجد نتائج رئيسية بعد.</div>`)
         : `<div class="empty-note">حسابك غير مُسنَد لقسم.</div>`);
   }else if(r==="manager" || ((r==="admin" || r==="dg") && BOARD_UI.dept)){
@@ -18900,8 +18900,11 @@ function renderPerfBoard(){
   box.innerHTML = h + `<div class="bd-legend" style="margin-top:14px;"><span><i style="background:#1E7A3D"></i>80% فأكثر</span><span><i style="background:#C9971C"></i>60–79%</span><span><i style="background:#B3202E"></i>أقل من 60%</span><span><i style="background:#9AA7B4"></i>لا بيانات</span></div>`;
   box.querySelectorAll("[data-bd-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.bdYear); renderPerfBoard(); });
   box.querySelectorAll("[data-bd-dept]").forEach(b=> b.onclick = ()=>{ BOARD_UI.dept = b.dataset.bdDept; renderPerfBoard(); window.scrollTo(0,0); document.body.scrollTop = 0; });
-  const back = document.getElementById("bdBack"); if(back) back.onclick = ()=>{ BOARD_UI.dept = ""; renderPerfBoard(); };
-  box.querySelectorAll("[data-bd-sec]").forEach(b=> b.onclick = ()=>{ const sec = getSection(b.dataset.bdSec); SECG_UI.sec = b.dataset.bdSec; ICH_UI.view = "chart"; openSecGoals(sec ? sec.deptId : undefined); window.scrollTo(0,0); document.body.scrollTop = 0; });
+  const back = document.getElementById("bdBack"); if(back) back.onclick = ()=>{ BOARD_UI.dept = ""; BOARD_UI.sec = ""; renderPerfBoard(); };
+  box.querySelectorAll("[data-bd-sec]").forEach(b=> b.onclick = ()=>{ BOARD_UI.sec = b.dataset.bdSec; renderPerfBoard(); window.scrollTo(0,0); document.body.scrollTop = 0; });
+  const sb = document.getElementById("bdSecBack"); if(sb) sb.onclick = ()=>{ BOARD_UI.sec = ""; renderPerfBoard(); };
+  const sg = document.getElementById("bdSecGoals"); if(sg) sg.onclick = ()=>{ const sec = getSection(currentRole()==="pm" ? (okrMyHeadRec()||{}).sectionId : BOARD_UI.sec); if(currentRole()!=="pm") SECG_UI.sec = sec ? sec.id : ""; ICH_UI.view = "table"; openSecGoals(sec ? sec.deptId : undefined); };
+  box.querySelectorAll("[data-bd-goal]").forEach(b=> b.onclick = ()=>{ const code = b.dataset.bdGoal, sid = b.dataset.bdGsec, sec = getSection(sid); if(currentRole()!=="pm") SECG_UI.sec = sid; ICH_UI.view = "table"; OKR_UI.open[code] = true; openSecGoals(sec ? sec.deptId : undefined); setTimeout(()=>{ const c = document.querySelector(`#secGoalsBox [data-okr-card="${CSS.escape(code)}"]`); if(c) c.scrollIntoView({ behavior:"smooth", block:"start" }); }, 80); });
 }
 
 /* ==================== اللقطات الربعية والأوسمة ومساعد SMART ==================== */
@@ -19018,7 +19021,7 @@ function quarterTrendHTML(year, getter, liveVal){
   if(!year) return `<div class="note-meta">اختر سنة محددة لعرض الإنجاز الربعي.</div>`;
   const cells = QUARTER_DATES.map((q,qi)=>{ if(qi<snapFirstQ(year)) return `<div class="qt-cell qt-future"><span>${q[0]}</span><b>—</b><i>قبل التشغيل</i></div>`; const s = snapOf(year, qi); const v = s ? getter(s) : undefined; const pv = qi>0 && snapOf(year, qi-1) ? getter(snapOf(year, qi-1)) : null;
     const d = v!=null && pv!=null ? v-pv : null;
-    return `<div class="qt-cell ${s ? "" : "qt-future"}"><span>${q[0]}</span><b>${v==null ? "—" : v + "%"}</b>${d!=null ? `<i class="${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${Math.abs(d)}</i>` : `<i>${s ? "" : "يُلتقط " + q[1].split("-").reverse().join("/")}</i>`}</div>`; }).join("");
+    return `<div class="qt-cell ${s ? "" : "qt-future"}"><span>${q[0]}</span><b>${v==null ? "—" : v + "%"}</b>${d!=null ? `<i class="${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${Math.abs(d)}</i>` : `<i>${s ? "" : "يُلتقط بعد " + qvFmtDate(qvReportDate(year, qi))}</i>`}</div>`; }).join("");
   return `<div class="qt-row">${cells}<div class="qt-cell qt-live"><span>الآن</span><b>${liveVal==null ? "—" : liveVal + "%"}</b><i>مباشر</i></div></div>`;
 }
 function deltaVsLast(year, getter, live){
@@ -19185,7 +19188,7 @@ function maybeShowSharedPopup(){
 }
 
 /* ---------- العرض التفاعلي لأهداف الأقسام (أشرطة نسب الأداء + بطاقة تفاصيل عند المرور) ---------- */
-const ICH_UI = { view:"chart" };
+const ICH_UI = { view:"table" }; // العرض التفاعلي أُلغي — تُعرض الأهداف دائمًا بالجدول، والأداء في «لوحة أداء الأهداف»
 function ichRowsHTML(goals){
   const rows = goals.map(p=>({ p, m: okrGoalMetrics(p) })).sort((a,b)=> (b.m.noData?-1:b.m.actual) - (a.m.noData?-1:a.m.actual));
   const zones = `<div class="ich-z z1"></div><div class="ich-z z2"></div><div class="ich-z z3"></div>`;
