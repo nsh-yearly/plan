@@ -874,6 +874,7 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .okr-cov-bar{display:inline-block;width:70px;height:6px;border-radius:9px;background:#E6ECF2;overflow:hidden;font-style:normal;}
 .okr-cov-bar>i{display:block;height:100%;border-radius:9px;}
 .okr-cov-l{margin:4px 0 6px;}
+.og-req-flash{outline:2px solid #B3202E;outline-offset:4px;border-radius:10px;transition:outline-color .3s;}
 /* ===== تجربة المريض ===== */
 .px-pair{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 12px 10px;margin-bottom:10px;overflow-x:auto;}
 .px-pc{flex:1;min-width:84px;text-align:center;}
@@ -17920,7 +17921,7 @@ function openOkrGoalModal(deptId, year, p, rerender, so){
       </div>
       <div class="pr-fld"><label for="ogOwner">المسؤول عن الهدف <span class="note-meta">(اختياري — يظهر الهدف في «مهامي» للموظف ويُفتح له تحديث إنجازه)</span></label><select id="ogOwner">${okrStaffOptions(SEC ? { sectionId: (p && p.sectionId) || (so && so.sectionId) } : { deptId }, p||{})}</select></div>
       <div class="pr-fld"><label for="ogYear">سنة الخطة</label><select id="ogYear">${YEARS.map(y=>`<option value="${y}" ${y===year?"selected":""}>${y}</option>`).join("")}</select></div>
-      ${SEC ? "" : `<div class="pr-fld"><div class="okr-flab">🧭 الاتجاهات الاستراتيجية للمديرية التي ينعكس عليها الهدف</div><div class="pr-chips" id="ogGoals"></div></div>
+      ${SEC ? "" : `<div class="pr-fld"><div class="okr-flab">🧭 الاتجاهات الاستراتيجية للمديرية التي ينعكس عليها الهدف <span style="color:#B3202E;" title="إلزامي">*</span> <span class="note-meta">(اختر اتجاهًا واحدًا على الأقل)</span></div><div class="pr-chips" id="ogGoals"></div></div>
       <div class="pr-fld"><div class="okr-flab">🎯 الأولويات التي يعالجها الهدف <span>(اختياري)</span></div><div class="pr-chips" id="ogPrios"></div></div>`}
     </div>
     <div class="pr-sec"><div class="pr-sec-h"><span class="n">2</span><b>النتائج الرئيسية للهدف</b><span class="note-meta" id="ogKrSum"></span></div>
@@ -18089,6 +18090,7 @@ function openOkrGoalModal(deptId, year, p, rerender, so){
     const name = $("#ogName").value.trim();
     const err = t=> { $("#ogErr").textContent = t; };
     if(!name){ err("اكتب نص الهدف"); $("#ogName").focus(); return; }
+    if(!SEC && (typeof DIRECTIONS!=="undefined" && DIRECTIONS.length) && !st.dirs.length){ err("اختر اتجاهًا استراتيجيًا واحدًا على الأقل للمديرية ينعكس عليه الهدف"); const g = $("#ogGoals"); if(g){ g.scrollIntoView({ block:"center", behavior:"smooth" }); g.classList.add("og-req-flash"); setTimeout(()=> g.classList.remove("og-req-flash"), 1600); } return; }
     const krs = st.krs.filter(k=> String(k.name||"").trim());
     if(!krs.length){ err("أضف نتيجة رئيسية واحدة على الأقل"); return; }
     const miss = krs.find(k=> k.expected==="" || k.expected==null);
