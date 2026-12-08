@@ -19088,7 +19088,6 @@ function renderOkrReportScreen(){
     <div class="section-desc">تقرير رسمي يُولَّد من بيانات المنصة: ملخص الإنجاز، والاتجاهات الاستراتيجية، وأهداف كل دائرة ونتائجها الرئيسية. اختر المحتوى وراجع المعاينة، ثم اطبعه أو احفظه PDF، أو صدّره إلى Excel.</div>
     <div class="pd-layout"><div class="pd-panel">
       <button class="print-btn" id="orPrint" style="width:100%;margin-bottom:8px;">🖨️ طباعة / حفظ PDF</button>
-      <button class="export-btn" id="orExcel" style="width:100%;margin-bottom:10px;">📊 تصدير Excel</button>
       <div class="pd-opt-card"><div class="pd-opt-title">سنة الخطة</div><select id="orYear" class="org-select" style="width:100%;">${YEARS.map(y=>`<option value="${y}">${y}</option>`).join("")}</select>
         <div class="pd-opt-title" style="margin-top:8px;">فترة التقرير</div><select id="orPeriod" class="org-select" style="width:100%;"><option value="">آخر قيمة مُدخلة</option>${QV_PERIODS.map((q,i)=>`<option value="${i}" ${OKRREP.period===i?"selected":""}>${q.label} (تراكمي)</option>`).join("")}</select>
         <label class="or-opt" style="margin-top:6px;"><input type="checkbox" id="orApproved"> الأهداف المعتمدة فقط</label></div>
@@ -19110,7 +19109,6 @@ function renderOkrReportScreen(){
     document.getElementById("orAll").onclick = ()=>{ OKRREP.depts = [...okrRepDeptsAllowed()]; renderOkrReportScreen(); };
     document.getElementById("orNone").onclick = ()=>{ OKRREP.depts = []; renderOkrReportScreen(); };
     document.getElementById("orPrint").onclick = okrRepPrint;
-    document.getElementById("orExcel").onclick = okrRepExcel;
   }
   document.getElementById("orYear").value = String(OKRREP.year);
   document.getElementById("orDeptCard").style.display = allowed.length>1 ? "" : "none";
@@ -19128,29 +19126,6 @@ function okrRepPrint(){
   window.addEventListener("afterprint", done);
   logActivity(getActorName(), "okr_report_print", String(OKRREP.year));
   setTimeout(()=> window.print(), 250);
-}
-async function okrRepExcel(){
-  if(typeof ExcelJS==="undefined"){ alert("مكتبة Excel غير محمّلة."); return; }
-  const data = okrRepData(), y = OKRREP.year;
-  const wb = new ExcelJS.Workbook(); wb.creator = "مسار";
-  const head = (ws, cols)=>{ ws.views = [{ rightToLeft:true, state:"frozen", ySplit:1 }]; ws.columns = cols.map(c=>({ header:c[0], key:c[1], width:c[2] })); ws.getRow(1).font = { bold:true, color:{ argb:"FFFFFFFF" } }; ws.getRow(1).fill = { type:"pattern", pattern:"solid", fgColor:{ argb:"FF133D64" } }; ws.getRow(1).alignment = { vertical:"middle", horizontal:"center", wrapText:true }; };
-  const s1 = wb.addWorksheet("ملخص الدوائر");
-  head(s1, [["الدائرة","d",40],["الأهداف","g",10],["النتائج الرئيسية","k",14],["مجموع الأوزان %","w",14],["المعتمدة","a",10],["نسبة الإنجاز %","p",14]]);
-  data.forEach(x=>{ const m = okrAggregate(x.goals.map(okrGoalMetrics)); s1.addRow({ d:x.d.name, g:x.goals.length, k:x.goals.reduce((s,p)=>s+okrKRs(p).length,0), w:x.goals.reduce((s,p)=>s+(Number(p.weight)||0),0), a:x.goals.filter(p=>okrStatus(p)==="approved").length, p: m.noData ? null : m.actual }); });
-  const s2 = wb.addWorksheet("الأهداف");
-  head(s2, [["الهدف","c",10],["الدائرة","d",34],["الهدف","n",50],["التصنيف","t",14],["وزن الهدف %","w",12],["الحالة","s",16],["الاتجاهات الاستراتيجية","r",40],["الأولويات","pr",36],["نسبة الإنجاز %","p",14]]);
-  data.forEach(x=> x.goals.forEach(p=>{ const m = okrGoalMetrics(p); s2.addRow({ c:okrGoalLabel(p), d:x.d.name, n:p.name, t:p.category||OKR_CATEGORIES[0], w:Number(p.weight)||0, s:OKR_STATUS[okrStatus(p)].label, r: okrGoalDirs(p).map(directionName).join("، "), pr:(p.priorityIds||[]).map(prioById).filter(Boolean).map(z=>z.title).join("، "), p: m.noData ? null : m.actual }); }));
-  const s3 = wb.addWorksheet("النتائج الرئيسية");
-  head(s3, [["الهدف","c",10],["الدائرة","d",30],["النتيجة الرئيسية","n",50],["نوع المؤشر","t",12],["الوزن %","w",10],["منخفض","lo",12],["متوقع","ex",12],["عالي","hi",12],["المتحقق","ac",12],["الإنجاز %","p",12],["آخر تعليق","cm",50]]);
-  data.forEach(x=> x.goals.forEach(p=> okrKRs(p).forEach(k=>{ const a = krAch(k); const last = (k.comments||[]).slice(-1)[0]; s3.addRow({ c:okrGoalLabel(p), d:x.d.name, n:k.name, t:KR_TYPES[k.type]||"", w:krAbsW(p,k), lo:okrFmtVal(k,k.low), ex:okrFmtVal(k,k.expected), hi:okrFmtVal(k,k.high), ac:okrFmtVal(k,k.actual), p:a.pct, cm: last ? `(${okrFmtDate(last.at)}) ${last.by||""}: ${last.text||""}` : "" }); })));
-  const s4 = wb.addWorksheet("الأنشطة");
-  head(s4, [["الهدف","c",10],["النتيجة الرئيسية","k",40],["النشاط","n",44],["البداية","s",12],["النهاية","e",12],["النسبة %","p",10],["تم التنفيذ","dn",12]]);
-  data.forEach(x=> x.goals.forEach(p=> okrKRs(p).forEach(k=> (k.activities||[]).forEach(a=> s4.addRow({ c:okrGoalLabel(p), k:k.name, n:a.name, s:a.start||"", e:a.end||"", p:Number(a.progress)||0, dn: a.done ? "نعم" : "لا" })))));
-  [s1,s2,s3,s4].forEach(ws=> ws.eachRow((r,i)=>{ if(i>1) r.alignment = { vertical:"top", wrapText:true }; }));
-  const buf = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buf], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `تقرير_الخطة_${y}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  logActivity(getActorName(), "okr_report_excel", String(y));
 }
 
 /* ==================== تصدير الأهداف إلى Excel (للمدير ورئيس القسم والتخطيط) ==================== */
@@ -19570,7 +19545,7 @@ function renderSecGoals(){
   box.innerHTML = `
     <div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🏷️ ${r==="pm" && secs.length===1 ? "أهداف القسم" : "أهداف أقسام الدائرة"}</h1>
       <div class="note-meta" style="font-size:13.5px;">${escapeHtml(deptName(deptId)||"—")} — يضيف رئيس القسم (أو الموظف المفوَّض) أهداف القسم ونتائجها ويربطها بأهداف الدائرة، ويعتمدها مدير الدائرة</div></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button><button type="button" class="org-btn" id="secgExcel" title="تصدير الأهداف والنتائج والأنشطة إلى ملف Excel">📥 تصدير Excel</button>` : ""}${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${okrYearTabsHTML(y, "data-secg-year")}</div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button>` : ""}<button type="button" class="org-btn" id="secgExcel" ${all.length ? "" : "disabled"} title="${all.length ? "تصدير أهداف القسم ونتائجها وأنشطتها إلى ملف Excel" : "لا توجد أهداف في هذه السنة للتصدير"}">📥 تصدير Excel</button>${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${okrYearTabsHTML(y, "data-secg-year")}</div></div>
     ${spPendingBoxHTML()}
     ${okrGoalsLocked(y) || okrEditLocked(y) ? `<div class="okr-addlock">${okrAddLockChip(y)} <span class="note-meta">${r==="admin" ? "متاح لك فقط، ويمكن فتحه من «إقفال الأرباع والأهداف»." : (okrEditLocked(y) ? "يمكنك تحديث الإنجاز والأنشطة والمعوقات فقط." : "يمكنك تعديل الأهداف الحالية وتحديث إنجازها، ولا يمكن إضافة أهداف جديدة.")}</span></div>` : ""}
     <div class="pr-kpis">
