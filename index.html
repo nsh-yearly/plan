@@ -10106,7 +10106,7 @@ function buildActivityFilters(){
 }
 
 const ACTION_LABELS = {
-  login:"🟢 تسجيل دخول", okr_dg_approve:"🏛️ اعتماد المدير العام لهدف", okr_dg_undo:"↶ إلغاء قرار المدير العام", okr_assign_owner:"👤 إسناد هدف/نتائج/أنشطة لموظفين", okr_excel_export:"📥 تصدير أهداف إلى Excel", okr_issue_open:"⚠️ تسجيل معوّق / طلب دعم", okr_issue_resolve:"✅ معالجة معوّق", okr_issue_delete:"🗑️ حذف معوّق", goals_add_lock:"🔒 إقفال إضافة الأهداف", goals_add_unlock:"🔓 فتح إضافة الأهداف", qv_early_open:"🧪 فتح مبكر لإدخال فترة", qv_early_close:"🧪 إلغاء الفتح المبكر", okr_dg_return:"🏛️ إرجاع هدف بتوجيه المدير العام", qv_lock:"🔒 إقفال ربع", qv_unlock:"🔓 فتح ربع", qv_unlock_kr:"🔓 فتح خانة نتيجة للتعديل", qv_lock_kr:"🔒 إعادة إقفال خانة نتيجة", logout:"⚪ تسجيل خروج", proxy_grant:"🤝 تخويل بالإنابة عن مدير الدائرة", proxy_revoke:"✖️ إلغاء تخويل بالإنابة", proxy_end:"↩️ إنهاء العمل بالإنابة", okr_kr_move:"↔️ نقل نتيجة رئيسية", add_project:"📥 إضافة مشروع",
+  login:"🟢 تسجيل دخول", okr_dg_approve:"🏛️ اعتماد المدير العام لهدف", okr_dg_undo:"↶ إلغاء قرار المدير العام", okr_assign_owner:"👤 إسناد هدف/نتائج/أنشطة لموظفين", okr_excel_export:"📥 تصدير أهداف إلى Excel", okr_issue_open:"⚠️ تسجيل معوّق / طلب دعم", okr_issue_resolve:"✅ معالجة معوّق", okr_issue_delete:"🗑️ حذف معوّق", goals_add_lock:"🔒 إقفال إضافة الأهداف", goals_add_unlock:"🔓 فتح إضافة الأهداف", goals_edit_lock:"🔒 إقفال تعديل الأهداف", goals_edit_unlock:"🔓 فتح تعديل الأهداف", qv_early_open:"🧪 فتح مبكر لإدخال فترة", qv_early_close:"🧪 إلغاء الفتح المبكر", okr_dg_return:"🏛️ إرجاع هدف بتوجيه المدير العام", qv_lock:"🔒 إقفال ربع", qv_unlock:"🔓 فتح ربع", qv_unlock_kr:"🔓 فتح خانة نتيجة للتعديل", qv_lock_kr:"🔒 إعادة إقفال خانة نتيجة", logout:"⚪ تسجيل خروج", proxy_grant:"🤝 تخويل بالإنابة عن مدير الدائرة", proxy_revoke:"✖️ إلغاء تخويل بالإنابة", proxy_end:"↩️ إنهاء العمل بالإنابة", okr_kr_move:"↔️ نقل نتيجة رئيسية", add_project:"📥 إضافة مشروع",
   edit_project:"✎ تعديل مشروع", delete_project:"🗑️ حذف مشروع", view_overview:"📊 متابعة (لوحة التقدم)",
   fill_project_detail:"📋 تعبئة خطة تفصيلية", fill_program_card:"🪪 تعبئة بطاقة هدف", change_password:"🔑 تغيير كلمة المرور",
   send_reminder:"📧 إرسال تذكير تأخر", backup_export:"💾 تصدير نسخة احتياطية", add_decision:"📝 تسجيل قرار/ملاحظة", send_request:"📮 إرسال طلب لقسم التخطيط", weekly_report:"📊 إنشاء تقرير أسبوعي", confirm_reminder_sent:"✓ تأكيد إرسال تذكير", bulk_export_plans:"📑 تصدير مجمّع للخطط التفصيلية", change_admin_password:"🔑 تغيير كلمة مرور حساب التخطيط", delete_decision:"🗑️ حذف قرار/ملاحظة", delete_request:"🗑️ حذف طلب", delete_announcement:"🗑️ حذف رسالة تنبيه", view_competition_report:"🏆 عرض تقرير المنافسة", add_planning_note:"📝 إضافة نقطة ملاحظة", mark_planning_note_edited:"🟡 تعليم نقطة كمُعدَّلة", confirm_planning_note:"🟢 تأكيد تنفيذ نقطة", revert_planning_note:"↩️ إرجاع نقطة لغير مُنفَّذة", delete_planning_note:"🗑️ حذف نقطة ملاحظة", add_challenge:"🚨 تسجيل تحدٍّ جديد", resolve_challenge:"✅ حل تحدٍّ داخليًا", escalate_challenge:"⬆️ تصعيد تحدٍّ للمدير العام", dg_respond_challenge:"💬 رد المدير العام على تحدٍّ", delete_challenge:"🗑️ حذف تحدٍّ", change_dg_password:"🔑 تغيير كلمة مرور المدير العام", set_spi_baseline:"🎯 تحديد خط أساس SPI", request_spi_unlock:"🔓 طلب إعادة تحديد خط أساس SPI", approve_spi_unlock:"✅ سماح بإعادة تحديد خط أساس SPI", view_spi_screen:"📈 عرض صفحة مؤشر الأداء الزمني SPI", view_analytics_screen:"🔬 عرض صفحة التحليلات المتقدمة", send_custom_message:"✉️ إرسال مراسلة مخصصة", delete_custom_message:"🗑️ حذف مراسلة من السجل", send_challenge_whatsapp_alert:"📤 تنبيه واتساب بتحدٍّ للمدير التنفيذي", resolve_request:"✅ تنفيذ طلب مع تعليق", edit_request_note:"✎ تعديل تعليق تنفيذ طلب",
@@ -17260,8 +17260,14 @@ function qvOpenEarly(year, qi, p){ if(!p) return false; const sid = p.sectionId 
 // إقفال إضافة أهداف جديدة لسنة خطة (للحفاظ على الأهداف الحالية) — يتحكم به قسم التخطيط، ويبقى التخطيط قادرًا على الإضافة
 function okrGoalsLocked(year){ const L = QLOCKS[String(year)]; return !!(L && L.goalsLocked); }
 function okrAddBlocked(year){ return okrGoalsLocked(year) && currentRole()!=="admin"; }
+// إقفال تعديل الأهداف لسنة خطة: يمنع تعديل الهدف ونتائجه وأوزانه ومستهدفاته وحذفه ونقل نتائجه وإسناده — ويبقى تحديث الإنجاز والأنشطة والمعوقات متاحًا
+function okrEditLocked(year){ const L = QLOCKS[String(year)]; return !!(L && L.editLocked); }
+function okrEditBlocked(p){ return !!p && okrEditLocked(Number(p.year) || defaultPlanYear()) && currentRole()!=="admin"; }
+const OKR_EDIT_LOCK_MSG = "🔒 تعديل الأهداف مقفل لهذه الخطة من قسم التخطيط والدراسات للحفاظ على الأهداف المعتمدة. يمكنك تحديث الإنجاز والأنشطة والمعوقات. للتعديل تواصل مع قسم التخطيط.";
 const OKR_ADD_LOCK_MSG = "🔒 إضافة الأهداف مقفلة لهذه الخطة من قسم التخطيط والدراسات للحفاظ على الأهداف المعتمدة. للإضافة تواصل مع قسم التخطيط.";
-function okrAddLockChip(year){ return okrGoalsLocked(year) ? `<span class="perf-chip" style="background:#FBE3E5;color:#8E1825;" title="${OKR_ADD_LOCK_MSG}">🔒 إضافة الأهداف مقفلة${currentRole()==="admin" ? " (متاحة لقسم التخطيط)" : ""}</span>` : ""; }
+function okrAddLockChip(year){ const A = okrGoalsLocked(year), E = okrEditLocked(year), ad = currentRole()==="admin";
+  return (A ? `<span class="perf-chip" style="background:#FBE3E5;color:#8E1825;" title="${OKR_ADD_LOCK_MSG}">🔒 إضافة الأهداف مقفلة${ad ? " (متاحة لقسم التخطيط)" : ""}</span>` : "")
+    + (E ? ` <span class="perf-chip" style="background:#FBE3E5;color:#8E1825;" title="${OKR_EDIT_LOCK_MSG}">🔒 تعديل الأهداف مقفل${ad ? " (متاح لقسم التخطيط)" : ""}</span>` : ""); }
 function qvLocked(year, qi){ const L = QLOCKS[String(year)]; return !!(L && Array.isArray(L.locked) && L.locked[qi]); }
 function krQv(k){
   if(k && Array.isArray(k.qv)) return [0,1,2,3].map(i=> k.qv[i]===undefined || k.qv[i]==="" ? null : k.qv[i]);
@@ -17337,7 +17343,8 @@ function openQLocksModal(){
   const years = YEARS.slice();
   const row = y=> `<div class="ql-y"><b>خطة ${y}</b><div class="ql-qs">${QV_PERIODS.map((q,qi)=>{ const L = qvLocked(y, qi); return `<button type="button" class="ql-b ${L?"on":""}" data-ql="${y}|${qi}">
       <span>${L ? "🔒" : "🔓"} ${q.label}</span><small>${qvRange(y,qi)}</small><small>التقرير: ${qvFmtDate(qvReportDate(y,qi))}</small><em>${L ? "مقفل — اضغط للفتح" : "مفتوح — اضغط للإقفال"}</em></button>`; }).join("")}</div>
-    <div class="ql-glock"><button type="button" class="ql-g ${okrGoalsLocked(y)?"on":""}" data-qg="${y}">${okrGoalsLocked(y) ? "🔒 إضافة الأهداف مقفلة — اضغط للفتح" : "🔓 إضافة الأهداف مفتوحة — اضغط للإقفال"}</button><small class="note-meta">يمنع الدوائر والأقسام من إضافة أهداف جديدة (أو إسناد أهداف للأقسام) لخطة ${y}، مع بقاء تعديل الأهداف الحالية وتحديث إنجازها.</small></div>
+    <div class="ql-glock"><button type="button" class="ql-g ${okrGoalsLocked(y)?"on":""}" data-qg="${y}">${okrGoalsLocked(y) ? "🔒 إضافة الأهداف مقفلة — اضغط للفتح" : "🔓 إضافة الأهداف مفتوحة — اضغط للإقفال"}</button><button type="button" class="ql-g ${okrEditLocked(y)?"on":""}" data-qge="${y}">${okrEditLocked(y) ? "🔒 تعديل الأهداف مقفل — اضغط للفتح" : "🔓 تعديل الأهداف مفتوح — اضغط للإقفال"}</button>
+      <small class="note-meta" style="width:100%;">الإضافة: يمنع إضافة أهداف جديدة أو إسنادها للأقسام. التعديل: يمنع تعديل الأهداف ونتائجها وأوزانها ومستهدفاتها وحذفها ونقل نتائجها. في الحالتين يبقى تحديث الإنجاز والأنشطة والمعوقات متاحًا، ويبقى قسم التخطيط قادرًا على الإضافة والتعديل.</small></div>
     ${qlEarlyHTML(y)}</div>`;
   const ov = prioModalShell("🔒 إقفال الأرباع وإضافة الأهداف", `<div class="pr-ev" style="margin:0 0 10px;">بعد إصدار التقرير الربعي أقفِل الفترة لتثبيت الأرقام. لا يستطيع الموظفون تعديل الخانة المقفلة، ويمكنك فتح خانة نتيجة معيّنة عند طلب التعديل من نافذة «تحديث الإنجاز» للنتيجة.</div>${years.map(row).join("")}`, `<span style="flex:1"></span><button type="button" class="pr-btn" id="qlClose">إغلاق</button>`);
   ov.querySelector("#qlClose").onclick = prioCloseModal;
@@ -17363,6 +17370,14 @@ function openQLocksModal(){
     try{ await db.collection(QLOCKS_COLLECTION).doc(String(y)).set({ goalsLocked: to, updatedAt: new Date().toISOString(), by: getActorName() }, { merge:true });
       QLOCKS[String(y)] = { ...(QLOCKS[String(y)]||{}), goalsLocked: to };
       logActivity(getActorName(), to ? "goals_add_lock" : "goals_add_unlock", `خطة ${y}`);
+      openQLocksModal(); }catch(err){ alert("تعذّر الحفظ: " + err.message); }
+  });
+  ov.querySelectorAll("[data-qge]").forEach(b=> b.onclick = async ()=>{
+    const y = b.dataset.qge, to = !okrEditLocked(y);
+    if(!confirm(to ? `إقفال تعديل الأهداف لخطة ${y}؟\nلن تستطيع الدوائر والأقسام تعديل الأهداف ونتائجها أو حذفها، ويبقى تحديث الإنجاز والأنشطة والمعوقات متاحًا.` : `فتح تعديل الأهداف لخطة ${y}؟`)) return;
+    try{ await db.collection(QLOCKS_COLLECTION).doc(String(y)).set({ editLocked: to, updatedAt: new Date().toISOString(), by: getActorName() }, { merge:true });
+      QLOCKS[String(y)] = { ...(QLOCKS[String(y)]||{}), editLocked: to };
+      logActivity(getActorName(), to ? "goals_edit_lock" : "goals_edit_unlock", `خطة ${y}`);
       openQLocksModal(); }catch(err){ alert("تعذّر الحفظ: " + err.message); }
   });
   ov.querySelectorAll("[data-qerm]").forEach(b=> b.onclick = ()=>{
@@ -17563,7 +17578,8 @@ function okrGoalCardHTML(p, ctx){
   const m = okrGoalMetrics(p), st = PERF_STATUS[m.status];
   const krs = okrKRs(p), ws = krWeightSum(krs);
   const open = ctx.forceOpen || !!OKR_UI.open[p.code];
-  const canEdit = ctx.readOnly ? false : okrCanEditGoal(p);
+  const canEditRaw = ctx.readOnly ? false : okrCanEditGoal(p);
+  const canEdit = canEditRaw && !okrEditBlocked(p);
   const canProg = ctx.readOnly ? false : okrCanProgress(p);
   const status = okrStatus(p);
   const prios = (p.priorityIds||[]).map(prioById).filter(Boolean);
@@ -17624,13 +17640,13 @@ function okrGoalCardHTML(p, ctx){
       ${p.approvedBy && status==="approved" ? `<div class="note-meta" style="margin-top:6px;">✅ اعتمده ${escapeHtml(p.approvedBy)} بتاريخ ${escapeHtml(okrFmtDate(p.approvedAt))}</div>` : ""}
       <div class="okr-actions">
         ${canEdit ? `<button type="button" class="pr-btn" data-okr-edit="${p.code}">✎ ${status==="approved" && okrIsSubmitter(p) ? "طلب تعديل الهدف" : "تعديل الهدف ونتائجه"}</button>` : ""}
-        ${canEdit && okrIsSubmitter(p) && (status==="draft" || status==="returned") ? `<button type="button" class="pr-btn pri" data-okr-submit="${p.code}">📤 إرسال للاعتماد</button>` : ""}
-        ${!p._sec && !p._shared && !ctx.readOnly && (currentRole()==="admin" || okrIsDeptMgr(p.deptId)) && sectionsOfDept(p.deptId).length && okrKRs(p).length ? `<button type="button" class="pr-btn" data-okr-assign="${p.code}">📤 إسناد للأقسام</button>` : ""}
+        ${canEditRaw && okrIsSubmitter(p) && (status==="draft" || status==="returned") ? `<button type="button" class="pr-btn pri" data-okr-submit="${p.code}">📤 إرسال للاعتماد</button>` : ""}
+        ${!p._sec && !p._shared && !ctx.readOnly && !okrEditBlocked(p) && (currentRole()==="admin" || okrIsDeptMgr(p.deptId)) && sectionsOfDept(p.deptId).length && okrKRs(p).length ? `<button type="button" class="pr-btn" data-okr-assign="${p.code}">📤 إسناد للأقسام</button>` : ""}
         ${ctx.review && okrCanApprove(p) && status!=="approved" ? `<button type="button" class="pr-btn pri" data-okr-approve="${p.code}">✅ اعتماد</button>` : ""}
         ${!ctx.readOnly && okrCanAssign(p) && okrKRs(p).length ? `<button type="button" class="pr-btn" data-okr-owners="${p.code}">👤 إسناد لموظفين</button>` : ""}
         ${!p._sec && !p._shared && currentRole()==="admin" && status==="approved" ? `<button type="button" class="pr-btn dg" data-okr-dg="${p.code}">🏛️ ${okrDgState(p)==="approved" ? "تعديل قرار المدير العام" : "اعتماد المدير العام"}</button>` : ""}
         ${!p._sec && !p._shared && currentRole()==="admin" && p.dg && p.dg.status ? `<button type="button" class="pr-btn" data-okr-dgundo="${p.code}" title="يعيد الهدف إلى «بانتظار اعتماد المدير العام» ويحذف الملاحظات المسجلة">↶ إلغاء قرار المدير العام</button>` : ""}
-        ${ctx.review && okrCanApprove(p) && (status==="pending" || status==="approved") ? `<button type="button" class="pr-btn dang" data-okr-return="${p.code}">↩️ إعادة للتعديل</button>` : ""}
+        ${ctx.review && okrCanApprove(p) && !okrEditBlocked(p) && (status==="pending" || status==="approved") ? `<button type="button" class="pr-btn dang" data-okr-return="${p.code}">↩️ إعادة للتعديل</button>` : ""}
         ${canEdit && (status!=="approved" || (p._sec && okrCanApprove(p))) ? `<span style="flex:1"></span><button type="button" class="pr-btn dang" data-okr-del="${p.code}">🗑️ حذف الهدف</button>` : ""}
       </div>
     </div>` : ""}
@@ -17742,6 +17758,7 @@ function bindOkrCards(root, rerender){
   });
   root.querySelectorAll("[data-okr-del]").forEach(b=> b.onclick = async ()=>{
     const p = get(b.dataset.okrDel); if(!p) return;
+    if(okrEditBlocked(p)) return alert(OKR_EDIT_LOCK_MSG);
     if(!confirm(`حذف الهدف «${p.name}» ونتائجه نهائيًا؟`)) return;
     try{
       await db.collection(p._sec ? SECTION_GOALS_COLLECTION : PROGRAMS_COLLECTION).doc(p.code).delete(); logActivity(getActorName(), "okr_delete", `${p.code} — ${p.name}`);
@@ -17777,7 +17794,7 @@ function bindOkrCards(root, rerender){
 /* ---------- نقل نتيجة رئيسية من هدف إلى هدف آخر ---------- */
 // يملك النقل من يملك تعديل الهدف، ويُسمح لرئيس القسم (أو المفوَّض) بنقل نتائج الهدف المُسنَد لقسمه من مدير الدائرة إلى أهداف قسمه
 function okrCanMoveKr(p){
-  if(!p || p._shared) return false;
+  if(!p || p._shared || okrEditBlocked(p)) return false;
   if(okrCanEditGoal(p)) return true;
   return !!(p._sec && p.assigned && okrIsEntrantOf(p.sectionId));
 }
@@ -17858,6 +17875,7 @@ function openKrMoveModal(p, idx, rerender){
 
 /* ---------- إسناد هدف الدائرة (كاملًا أو نتائج محددة) لأقسام الدائرة ---------- */
 function openOkrAssignModal(p, rerender){
+  if(okrEditBlocked(p)){ alert(OKR_EDIT_LOCK_MSG); return; }
   if(okrAddBlocked(Number(p.year) || defaultPlanYear())){ alert(OKR_ADD_LOCK_MSG + "\n(الإسناد للأقسام يُنشئ أهدافًا جديدة للأقسام)"); return; }
   const secs = sectionsOfDept(p.deptId);
   const krs = (p.keyResults||[]);
@@ -17918,6 +17936,7 @@ function openOkrAssignModal(p, rerender){
 function openOkrGoalModal(deptId, year, p, rerender, so){
   year = Number(year) || defaultPlanYear();
   if(!p && okrAddBlocked(year)){ alert(OKR_ADD_LOCK_MSG); return; }
+  if(p && okrEditBlocked(p)){ alert(OKR_EDIT_LOCK_MSG); return; }
   const isNew = !p;
   const SEC = !!(so && so.sec) || !!(p && p._sec);
   const headMode = SEC && currentRole()==="pm";
@@ -19182,7 +19201,7 @@ function renderSecGoals(){
       <div class="note-meta" style="font-size:13.5px;">${escapeHtml(deptName(deptId)||"—")} — يضيف رئيس القسم (أو الموظف المفوَّض) أهداف القسم ونتائجها ويربطها بأهداف الدائرة، ويعتمدها مدير الدائرة</div></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button><button type="button" class="org-btn" id="secgExcel" title="تصدير الأهداف والنتائج والأنشطة إلى ملف Excel">📥 تصدير Excel</button>` : ""}${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${okrYearTabsHTML(y, "data-secg-year")}</div></div>
     ${spPendingBoxHTML()}
-    ${okrGoalsLocked(y) ? `<div class="okr-addlock">${okrAddLockChip(y)} <span class="note-meta">${r==="admin" ? "الإضافة متاحة لك فقط، ويمكن فتحها من «إقفال الأرباع»." : "يمكنك تعديل الأهداف الحالية وتحديث إنجازها، ولا يمكن إضافة أهداف جديدة."}</span></div>` : ""}
+    ${okrGoalsLocked(y) || okrEditLocked(y) ? `<div class="okr-addlock">${okrAddLockChip(y)} <span class="note-meta">${r==="admin" ? "متاح لك فقط، ويمكن فتحه من «إقفال الأرباع والأهداف»." : (okrEditLocked(y) ? "يمكنك تحديث الإنجاز والأنشطة والمعوقات فقط." : "يمكنك تعديل الأهداف الحالية وتحديث إنجازها، ولا يمكن إضافة أهداف جديدة.")}</span></div>` : ""}
     <div class="pr-kpis">
       <div class="pr-kpi"><div class="k">${secs.length===1 ? "إنجاز القسم" : "متوسط إنجاز الأقسام"}</div><div class="v">${m.noData ? "—" : m.actual + "%"}</div><div class="s">${okrCovHTML(m)}</div></div>
       <div class="pr-kpi"><div class="k">الأهداف</div><div class="v">${all.length}</div><div class="s">${all.reduce((s,p)=>s+okrKRs(p).length,0)} نتيجة رئيسية</div></div>
@@ -19746,7 +19765,7 @@ function spSetStatus(p, sectionId, patch, log){ return spSave(p, secPartners(p).
 function secPartnersHTML(p, ctx){
   if(!p._sec) return "";
   const parts = secPartners(p).filter(x=> x.status!=="declined" && x.status!=="rejected" || okrCanEditGoal(p));
-  const canAdd = !ctx.readOnly && !p._shared && okrCanEditGoal(p);
+  const canAdd = !ctx.readOnly && !p._shared && okrCanEditGoal(p) && !okrEditBlocked(p);
   const me = okrMyHeadRec();
   const row = x=>{
     const btns = [];
