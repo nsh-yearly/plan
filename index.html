@@ -14867,22 +14867,22 @@ function shellItems(role){
 /* ---------- دمج الصفحات في بنود رئيسية مع تبويبات داخلية ---------- */
 const SHELL_HUBS = {
   manager: [
+    { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["goals","حسب الاتجاهات"],["okrreport","تقرير الخطة"]] },
     { key:"hub_goals",  ico:"🎯", label:"الأهداف",          short:"الأهداف", members:[["input","أهداف الدائرة"],["secgoals","أهداف الأقسام"],["calendar","تقويم الخطة"]] },
-    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير", short:"الأداء",  members:[["board","لوحة الأداء"],["goals","حسب الاتجاهات"],["okrreport","تقرير الخطة"],["inputmon","متابعة الإدخال"]] },
     { key:"hub_follow", ico:"📋", label:"المتابعة",         short:"المتابعة", members:[["comms","الملاحظات والتحديات"],["ref","مرجع الأولويات"]] }
   ],
   pm: [
-    { key:"hub_goals",  ico:"🎯", label:"الأهداف والمهام",  short:"الأهداف", members:[["secgoals","أهداف القسم"],["mytasks","مهامي"],["calendar","تقويم الخطة"]] },
-    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير", short:"الأداء",  members:[["board","لوحة الأداء"],["okrreport","تقرير الخطة"],["inputmon","متابعة الإدخال"]] }
+    { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["okrreport","تقرير الخطة"]] },
+    { key:"hub_goals",  ico:"🎯", label:"الأهداف والمهام",  short:"الأهداف", members:[["mytasks","مهامي"],["secgoals","أهداف القسم"],["calendar","تقويم الخطة"]] }
   ],
   admin: [
+    { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير",  short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["okrreport","تقرير الخطة"]] },
     { key:"hub_goals",  ico:"🎯", label:"الأهداف والاعتماد", short:"الأهداف", members:[["okrreview","اعتماد أهداف الدوائر"],["goals","تحقق الأهداف"],["calendar","تقويم الخطة"]] },
-    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير",  short:"الأداء",  members:[["board","لوحة أداء الدوائر"],["okrreport","تقرير الخطة"],["inputmon","متابعة الإدخال"]] },
     { key:"hub_follow", ico:"📋", label:"المتابعة",          short:"المتابعة", members:[["decisions","الملاحظات والقرارات"],["requests","طلبات المدراء"],["ref","مرجع الأولويات"]] },
     { key:"hub_admin",  ico:"⚙️", label:"الإدارة",           short:"الإدارة", members:[["structure","الهيكل والحسابات"],["passwords","كلمات المرور"],["activity","سجل النشاط"],["backup","نسخة احتياطية"]] }
   ],
   dg: [
-    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير", short:"الأداء", members:[["goals","تحقق الأهداف"],["board","لوحة أداء الدوائر"],["okrreport","تقرير الخطة"],["inputmon","متابعة الإدخال"],["calendar","تقويم الخطة"]] }
+    { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء", members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["goals","تحقق الأهداف"],["okrreport","تقرير الخطة"],["calendar","تقويم الخطة"]] }
   ]
 };
 let SHELL_ITEMS = [];
@@ -15118,6 +15118,13 @@ function renderOrgHome(){
   if(typeof OKR_MODE!=="undefined" && OKR_MODE){
     const krAll = progs.flatMap(p=> okrKRs(p));
     const lateKr = monLateCount(y || 0);
+    // الرئيسية = حالة إعداد الخطة؛ مؤشرات الأداء في «لوحة الأداء»
+    { const head = document.querySelector("#orgSummary .org-summary > div"); const apPct = progsAll.length ? Math.round(progs.length / progsAll.length * 100) : null;
+      if(head) head.innerHTML = `${dvRing(apPct, { size:118, sw:11, label:"اعتماد الخطة", color: DV_COL.teal })}<div><div style="font-weight:800;font-size:16.5px;color:#0D2B47;">حالة إعداد الخطة السنوية</div>
+        <div class="note-meta" style="margin:4px 0 8px;">${progs.length} من ${progsAll.length} هدفًا للدوائر معتمدة نهائيًا من المدير العام</div>
+        <button type="button" class="pr-btn pri" id="orgToBoard">📊 افتح لوحة الأداء</button></div>`;
+      const ob = document.getElementById("orgToBoard"); if(ob) ob.onclick = ()=>{ BOARD_UI.dept = ""; BOARD_UI.sec = ""; OKR_UI.year = y || OKR_UI.year; openPerfBoard(); };
+      if(!document.getElementById("dvCssHome")){ const st0 = document.createElement("style"); st0.id = "dvCssHome"; st0.textContent = DV_CSS; document.head.appendChild(st0); } }
     const st = document.querySelectorAll("#orgSummary .org-stat");
     if(st.length>=4){
       st[0].innerHTML = `<b>${(typeof DIRECTIONS!=="undefined"?DIRECTIONS:[]).length}</b><span>الاتجاهات الاستراتيجية</span>`;
@@ -17608,7 +17615,9 @@ async function okrSaveGoal(code, fields, logAction){
     const isSec = fields._sec || SEC_GOALS.some(p=>p.code===code);
     const clean = { ...fields }; delete clean._sec;
     if(Array.isArray(clean.keyResults)) clean.keyResults = clean.keyResults.map(k=>{ const { _live, _srcMissing, ...r } = k; if(_live && !_srcMissing){ r.actual = null; r.comments = []; r.qv = null; r.calc = null; r.nd = null; } return r; });
+    let celebMsg = null; try{ celebMsg = dashCelebrateCheck(code, fields); }catch(e){}
     await db.collection(isSec ? SECTION_GOALS_COLLECTION : PROGRAMS_COLLECTION).doc(code).set({ ...clean, okrUpdatedAt: Date.now(), okrUpdatedBy: getActorName() }, { merge:true });
+    if(celebMsg) setTimeout(()=> celebrate(celebMsg), 350);
     if(logAction) logActivity(getActorName(), logAction, `${code} — ${fields.name || (okrFindGoal(code)||{}).name || ""}`);
     return true;
   }catch(err){ console.error(err); alert("تعذّر الحفظ: " + err.message); return false; }
@@ -18671,7 +18680,7 @@ function okrDirectionsHTML(year, deptId, showKRs){
 }
 
 /* ---------- تقرير الخطة (الأهداف والنتائج الرئيسية) ---------- */
-const OKRREP = { period:null, year:null, depts:null, onlyApproved:false, opts:{ cover:true, summary:true, quarters:true, dirs:true, details:true, targets:true, actual:true, comments:true, calc:true, activities:false, gantt:false } };
+const OKRREP = { period:null, year:null, depts:null, onlyApproved:false, opts:{ cover:true, visual:true, summary:true, quarters:true, dirs:true, details:true, targets:true, actual:true, comments:true, calc:true, activities:false, gantt:false } };
 function okrRepIsSec(){ return currentRole()==="pm"; }
 // وحدات التقرير: الدوائر، أو قسم المستخدم لرئيس القسم والمفوَّض
 function okrRepUnits(){
@@ -18729,6 +18738,21 @@ function okrRepHTMLInner(){
       <div class="orx-title2"><span class="orx-eyebrow">تقرير الخطة السنوية ${y}</span><h1>${escapeHtml(title)}</h1>${OKRREP.period!=null ? `<div class="orx-period">${escapeHtml(periodTxt)}</div>` : ""}</div>
       <div class="orx-foot"><div><span>إعداد</span><b>${escapeHtml(issuer)}</b></div><div><span>تاريخ الإصدار</span><b>${escapeHtml(pdFmtDate(date))}</b></div></div>
     </section>`;
+  }
+  if(o.visual){
+    const y2 = y, dirs = typeof DIRECTIONS!=="undefined" ? DIRECTIONS : [];
+    const units = data.map(x=>{ const m = okrAggregate(x.goals.map(okrGoalMetrics)); return { id:x.d.id, name:x.d.name, m, v: m.noData ? null : m.actual, cov: m.eligible ? m.cov : null }; }).filter(u=> u.m.eligible);
+    const rowsV = dashKrRows(allGoals.filter(okrCountable), y2);
+    h += `<section class="orp-sec orx-vis"><style>${DV_CSS}</style><h2>الملخص التنفيذي المرئي</h2>
+      <div class="orx-vrow">${dvRing(overall.noData ? null : overall.actual, { size:130, label:"نسبة الإنجاز" })}${dvRing(overall.eligible ? overall.cov : null, { size:130, label:"اكتمال الإدخال", color: DV_COL.teal })}
+        <div class="orx-vk"><div><b>${allGoals.filter(okrCountable).length}</b><span>أهداف معتمدة</span></div><div><b>${rowsV.length}</b><span>نتيجة رئيسية</span></div><div><b style="color:#1E7A3D">${rowsV.filter(x=> (krAch(x.k).pct||0) >= 100).length}</b><span>حققت المستهدف</span></div><div><b style="color:#B3202E">${rowsV.filter(x=> x.st==="late" || x.st==="overdue").length}</b><span>متأخرة</span></div></div></div>
+      <div class="orx-vgrid">
+        <div class="dv-card"><div class="dv-ch"><b>الإنجاز الربعي حسب ${UL}</b></div>${dvHeat(units.sort((a,b)=> (b.v??-1)-(a.v??-1)).map(u=> ({ id:u.id, name:u.name, vals: dashQVals(y2, sn=> (SECR ? sn.sections : sn.depts||{})[u.id], u.v) })), DASH_QCOLS)}</div>
+        ${SECR ? `<div class="dv-card"><div class="dv-ch"><b>إنجاز الأهداف</b></div>${dvBars(allGoals.filter(okrCountable).map(p=>{ const gm = okrGoalMetrics(p); return { name: okrGoalLabel(p).replace(/<[^>]+>/g,"") + " — " + p.name, v: gm.noData ? null : gm.actual }; }))}</div>`
+          : `<div class="dv-card"><div class="dv-ch"><b>الإنجاز مقابل الالتزام بالإدخال</b></div>${dvScatter(units.map(u=> ({ id:u.id, name:u.name, short: u.name.replace(/^دائرة\s+/,"").split(" ").slice(0,2).join(" "), x:u.cov, y:u.v })))}</div>`}
+        ${!SECR && dirs.length >= 3 ? `<div class="dv-card"><div class="dv-ch"><b>الاتجاهات الاستراتيجية</b></div>${dvRadar(dirs.map(d=>{ const am = okrAggregate(okrDirGoals(d.id, y2).map(okrGoalMetrics)); return { label:d.name, v: am.noData ? null : am.actual }; }))}</div>` : ""}
+        <div class="dv-card"><div class="dv-ch"><b>حالة النتائج الرئيسية</b></div>${dashStatusParts(rowsV)}</div>
+      </div></section>`;
   }
   if(o.summary) h += `<section class="orp-sec"><h2>ملخص الإنجاز حسب ${UL}</h2><table class="orp-t orx-t"><thead><tr><th style="width:5%">#</th><th style="text-align:start;">${UL}</th><th style="width:9%">الأهداف</th><th style="width:11%">النتائج الرئيسية</th><th style="width:13%">اكتمال الإدخال</th><th style="width:28%">نسبة الإنجاز</th></tr></thead><tbody>
     ${unitRows.map((r,i)=> `<tr><td>${i+1}</td><td style="text-align:start;">${escapeHtml(r.x.d.name)}</td><td>${r.x.goals.length}</td><td>${r.x.goals.reduce((s,p)=>s+okrKRs(p).length,0)}</td><td>${r.m.eligible ? r.m.cov + "%" : "—"}</td><td><div class="orx-cell">${bar(r.v)}<b style="color:${col(r.v)}">${r.v==null ? "—" : r.v + "%"}</b></div></td></tr>`).join("")}
@@ -18859,6 +18883,12 @@ const OKRREP_CSS = OKRGANTT_CSS + `.orp-acts>td{padding:0 0 6px !important;backg
 .orx-dpct b{display:block;font-size:1.7em;line-height:1.1;}
 .orx-dpct span{font-size:.75em;color:#8593A3;}
 .orx-t td{vertical-align:middle;}
+.orx-vis{break-before:page;}
+.orx-vrow{display:flex;gap:18px;align-items:center;margin-bottom:12px;}
+.orx-vk{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.orx-vk div{border:1px solid #E1EAF1;border-radius:12px;padding:8px 10px;} .orx-vk b{display:block;font-size:1.6em;color:#133D64;} .orx-vk span{font-size:.8em;color:#7A8796;}
+.orx-vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.orx-vgrid .dv-card{break-inside:avoid;padding:10px;box-shadow:none;}
 .orx-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;}
 .orp-cover>*:not(.orx-bg){position:relative;z-index:1;}
 .orx-yr{font-weight:800;color:#133D64;font-size:1.25em;border:1.5px solid #2BA6A8;border-radius:999px;padding:0 14px;}
@@ -18930,7 +18960,7 @@ function renderOkrReportScreen(){
         <label class="or-opt" style="margin-top:6px;"><input type="checkbox" id="orApproved"> الأهداف المعتمدة فقط</label></div>
       <div class="pd-opt-card" id="orDeptCard"><div class="pd-opt-title">الدوائر <button type="button" class="export-btn" id="orAll" style="font-size:11px;padding:2px 8px;">الكل</button> <button type="button" class="export-btn" id="orNone" style="font-size:11px;padding:2px 8px;">لا شيء</button></div><div id="orDepts"></div></div>
       <div class="pd-opt-card"><div class="pd-opt-title">محتوى التقرير</div>
-        ${optRow("cover","صفحة الغلاف")}${optRow("summary","ملخص الإنجاز حسب الدائرة")}${optRow("quarters","الإنجاز الربعي والأوسمة")}${optRow("dirs","الإنجاز حسب الاتجاهات الاستراتيجية")}${optRow("details","تفاصيل الأهداف والنتائج")}${optRow("targets","المستهدفات (منخفض/متوقع/عالي)")}${optRow("actual","المتحقق ونسبة الإنجاز")}${optRow("comments","آخر تعليق لكل نتيجة")}${optRow("calc","بيانات البسط والمقام (للتدقيق)")}${optRow("activities","الأنشطة (جدول تحت كل نتيجة)")}${optRow("gantt","المخطط الزمني للأنشطة (Time table)")}</div>
+        ${optRow("cover","صفحة الغلاف")}${optRow("visual","الملخص التنفيذي المرئي (رسومات)")}${optRow("summary","ملخص الإنجاز حسب الدائرة")}${optRow("quarters","الإنجاز الربعي والأوسمة")}${optRow("dirs","الإنجاز حسب الاتجاهات الاستراتيجية")}${optRow("details","تفاصيل الأهداف والنتائج")}${optRow("targets","المستهدفات (منخفض/متوقع/عالي)")}${optRow("actual","المتحقق ونسبة الإنجاز")}${optRow("comments","آخر تعليق لكل نتيجة")}${optRow("calc","بيانات البسط والمقام (للتدقيق)")}${optRow("activities","الأنشطة (جدول تحت كل نتيجة)")}${optRow("gantt","المخطط الزمني للأنشطة (Time table)")}</div>
       <div class="pd-opt-card"><div class="pd-opt-title">بيانات الإصدار</div>
         <div class="pd-field"><label>عنوان التقرير</label><input id="orTitle" placeholder="الخطط السنوية لدوائر المديرية"></div>
         <div class="pd-field"><label>إعداد</label><input id="orIssuer" placeholder="قسم التخطيط والدراسات"></div>
@@ -19490,63 +19520,403 @@ function boardKrCards(goals){
   return boardCards(goals.flatMap(p=> okrKRs(p).map(k=>({ title:k.name, sub:`${okrGoalLabel(p)} • ${KR_TYPES[k.type]||""} • المتحقق ${escapeHtml(okrFmtVal(k,k.actual))} من ${escapeHtml(okrFmtVal(k,k.expected))}`, pct: krAch(k).pct }))));
 }
 function openPerfBoard(){ showScreen("perfBoardScreen"); renderPerfBoard(); }
+/* ==================== 📊 لوحة الأداء — رسومات SVG وتفاعل ==================== */
+const DV_COL = { good:"#1E7A3D", mid:"#C9971C", bad:"#B3202E", none:"#C9D3DE", navy:"#133D64", teal:"#2F7F86", tealL:"#7AB6BB", gold:"#C9971C", grid:"#E6EDF4", text:"#566476" };
+const dvC = v=> boardColor(v);
+const dvEsc = s=> escapeHtml(String(s==null ? "" : s));
+// حلقة متحركة
+function dvRing(v, o={}){
+  const size = o.size || 140, sw = o.sw || 13, r = (size - sw)/2, C = 2*Math.PI*r, p = v==null ? 0 : Math.max(0, Math.min(100, v));
+  const col = o.color || dvC(v);
+  return `<div class="dv-ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${DV_COL.grid}" stroke-width="${sw}"/>
+    <circle class="dv-arc" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" style="--off:${(C*(1-p/100)).toFixed(1)};--c:${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p/100)).toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>
+    <div class="dv-rv"><b class="dv-count" data-to="${v==null ? "" : v}" style="color:${v==null ? "#9AA7B4" : col};font-size:${Math.round(size*0.2)}px">${v==null ? "—" : v + "%"}</b><span>${dvEsc(o.label||"")}</span></div></div>`;
+}
+// خريطة حرارية: rows [{id,name,vals:[...]}], cols [labels]
+function dvHeat(rows, cols, o={}){
+  if(!rows.length) return `<div class="dv-empty">لا توجد بيانات</div>`;
+  const cell = v=>{ if(v==null) return `<td class="dv-hc nd">—</td>`; const c = dvC(v); return `<td class="dv-hc" style="background:${c}${v>=80 ? "26" : v>=60 ? "2E" : "26"};color:${c}"><b>${v}%</b></td>`; };
+  return `<table class="dv-heat"><thead><tr><th></th>${cols.map(c=> `<th>${dvEsc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=> `<tr ${o.attr ? `${o.attr}="${dvEsc(r.id)}" class="dv-click"` : ""}><th>${dvEsc(r.name)}</th>${r.vals.map(cell).join("")}</tr>`).join("")}</tbody></table>`;
+}
+// مخطط الإنجاز مقابل الالتزام بالإدخال: pts [{id,name,x(cov),y(ach)}]
+function dvScatter(pts, o={}){
+  const W = 520, H = 330, L = 44, B = 34, T = 14, R = 14, w = W-L-R, h = H-T-B;
+  const X = v=> L + v/100*w, Y = v=> T + (1 - v/100)*h; // الأعلى يمينًا = الأفضل
+  const q = (x1,y1,x2,y2,c,t,tx,ty,an)=> `<rect x="${Math.min(X(x1),X(x2))}" y="${Y(y2)}" width="${Math.abs(X(x2)-X(x1))}" height="${Y(y1)-Y(y2)}" fill="${c}" opacity=".07"/><text x="${tx}" y="${ty}" class="dv-ql" text-anchor="${an}">${t}</text>`;
+  const grid = [0,25,50,75,100].map(v=> `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${DV_COL.grid}"/><text x="${L-6}" y="${Y(v)+4}" class="dv-ax" text-anchor="end">${v}%</text><text x="${X(v)}" y="${H-B+16}" class="dv-ax" text-anchor="middle">${v}%</text>`).join("");
+  const dots = pts.filter(p=> p.x!=null).map(p=>{ const yv = p.y==null ? 0 : p.y; return `<g class="${o.attr ? "dv-click" : ""}" ${o.attr ? `${o.attr}="${dvEsc(p.id)}"` : ""}><circle cx="${X(p.x)}" cy="${Y(yv)}" r="9" fill="${dvC(p.y)}" stroke="#fff" stroke-width="2.5"><title>${dvEsc(p.name)} — الإنجاز ${p.y==null ? "—" : p.y + "%"} • الإدخال ${p.x}%</title></circle><text x="${X(p.x)}" y="${Y(yv)-13}" class="dv-pl" text-anchor="middle">${dvEsc(p.short || p.name)}</text></g>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" class="dv-svg">${q(50,50,100,100,DV_COL.good,"✓ منجز وملتزم بالإدخال",X(98),Y(100)+14,"end")}${q(0,50,50,100,DV_COL.mid,"منجز ويحتاج إدخالًا",X(2),Y(100)+14,"start")}${q(50,0,100,50,DV_COL.mid,"ملتزم ويحتاج دعمًا",X(98),Y(0)-6,"end")}${q(0,0,50,50,DV_COL.bad,"يحتاج متابعة",X(2),Y(0)-6,"start")}
+    ${grid}<text x="${L + w/2}" y="${H-2}" class="dv-at" text-anchor="middle">اكتمال الإدخال →</text><text x="12" y="${T + h/2}" class="dv-at" transform="rotate(-90 12 ${T+h/2})" text-anchor="middle">نسبة الإنجاز</text>${dots}</svg>`;
+}
+// رادار: axes [{label, v}]
+function dvRadar(axes){
+  const N = axes.length; if(N < 3) return `<div class="dv-empty">يحتاج ثلاثة اتجاهات على الأقل</div>`;
+  const S = 360, c = S/2, R = 120, ang = i=> -Math.PI/2 + i*2*Math.PI/N, pt = (i,v)=> [c + Math.cos(ang(i))*R*v/100, c + Math.sin(ang(i))*R*v/100];
+  const rings = [25,50,75,100].map(v=> `<polygon points="${axes.map((_,i)=> pt(i,v).join(",")).join(" ")}" fill="none" stroke="${DV_COL.grid}"/>`).join("");
+  const spokes = axes.map((a,i)=>{ const [x,y] = pt(i,100), [lx,ly] = pt(i,122); const anchor = Math.abs(lx - c) < 10 ? "middle" : lx > c ? "start" : "end";
+    return `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="${DV_COL.grid}"/><text x="${lx}" y="${ly + (ly > c ? 12 : -2)}" class="dv-rl" text-anchor="${anchor}">${dvEsc(String(i+1))}. ${dvEsc(a.label.length > 22 ? a.label.slice(0,21) + "…" : a.label)}</text>`; }).join("");
+  const poly = axes.map((a,i)=> pt(i, a.v==null ? 0 : a.v).join(",")).join(" ");
+  return `<svg viewBox="-70 -10 ${S+140} ${S+20}" class="dv-svg dv-radar">${rings}${spokes}<polygon class="dv-rpoly" points="${poly}" fill="${DV_COL.teal}" fill-opacity=".22" stroke="${DV_COL.teal}" stroke-width="2.5"/>${axes.map((a,i)=>{ const [x,y] = pt(i, a.v==null ? 0 : a.v); return `<circle cx="${x}" cy="${y}" r="5" fill="${dvC(a.v)}" stroke="#fff" stroke-width="2"><title>${dvEsc(a.label)}: ${a.v==null ? "—" : a.v + "%"}</title></circle><text x="${x}" y="${y-9}" class="dv-pl" text-anchor="middle">${a.v==null ? "" : a.v + "%"}</text>`; }).join("")}</svg>`;
+}
+// أعمدة أفقية مرتبة: items [{id,name,v,sub}]
+function dvBars(items, o={}){
+  if(!items.length) return `<div class="dv-empty">لا توجد بيانات</div>`;
+  return `<div class="dv-bars">${items.map((x,i)=> `<div class="dv-br ${o.attr ? "dv-click" : ""}" ${o.attr ? `${o.attr}="${dvEsc(x.id)}"` : ""}><span class="dv-bn">${o.rank ? `<i>${i+1}</i>` : ""}${dvEsc(x.name)}${x.sub ? `<small>${x.sub}</small>` : ""}</span><span class="dv-bt"><i class="dv-bf" style="--w:${x.v==null ? 0 : Math.min(100,x.v)}%;background:${dvC(x.v)}"></i></span><b style="color:${dvC(x.v)}">${x.v==null ? "—" : x.v + "%"}</b></div>`).join("")}</div>`;
+}
+// أعمدة مكدسة: items [{name, parts:[{n,c,l}]}]
+function dvStack(items, legend){
+  if(!items.length) return `<div class="dv-empty">لا توجد بيانات</div>`;
+  const mx = Math.max(...items.map(x=> x.parts.reduce((t,p)=> t + p.n, 0)), 1);
+  return `<div class="dv-stk">${items.map(x=>{ const tot = x.parts.reduce((t,p)=> t + p.n, 0); return `<div class="dv-sr"><span class="dv-bn">${dvEsc(x.name)}<small>${tot} ${x.unit || "نشاطًا"}</small></span><span class="dv-st" style="width:${(tot/mx*100).toFixed(1)}%">${x.parts.map(p=> p.n ? `<i style="flex:${p.n};background:${p.c}" title="${dvEsc(p.l)}: ${p.n}">${p.n}</i>` : "").join("")}</span></div>`; }).join("")}</div>
+    ${legend ? `<div class="dv-leg">${legend.map(([c,l])=> `<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>` : ""}`;
+}
+// منحنيات التقدم الربعي: series [{name, vals:[v|null ×5]}]
+function dvLines(series, cols){
+  const W = 560, H = 270, L = 40, R = 16, T = 14, B = 30, w = W-L-R, h = H-T-B, n = cols.length;
+  const X = i=> W - R - i*(w/(n-1)), Y = v=> T + (1 - v/100)*h;
+  const pal = ["#133D64","#2F7F86","#C9971C","#6B4FA0","#B4570B","#1E7A3D","#237EC2","#B3202E"];
+  const grid = [0,25,50,75,100].map(v=> `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${DV_COL.grid}"/><text x="${L-6}" y="${Y(v)+4}" class="dv-ax" text-anchor="end">${v}%</text>`).join("") + cols.map((c,i)=> `<text x="${X(i)}" y="${H-8}" class="dv-ax" text-anchor="middle">${dvEsc(c)}</text>`).join("");
+  const lines = series.map((s,si)=>{ const col = pal[si % pal.length]; const pts = s.vals.map((v,i)=> v==null ? null : [X(i), Y(v)]).filter(Boolean);
+    return pts.length ? `<polyline class="dv-line" points="${pts.map(p=> p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=> `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${col}" stroke="#fff" stroke-width="2"/>`).join("")}` : ""; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" class="dv-svg">${grid}${lines}</svg><div class="dv-leg">${series.map((s,si)=> `<span><i style="background:${pal[si % pal.length]}"></i>${dvEsc(s.name)}</span>`).join("")}</div>`;
+}
+// شريط حالات واحد
+function dvStatusBar(parts){
+  const tot = parts.reduce((t,p)=> t + p.n, 0) || 1;
+  return `<div class="dv-sbar">${parts.map(p=> p.n ? `<i style="flex:${p.n};background:${p.c}" title="${dvEsc(p.l)}: ${p.n}"></i>` : "").join("")}</div><div class="dv-leg">${parts.map(p=> `<span><i style="background:${p.c}"></i>${dvEsc(p.l)} <b>${p.n}</b> <small>(${Math.round(p.n/tot*100)}%)</small></span>`).join("")}</div>`;
+}
+// عدّاد الأرقام والحلقات عند الظهور
+function dvAnimate(root){
+  if(!root) return;
+  root.querySelectorAll(".dv-count[data-to]").forEach(el=>{ const to = Number(el.dataset.to); if(el.dataset.to==="" || isNaN(to)) return; const t0 = performance.now(), d = 900;
+    const step = t=>{ const x = Math.min(1, (t - t0)/d), e = 1 - Math.pow(1-x, 3); el.textContent = Math.round(to*e) + "%"; if(x < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+  root.querySelectorAll(".dv-num[data-to]").forEach(el=>{ if(el.dataset.to==="") return; const to = Number(el.dataset.to); if(isNaN(to)) return; const t0 = performance.now(), d = 800;
+    const step = t=>{ const x = Math.min(1, (t - t0)/d), e = 1 - Math.pow(1-x, 3); el.textContent = Math.round(to*e); if(x < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+}
+
+/* ---------- عناصر «الروح»: تحية، عدّاد الموعد، إنجازات، احتفال ---------- */
+function dashFirstName(){
+  const r = currentRole();
+  if(r==="admin") return "قسم التخطيط"; if(r==="dg") return "سعادة المدير العام";
+  const n = r==="manager" ? currentManager : currentProjectManagerName; return String(n||"").trim().split(/\s+/).slice(0,2).join(" ");
+}
+function dashGreeting(){
+  const h = new Date().getHours(), g = h < 12 ? "صباح الخير" : "مساء الخير", ic = h < 12 ? "☀️" : h < 18 ? "🌤️" : "🌙";
+  return `${g}، ${dvEsc(dashFirstName())} ${ic}`;
+}
+function dashCountdown(y){
+  const now = okrToday();
+  const start = new Date(y, 0, 1);
+  if(now < start){ const d = Math.ceil((start - now)/864e5); return { ic:"🚀", t:`تبدأ خطة ${y} بعد <b>${d}</b> ${d===1 ? "يوم" : d===2 ? "يومين" : d<=10 ? "أيام" : "يومًا"}`, sub:`أول موعد تقرير: ${qvFmtDate(qvReportDate(y,0))}` }; }
+  for(let qi=0; qi<4; qi++){ const d = qvReportDate(y, qi); if(now <= d){ const n = Math.ceil((d - now)/864e5); return { ic: n<=7 ? "⏰" : "📅", t:`باقٍ <b>${n}</b> ${n===1 ? "يوم" : n===2 ? "يومان" : n<=10 ? "أيام" : "يومًا"} على تقرير ${QV_PERIODS[qi].label}`, sub:`آخر موعد للإدخال: ${qvFmtDate(d)}`, urgent: n<=7 }; } }
+  return { ic:"🏁", t:`انتهت مواعيد تقارير خطة ${y}`, sub:"" };
+}
+// احتفال بقصاصات ملونة
+function celebrate(msg){
+  try{
+    const cv = document.createElement("canvas"); cv.className = "dv-confetti"; cv.width = innerWidth; cv.height = innerHeight; document.body.appendChild(cv);
+    const g = cv.getContext("2d"), cols = ["#2F7F86","#7AB6BB","#C9971C","#133D64","#1E7A3D","#E1B040"], P = [];
+    for(let i=0;i<140;i++) P.push({ x: innerWidth/2 + (Math.random()-.5)*200, y: innerHeight*0.35, vx:(Math.random()-.5)*14, vy: -Math.random()*14 - 4, s: 5 + Math.random()*6, r: Math.random()*6, vr:(Math.random()-.5)*.3, c: cols[i % cols.length] });
+    const t0 = performance.now();
+    const tick = t=>{ const el = t - t0; g.clearRect(0,0,cv.width,cv.height);
+      P.forEach(p=>{ p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x,p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, 1 - el/2600); g.fillStyle = p.c; g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); g.restore(); });
+      if(el < 2600) requestAnimationFrame(tick); else cv.remove(); };
+    requestAnimationFrame(tick);
+    if(msg){ const t = document.createElement("div"); t.className = "dv-toast"; t.innerHTML = msg; document.body.appendChild(t); setTimeout(()=> t.classList.add("out"), 2600); setTimeout(()=> t.remove(), 3200); }
+  }catch(e){}
+}
+// رصد تحقق المستهدف أو إنجاز نشاط بعد الحفظ (للاحتفال)
+function dashCelebrateCheck(code, fields){
+  try{
+    if(!fields || !Array.isArray(fields.keyResults)) return null;
+    const old = okrFindGoal(code); if(!old) return null;
+    const oldK = {}; (old.keyResults||[]).forEach(k=> oldK[k.id] = k);
+    let hit = null, actDone = 0;
+    fields.keyResults.forEach(k=>{ const o = oldK[k.id]; if(!o) return;
+      const a1 = krAch(o).pct, a2 = krAch(k).pct; if(a2!=null && a2 >= 100 && (a1==null || a1 < 100)) hit = k;
+      const od = {}; (o.activities||[]).forEach((a,j)=> od[j] = actStatus(a)); (k.activities||[]).forEach((a,j)=>{ if(actStatus(a)==="done" && od[j] && od[j]!=="done") actDone++; }); });
+    if(hit) return `🎯 أحسنت! تحقق مستهدف «${dvEsc(hit.name.length > 40 ? hit.name.slice(0,39) + "…" : hit.name)}»`;
+    if(actDone) return `✅ رائع! ${actDone===1 ? "أُنجز نشاط" : "أُنجزت " + actDone + " أنشطة"} 👏`;
+  }catch(e){}
+  return null;
+}
+// إنجازات الجهة (تُحسب لحظيًا)
+function dashAchievements(goals, rows, m, rank, delta){
+  const out = [], krs = goals.flatMap(p=> okrKRs(p)), hit = krs.filter(k=> (krAch(k).pct||0) >= 100).length;
+  const act = rows.filter(x=> x.st!=="notyet"), late = rows.filter(x=> x.st==="late" || x.st==="overdue").length;
+  if(act.length && act.every(x=> x.st==="ok")) out.push(["✅","كل النتائج مُدخلة للفترة الحالية"]);
+  if(rows.length && !late) out.push(["🧹","لا نتائج متأخرة"]);
+  if(hit) out.push(["🎯", `${hit} ${hit===1 ? "نتيجة حققت" : "نتائج حققت"} المستهدف`]);
+  if(delta!=null && delta > 0) out.push(["🚀", `تحسّن +${delta}% منذ آخر ربع`]);
+  if(rank && rank.i===1 && rank.n > 1) out.push(["🏆", "الأعلى إنجازًا"]);
+  return out;
+}
+function dashKrRows(goals, y){ const rows = []; goals.forEach(p=> okrKRs(p).forEach((k,ki)=>{ if(k._live || k.srcAuto) return; rows.push({ p, k, ki, st: monKrState(p, k, y) }); })); return rows; }
+const DASH_QCOLS = ["الربع الأول","نصف السنة","9 أشهر","السنة","الآن"];
+function dashQVals(y, getter, live){ return [0,1,2,3].map(qi=>{ const sn = snapOf(y, qi); const v = sn ? getter(sn) : null; return v==null ? null : Math.round(v); }).concat([live]); }
+
+/* ---------- بناء اللوحة ---------- */
+function dashHeader(y, crumbs, rankTxt, ach){
+  const cd = dashCountdown(y);
+  return `<div class="dv-hero-top"><div><div class="dv-greet">${dashGreeting()}</div><div class="dv-crumbs">${crumbs}</div></div>
+    <div class="dv-cd ${cd.urgent ? "urg" : ""}"><span class="dv-cd-ic">${cd.ic}</span><div><div>${cd.t}</div>${cd.sub ? `<small>${cd.sub}</small>` : ""}</div></div></div>
+    ${rankTxt || (ach && ach.length) ? `<div class="dv-ach">${rankTxt ? `<span class="dv-rank">${rankTxt}</span>` : ""}${(ach||[]).map(([i,t])=> `<span class="dv-badge"><i>${i}</i>${t}</span>`).join("")}</div>` : ""}`;
+}
+function dashAttention(rows, extra){
+  const c = s=> rows.filter(x=> x.st===s).length, late = c("late"), over = c("overdue"), due = c("due");
+  const items = [];
+  if(late) items.push(`<button type="button" class="dv-att bad" data-dvmon="late">🔴 <b>${late}</b> ${late===1 ? "نتيجة متأخرة" : "نتائج متأخرة"}</button>`);
+  if(over) items.push(`<button type="button" class="dv-att warn" data-dvmon="overdue">🟠 <b>${over}</b> تجاوزت موعد التقرير</button>`);
+  if(due) items.push(`<button type="button" class="dv-att mid" data-dvmon="due">🟡 <b>${due}</b> مطلوبة للفترة الحالية</button>`);
+  (extra||[]).forEach(x=> items.push(x));
+  return items.length ? `<div class="dv-attn"><span class="dv-attn-h">👀 يحتاج انتباهك</span>${items.join("")}</div>` : `<div class="dv-attn ok"><span class="dv-attn-h">🎉 لا شيء يحتاج انتباهك الآن — عمل رائع!</span></div>`;
+}
+function dashKpis(m, list){
+  return `<div class="dv-kpi-row"><div class="dv-rings">${dvRing(m.noData ? null : m.actual, { size:150, label:"نسبة الإنجاز" })}${dvRing(m.eligible ? m.cov : null, { size:150, label:"اكتمال الإدخال", color: DV_COL.teal })}</div>
+    <div class="dv-kpis">${list.map(k=> `<div class="dv-kpi"><b class="dv-num" data-to="${typeof k.v==="number" ? k.v : ""}" style="${k.c ? "color:" + k.c : ""}">${k.v}</b><span>${k.l}</span>${k.s ? `<small>${k.s}</small>` : ""}</div>`).join("")}</div></div>`;
+}
+function dashCard(title, sub, body, cls){ return `<div class="dv-card ${cls||""}"><div class="dv-ch"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</div>${body}</div>`; }
+function dashTabs(tabs, cur){ return `<div class="dv-tabs">${tabs.map(([k,l,n])=> `<button type="button" class="${cur===k ? "on" : ""}" data-dvtab="${k}">${l}${n!=null ? ` <i>${n}</i>` : ""}</button>`).join("")}</div>`; }
+function dashAttnList(rows, y){
+  const bad = rows.filter(x=> ["late","overdue","due"].includes(x.st)).sort((a,b)=> MON_ST[a.st].o - MON_ST[b.st].o).slice(0, 25);
+  if(!bad.length) return `<div class="dv-empty big">🎉 كل النتائج على المسار — لا متأخرات ولا إدخالات مطلوبة.</div>`;
+  return `<div class="dv-al">${bad.map(x=>{ const S = MON_ST[x.st]; return `<div class="dv-ai"><span class="mn-st" style="background:${S.bg};color:${S.c}">${S.s}</span><div><b>${okrKrNo(x.p, x.ki)} ${dvEsc(x.k.name)}</b><small>${x.p._sec ? "🏷️ " + dvEsc(sectionName(x.p.sectionId)) : "🏢 " + dvEsc(deptName(x.p.deptId))} • ${okrGoalLabel(x.p)}: ${dvEsc(x.p.name)}${x.k.owner ? " • 👤 " + dvEsc(x.k.owner) : ""}</small></div><button type="button" class="pr-tag-btn" data-dvview="${x.p.code}|${x.ki}|${x.p._sec ? 1 : 0}">👁️ عرض</button></div>`; }).join("")}</div>
+    <div style="text-align:center;margin-top:10px;"><button type="button" class="pr-btn" data-dvmon="">🔎 فتح صفحة متابعة الإدخال الكاملة</button></div>`;
+}
+function dashScopeGoals(level, id, y){
+  if(level==="org") return DEPARTMENTS.flatMap(d=> okrDeptGoals(d.id, y));
+  if(level==="dept") return okrDeptGoals(id, y);
+  return okrSecGoals(id, y).filter(p=> !p._shared).map(p=> ({ ...p, _sec:true }));
+}
+const DASH_UI = { tab:"" };
+
 function renderPerfBoard(){
   const box = document.getElementById("perfBoardBox"); if(!box) return;
   if(OKR_UI.year==null) OKR_UI.year = defaultPlanYear();
-  const y = OKR_UI.year, r = currentRole();
-  const yearTabs = okrYearTabsHTML(y, "data-bd-year");
-  let h = "";
-  if(r==="pm" || (BOARD_UI.sec && r!=="pm")){
-    const me = r==="pm" ? (okrMyHeadRec() || {}) : { sectionId: BOARD_UI.sec, deptId: (getSection(BOARD_UI.sec)||{}).deptId };
-    const sec = getSection(me.sectionId);
-    const goals = sec ? okrSecGoals(sec.id, y) : [];
-    const m = okrAggregate(goals.map(okrGoalMetrics));
-    h = `<div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">📈 لوحة أداء أهداف القسم</h1><div class="note-meta" style="font-size:13.5px;">${escapeHtml(sec ? sec.name : "—")} — ${escapeHtml(deptName(me.deptId)||"")}</div></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="pm" ? `<button type="button" class="org-btn" id="bdSecBack">← لوحة أداء الدائرة</button>` : ""}${sec ? `<button type="button" class="org-btn" id="bdSecGoals">🗂️ جدول الأهداف والنتائج</button>` : ""}${yearTabs}</div></div>`
-      + (sec ? boardSummary(`إنجاز ${escapeHtml(sec.name)} ${badgeChipsFor(y, null, sec.id)}`, m, goals, `${okrYLabel(y)} • مرجّح بأوزان الأهداف`, sn=> (sn.sections||{})[sec.id])
-        + `<h2 class="bd-h">🏅 ترتيب أهداف القسم حسب نسبة الإنجاز</h2>` + (goals.length ? boardCards(goals.map(p=>({ title:p.name, sub:`${okrGoalLabel(p)} • الوزن ${Number(p.weight)||0}% • ${okrKRs(p).length} نتائج`, pct: okrGoalMetrics(p).noData ? null : okrGoalMetrics(p).actual, goal: p.code, secOf: sec.id }))) : `<div class="empty-note">لا توجد أهداف للقسم في ${okrYLabel(y)}.</div>`)
-        + `<h2 class="bd-h">🎯 ترتيب النتائج الرئيسية (مؤشرات الأداء)</h2>` + (goals.some(p=>okrKRs(p).length) ? boardKrCards(goals) : `<div class="empty-note">لا توجد نتائج رئيسية بعد.</div>`)
-        : `<div class="empty-note">حسابك غير مُسنَد لقسم.</div>`);
-  }else if(r==="manager" || ((r==="admin" || r==="dg") && BOARD_UI.dept)){
-    const deptId = r==="manager" ? deptOfManager(currentManager) : BOARD_UI.dept;
-    const goals = okrDeptGoals(deptId, y);
-    const m = okrAggregate(goals.map(okrGoalMetrics));
-    const secs = sectionsOfDept(deptId);
-    h = `<div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">📈 لوحة أداء الدائرة</h1><div class="note-meta" style="font-size:13.5px;">${escapeHtml(deptName(deptId)||"—")}</div></div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="manager" ? `<button type="button" class="org-btn" id="bdBack">← كل الدوائر</button>` : ""}${yearTabs}</div></div>`
-      + boardSummary(`إنجاز ${escapeHtml(deptName(deptId))} ${badgeChipsFor(y, deptId, null)}`, m, goals, `${okrYLabel(y)} • مرجّح بأوزان أهداف الدائرة • ${secs.length} أقسام`, sn=> (sn.depts||{})[deptId])
-      + `<h2 class="bd-h">🏷️ ترتيب الأقسام حسب نسبة الإنجاز</h2>` + (secs.length ? boardCards(secs.map(x=>{ const g = okrSecGoals(x.id, y); const sm = okrAggregate(g.map(okrGoalMetrics)); const heads = ALL_PROJECT_MANAGERS.filter(pm=> pm.role==="head" && pm.sectionId===x.id).map(pm=>pm.name);
-          const live = sm.noData ? null : sm.actual;
-          return { title:x.name, sub:`${g.length} أهداف${heads.length ? " • 👤 " + escapeHtml(heads.join("، ")) : ""}`, pct: live, medals: badgeChipsFor(y, null, x.id), delta: deltaVsLast(y, sn=> (sn.sections||{})[x.id], live), sec: x.id }; })) : `<div class="empty-note">لا توجد أقسام مسجّلة.</div>`)
-      + `<h2 class="bd-h">🏅 ترتيب أهداف الدائرة حسب نسبة الإنجاز</h2>` + (goals.length ? boardCards(goals.map(p=>({ title:p.name, sub:`${okrGoalLabel(p)} • الوزن ${Number(p.weight)||0}% • ${okrKRs(p).length} نتائج`, pct: okrGoalMetrics(p).noData ? null : okrGoalMetrics(p).actual }))) : `<div class="empty-note">لا توجد أهداف للدائرة في ${okrYLabel(y)}.</div>`)
-      + `<h2 class="bd-h">🎯 ترتيب النتائج الرئيسية للدائرة</h2>` + (goals.some(p=>okrKRs(p).length) ? boardKrCards(goals) : `<div class="empty-note">لا توجد نتائج رئيسية بعد.</div>`);
+  const y = OKR_UI.year || defaultPlanYear(), r = currentRole();
+  const yearTabs = okrYearTabsHTML(y, "data-bd-year").replace(/<button[^>]*data-bd-year="0"[^>]*>كل السنوات<\/button>/, "");
+  let level = "org", id = "";
+  if(r==="pm"){ level = "sec"; id = (okrMyHeadRec()||{}).sectionId || ""; }
+  else if(BOARD_UI.sec){ level = "sec"; id = BOARD_UI.sec; }
+  else if(r==="manager"){ level = "dept"; id = deptOfManager(currentManager); }
+  else if(BOARD_UI.dept){ level = "dept"; id = BOARD_UI.dept; }
+  const deptId = level==="dept" ? id : level==="sec" ? (getSection(id)||{}).deptId : "";
+  const goals = dashScopeGoals(level, id, y);
+  const rows = dashKrRows(goals.filter(okrCountable), y);
+  let m, title, crumbs, rankTxt = "", delta = null, charts = "", rank = null, rankingHTML = "", krsHTML = "";
+  const crumb = (t, attr)=> attr ? `<button type="button" class="dv-cr" ${attr}>${t}</button>` : `<span class="dv-cr on">${t}</span>`;
+  const canOrg = r==="admin" || r==="dg", canDept = canOrg || r==="manager";
+  if(level==="org"){
+    const units = DEPARTMENTS.map(d=>{ const g = okrDeptGoals(d.id, y), dm = okrAggregate(g.map(okrGoalMetrics)); return { d, g, dm, v: dm.noData ? null : dm.actual, cov: dm.eligible ? dm.cov : null }; });
+    m = okrAggregate(units.map(u=> u.dm));
+    title = "إنجاز المديرية"; crumbs = crumb("🏛️ المديرية");
+    delta = (sn=> sn && sn.overall!=null && !m.noData ? Math.round(m.actual - sn.overall) : null)(SNAPSHOTS.filter(s=> String(s.id).startsWith(y + "-")).sort((a,b)=> String(b.id).localeCompare(String(a.id)))[0]);
+    const elig = units.filter(u=> u.dm.eligible);
+    const dirs = typeof DIRECTIONS!=="undefined" ? DIRECTIONS : [];
+    charts = `<div class="dv-grid g2">
+      ${dashCard("🗺️ الإنجاز الربعي للدوائر", "الخريطة الحرارية — اضغط على الدائرة لفتح لوحتها", dvHeat(elig.sort((a,b)=> (b.v??-1)-(a.v??-1)).map(u=> ({ id:u.d.id, name:u.d.name, vals: dashQVals(y, sn=> (sn.depts||{})[u.d.id], u.v) })), DASH_QCOLS, { attr:"data-bd-dept" }))}
+      ${dashCard("🎯 الإنجاز مقابل الالتزام بالإدخال", "كل نقطة دائرة — الأعلى يمينًا هو الأفضل", dvScatter(elig.map(u=> ({ id:u.d.id, name:u.d.name, short: u.d.name.replace(/^دائرة\s+/,"").split(" ").slice(0,2).join(" "), x:u.cov, y:u.v })), { attr:"data-bd-dept" }))}
+      ${dashCard("🧭 الاتجاهات الاستراتيجية", "نسبة إنجاز أهداف الدوائر في كل اتجاه", dvRadar(dirs.map(d=>{ const am = okrAggregate(okrDirGoals(d.id, y).map(okrGoalMetrics)); return { label:d.name, v: am.noData ? null : am.actual }; })))}
+      ${dashCard("📊 حالة النتائج الرئيسية", `${rows.length} نتيجة في الأهداف المعتمدة`, dashStatusParts(rows))}
+    </div>`;
+    rankingHTML = `<div class="bd-grid">${units.sort((a,b)=> (b.v==null?-1:b.v) - (a.v==null?-1:a.v)).map((x,i)=>`<button type="button" class="bd-card bd-click${x.v==null?" nod":""}" data-bd-dept="${x.d.id}"><span class="bd-rank">${i+1}</span>${boardRing(x.v)}<div class="bd-t">${escapeHtml(x.d.name)} ${badgeChipsFor(y, x.d.id, null)}</div><div class="bd-s">${x.g.length} أهداف${x.cov!=null ? " • الإدخال " + x.cov + "%" : ""}</div></button>`).join("")}</div>`;
+    krsHTML = goals.some(p=> okrKRs(p).length) ? boardKrCards(goals.filter(okrCountable)) : `<div class="empty-note">لا توجد نتائج رئيسية بعد.</div>`;
+  }else if(level==="dept"){
+    m = okrAggregate(goals.map(okrGoalMetrics));
+    title = "إنجاز " + deptName(id);
+    crumbs = (canOrg ? crumb("🏛️ المديرية", `data-dvgo="org"`) + "<i>›</i>" : "") + crumb("🏢 " + dvEsc(deptName(id)));
+    const all = DEPARTMENTS.map(d=>{ const dm = okrAggregate(okrDeptGoals(d.id, y).map(okrGoalMetrics)); return { id:d.id, v: dm.noData ? null : dm.actual }; }).filter(x=> x.v!=null).sort((a,b)=> b.v - a.v);
+    const ri = all.findIndex(x=> x.id===id); if(ri>=0){ rank = { i: ri+1, n: all.length }; rankTxt = `🏅 ${r==="manager" ? "دائرتك" : "الدائرة"} في المرتبة <b>${ri+1}</b> من ${all.length} بين الدوائر`; }
+    delta = deltaVal(y, sn=> (sn.depts||{})[id], m.noData ? null : m.actual);
+    const secs = sectionsOfDept(id).map(x=>{ const g = okrSecGoals(x.id, y).filter(p=> !p._shared), sm = okrAggregate(g.map(okrGoalMetrics)); return { x, g, sm, v: sm.noData ? null : sm.actual }; });
+    const secElig = secs.filter(s=> s.sm.eligible);
+    const ser = goals.filter(okrCountable).slice(0, 8).map(p=>{ const gm = okrGoalMetrics(p); return { name: okrGoalLabel(p).replace(/<[^>]+>/g,""), vals: dashQVals(y, sn=> (sn.goals||{})[p.code], gm.noData ? null : gm.actual) }; });
+    charts = `<div class="dv-grid g2">
+      ${dashCard("🏷️ إنجاز الأقسام", "مرتبة من الأعلى — اضغط على القسم لفتح لوحته", dvBars(secElig.sort((a,b)=> (b.v??-1)-(a.v??-1)).map(s=> ({ id:s.x.id, name:s.x.name, v:s.v, sub:`${s.g.length} أهداف • الإدخال ${s.sm.cov}%` })), { attr:"data-bd-sec", rank:true }))}
+      ${dashCard("🗺️ الإنجاز الربعي للأقسام", "الخريطة الحرارية", dvHeat(secElig.map(s=> ({ id:s.x.id, name:s.x.name, vals: dashQVals(y, sn=> (sn.sections||{})[s.x.id], s.v) })), DASH_QCOLS, { attr:"data-bd-sec" }))}
+      ${dashCard("📈 تقدم أهداف الدائرة عبر الأرباع", "من الصور الربعية الملتقطة + الوضع الحالي", ser.length ? dvLines(ser, DASH_QCOLS) : `<div class="dv-empty">لا توجد أهداف معتمدة نهائيًا بعد</div>`)}
+      ${dashCard("📊 حالة نتائج الدائرة", `${rows.length} نتيجة`, dashStatusParts(rows))}
+    </div>`;
+    rankingHTML = `<h3 class="dv-sh">🏷️ الأقسام</h3>` + (secs.length ? boardCards(secs.map(s=>({ title:s.x.name, sub:`${s.g.length} أهداف`, pct:s.v, medals: badgeChipsFor(y, null, s.x.id), delta: deltaVsLast(y, sn=> (sn.sections||{})[s.x.id], s.v), sec: s.x.id }))) : `<div class="empty-note">لا توجد أقسام.</div>`)
+      + `<h3 class="dv-sh">🏅 أهداف الدائرة</h3>` + (goals.length ? boardCards(goals.map(p=>({ title:p.name, sub:`${okrGoalLabel(p)} • الوزن ${Number(p.weight)||0}%${okrCountable(p) ? "" : " • لم يُعتمد نهائيًا"}`, pct: okrCountable(p) ? (g=> g.noData ? null : g.actual)(okrGoalMetrics(p)) : null }))) : `<div class="empty-note">لا توجد أهداف.</div>`);
+    krsHTML = goals.some(p=> okrKRs(p).length) ? boardKrCards(goals.filter(okrCountable)) : `<div class="empty-note">لا توجد نتائج رئيسية بعد.</div>`;
   }else{
-    const depts = DEPARTMENTS;
-    const all = depts.flatMap(d=> okrDeptGoals(d.id, y));
-    const m = okrAggregate(depts.map(d=> okrAggregate(okrDeptGoals(d.id, y).map(okrGoalMetrics))));
-    h = `<div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🏆 لوحة أداء الدوائر</h1><div class="note-meta" style="font-size:13.5px;">اضغط على أي دائرة لعرض لوحة أدائها التفصيلية</div></div>${yearTabs}</div>`
-      + quarterBadgesBannerHTML(y)
-      + boardSummary("إنجاز المديرية", m, all, `${okrYLabel(y)} • ${depts.length} دائرة`, sn=> sn.overall)
-      + `<h2 class="bd-h">🏢 ترتيب الدوائر حسب نسبة الإنجاز</h2>`
-      + `<div class="bd-grid">${depts.map(d=>{ const dm = okrAggregate(okrDeptGoals(d.id, y).map(okrGoalMetrics)); return { d, pct: dm.noData ? null : dm.actual, n: okrDeptGoals(d.id, y).length }; })
-          .sort((a,b)=> (b.pct==null?-1:b.pct) - (a.pct==null?-1:a.pct))
-          .map((x,i)=>`<button type="button" class="bd-card bd-click${x.pct==null?" nod":""}" data-bd-dept="${x.d.id}"><span class="bd-rank">${i+1}</span>${boardRing(x.pct)}<div class="bd-t">${escapeHtml(x.d.name)} ${badgeChipsFor(y, x.d.id, null)}</div><div class="bd-s">${x.n} أهداف • 👤 ${escapeHtml(managerOfDept(x.d.id)||"—")}</div>${deltaVsLast(y, sn=> (sn.depts||{})[x.d.id], x.pct)}</button>`).join("")}</div>`
-      + QUARTER_RULES_HTML;
+    m = okrAggregate(goals.map(okrGoalMetrics));
+    const sec = getSection(id);
+    title = "إنجاز " + (sec ? sec.name : "القسم");
+    crumbs = (canOrg ? crumb("🏛️ المديرية", `data-dvgo="org"`) + "<i>›</i>" : "") + (canDept ? crumb("🏢 " + dvEsc(deptName(deptId)), `data-dvgo="dept"`) + "<i>›</i>" : "") + crumb("🏷️ " + dvEsc(sec ? sec.name : "—"));
+    const sibs = sectionsOfDept(deptId).map(x=>{ const sm = okrAggregate(okrSecGoals(x.id, y).filter(p=> !p._shared).map(okrGoalMetrics)); return { id:x.id, v: sm.noData ? null : sm.actual }; }).filter(x=> x.v!=null).sort((a,b)=> b.v - a.v);
+    const ri = sibs.findIndex(x=> x.id===id); if(ri>=0){ rank = { i: ri+1, n: sibs.length }; rankTxt = `🏅 ${r==="pm" ? "قسمك" : "القسم"} في المرتبة <b>${ri+1}</b> من ${sibs.length} في ${dvEsc(deptName(deptId))}`; }
+    delta = deltaVal(y, sn=> (sn.sections||{})[id], m.noData ? null : m.actual);
+    // عبء العمل حسب المسؤول (الأنشطة)
+    const acts = goals.filter(okrCountable).flatMap(p=> okrKRs(p).flatMap(k=> (k.activities||[]).map(a=> ({ a, st: monActState(a) }))));
+    const owners = [...new Set(acts.map(x=> x.a.owner || "غير مُسنَد"))];
+    const wl = owners.map(o=>{ const xs = acts.filter(x=> (x.a.owner || "غير مُسنَد")===o), c = s=> xs.filter(x=> x.st===s).length;
+      return { name:o, parts:[{ n:c("done"), c:"#1E7A3D", l:"مكتمل" },{ n:c("doing") + c("soon"), c:"#237EC2", l:"جارٍ" },{ n:c("late"), c:"#B3202E", l:"متأخر" },{ n:c("todo") + c("nodate") + c("hold"), c:"#C9D3DE", l:"لم يبدأ/متوقف" }] }; })
+      .sort((a,b)=> b.parts.reduce((t,p)=> t+p.n,0) - a.parts.reduce((t,p)=> t+p.n,0));
+    // أنشطة هذا الشهر
+    const now = okrToday(), ms = new Date(now.getFullYear(), now.getMonth(), 1), me = new Date(now.getFullYear(), now.getMonth()+1, 0);
+    const monthActs = goals.filter(okrCountable).flatMap(p=> okrKRs(p).flatMap((k,ki)=> (k.activities||[]).map((a,j)=> ({ p, k, ki, a, j, st: monActState(a) }))))
+      .filter(x=>{ const s = okrDate(x.a.start) || okrDate(x.a.end), e = okrDate(x.a.end) || s; return s && !(e < ms || s > me); }).sort((a,b)=> String(a.a.end||"").localeCompare(String(b.a.end||""))).slice(0, 10);
+    charts = `<div class="dv-grid g2">
+      ${dashCard("🎯 أهداف القسم", "إنجاز كل هدف ونتائجه", goals.filter(okrCountable).length ? `<div class="dv-gcards">${goals.filter(okrCountable).map(p=>{ const gm = okrGoalMetrics(p); return `<div class="dv-gc">${dvRing(gm.noData ? null : gm.actual, { size:74, sw:8 })}<div><b>${okrGoalLabel(p)}</b><span>${dvEsc(p.name)}</span><div class="dv-mini">${okrKRs(p).map(k=>{ const a = krAch(k).pct; return `<i title="${dvEsc(k.name)}: ${a==null ? "—" : a + "%"}" style="--h:${a==null ? 6 : Math.max(6, Math.min(100,a))}%;background:${dvC(a)}"></i>`; }).join("")}</div></div></div>`; }).join("")}</div>` : `<div class="dv-empty">لا توجد أهداف معتمدة بعد</div>`)}
+      ${dashCard("👥 توزيع الأنشطة على الفريق", "حسب المسؤول وحالة الأنشطة", dvStack(wl, [["#1E7A3D","مكتمل"],["#237EC2","جارٍ"],["#B3202E","متأخر"],["#C9D3DE","لم يبدأ/متوقف"]]))}
+      ${dashCard("📅 أنشطة هذا الشهر", KC_MONTHS[now.getMonth()] + " " + now.getFullYear(), monthActs.length ? `<div class="dv-al">${monthActs.map(x=>{ const S = MON_AST[x.st], e = okrDate(x.a.end), left = e ? Math.round((e - now)/864e5) : null; return `<div class="dv-ai"><span class="mn-st" style="background:${S.bg};color:${S.c}">${S.l}</span><div><b>${okrActNo(x.p, x.ki, x.j)} ${dvEsc(x.a.name||"")}</b><small>👤 ${dvEsc(x.a.owner||"غير مُسنَد")} • ${dvEsc(actPeriodTxt(x.a))}${left!=null && x.st!=="done" ? (left >= 0 ? ` • باقٍ ${left} يومًا` : ` • متأخر ${-left} يومًا`) : ""}</small></div></div>`; }).join("")}</div>` : `<div class="dv-empty">لا أنشطة في هذا الشهر</div>`)}
+      ${dashCard("📊 حالة نتائج القسم", `${rows.length} نتيجة`, dashStatusParts(rows))}
+    </div>`;
+    rankingHTML = `<h3 class="dv-sh">🏅 أهداف القسم</h3>` + (goals.length ? boardCards(goals.map(p=>({ title:p.name, sub:`${okrGoalLabel(p)} • الوزن ${Number(p.weight)||0}% • ${okrKRs(p).length} نتائج`, pct: okrCountable(p) ? (g=> g.noData ? null : g.actual)(okrGoalMetrics(p)) : null }))) : `<div class="empty-note">لا توجد أهداف.</div>`);
+    krsHTML = goals.some(p=> okrKRs(p).length) ? boardKrCards(goals.filter(okrCountable)) : `<div class="empty-note">لا توجد نتائج رئيسية بعد.</div>`;
   }
-  box.innerHTML = h + `<div class="bd-legend" style="margin-top:14px;"><span><i style="background:#1E7A3D"></i>80% فأكثر</span><span><i style="background:#C9971C"></i>60–79%</span><span><i style="background:#B3202E"></i>أقل من 60%</span><span><i style="background:#9AA7B4"></i>لا بيانات</span></div>`;
-  box.querySelectorAll("[data-bd-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.bdYear); renderPerfBoard(); });
-  box.querySelectorAll("[data-bd-dept]").forEach(b=> b.onclick = ()=>{ BOARD_UI.dept = b.dataset.bdDept; renderPerfBoard(); window.scrollTo(0,0); document.body.scrollTop = 0; });
-  const back = document.getElementById("bdBack"); if(back) back.onclick = ()=>{ BOARD_UI.dept = ""; BOARD_UI.sec = ""; renderPerfBoard(); };
-  box.querySelectorAll("[data-bd-sec]").forEach(b=> b.onclick = ()=>{ BOARD_UI.sec = b.dataset.bdSec; renderPerfBoard(); window.scrollTo(0,0); document.body.scrollTop = 0; });
-  const sb = document.getElementById("bdSecBack"); if(sb) sb.onclick = ()=>{ BOARD_UI.sec = ""; renderPerfBoard(); };
-  const sg = document.getElementById("bdSecGoals"); if(sg) sg.onclick = ()=>{ const sec = getSection(currentRole()==="pm" ? (okrMyHeadRec()||{}).sectionId : BOARD_UI.sec); if(currentRole()!=="pm") SECG_UI.sec = sec ? sec.id : ""; ICH_UI.view = "table"; openSecGoals(sec ? sec.deptId : undefined); };
-  box.querySelectorAll("[data-bd-goal]").forEach(b=> b.onclick = ()=>{ const code = b.dataset.bdGoal, sid = b.dataset.bdGsec, sec = getSection(sid); if(currentRole()!=="pm") SECG_UI.sec = sid; ICH_UI.view = "table"; OKR_UI.open[code] = true; openSecGoals(sec ? sec.deptId : undefined); setTimeout(()=>{ const c = document.querySelector(`#secGoalsBox [data-okr-card="${CSS.escape(code)}"]`); if(c) c.scrollIntoView({ behavior:"smooth", block:"start" }); }, 80); });
+  const ach = dashAchievements(goals.filter(okrCountable), rows, m, rank, delta);
+  const kr = rows.length, late = rows.filter(x=> x.st==="late").length;
+  const badgeOwn = level==="dept" ? badgeChipsFor(y, id, null) : level==="sec" ? badgeChipsFor(y, null, id) : "";
+  const kpis = dashKpis(m, [
+    ...(level==="org" ? [{ v: DEPARTMENTS.length, l:"دائرة" }] : []),
+    { v: goals.filter(okrCountable).length, l:"أهداف معتمدة", s: goals.length > goals.filter(okrCountable).length ? `من ${goals.length} مُدخلة` : "" },
+    { v: kr, l:"نتيجة رئيسية" },
+    { v: rows.filter(x=> (krAch(x.k).pct||0) >= 100).length, l:"حققت المستهدف", c:"#1E7A3D" },
+    { v: late, l:"متأخرة", c: late ? "#B3202E" : "" },
+    ...(delta!=null ? [{ v: (delta>0 ? "▲ " : delta<0 ? "▼ " : "") + Math.abs(delta) + "%", l:"منذ آخر ربع", c: delta>0 ? "#1E7A3D" : delta<0 ? "#B3202E" : "" }] : [])
+  ]);
+  const extra = [];
+  if(level==="org"){ const noIn = DEPARTMENTS.filter(d=>{ const dm = okrAggregate(okrDeptGoals(d.id, y).map(okrGoalMetrics)); return dm.eligible && dm.cov===0 && qvCurIdx(y) >= 0; }).length; if(noIn) extra.push(`<span class="dv-att mid">🏢 <b>${noIn}</b> ${noIn===1 ? "دائرة لم تُدخل" : "دوائر لم تُدخل"} أي قيمة</span>`); }
+  const issues = goals.filter(okrCountable).flatMap(p=> okrKRs(p).flatMap(k=> krOpenIssues(k))).length;
+  if(issues) extra.push(`<span class="dv-att mid">⚠️ <b>${issues}</b> ${issues===1 ? "معوّق مفتوح" : "معوقات مفتوحة"}</span>`);
+  const attnN = rows.filter(x=> ["late","overdue","due"].includes(x.st)).length;
+  if(!DASH_UI.tab || DASH_UI._lvl !== level + id){ DASH_UI.tab = attnN ? "attn" : "rank"; DASH_UI._lvl = level + id; }
+  const tabs = dashTabs([["attn","⚠️ يحتاج انتباهك", attnN],["rank","🏅 الترتيب"],["krs","🎯 النتائج الرئيسية", kr]], DASH_UI.tab);
+  const body = DASH_UI.tab==="attn" ? dashAttnList(rows, y) : DASH_UI.tab==="krs" ? krsHTML : rankingHTML;
+  box.innerHTML = `<style>${DV_CSS}</style><div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">📊 لوحة الأداء</h1><div class="note-meta" style="font-size:13.5px;">${dvEsc(title)} ${badgeOwn}</div></div><div>${yearTabs}</div></div>
+    <div class="dv-hero">${dashHeader(y, crumbs, rankTxt, ach)}${dashKpis ? kpis : ""}</div>
+    ${dashAttention(rows, extra)}
+    ${level==="org" ? quarterBadgesBannerHTML(y) : ""}
+    ${charts}
+    <div class="dv-card">${tabs}<div class="dv-tabbody">${body}</div></div>
+    <div class="bd-legend" style="margin-top:12px;"><span><i style="background:#1E7A3D"></i>80% فأكثر</span><span><i style="background:#C9971C"></i>60–79%</span><span><i style="background:#B3202E"></i>أقل من 60%</span><span>تُحتسب أهداف الدوائر المعتمدة نهائيًا من المدير العام، وأهداف الأقسام المعتمدة من مدير الدائرة.</span></div>`;
+  // التفاعل
+  box.querySelectorAll("[data-bd-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.bdYear) || y; renderPerfBoard(); });
+  box.querySelectorAll("[data-bd-dept]").forEach(b=> b.onclick = ()=>{ BOARD_UI.dept = b.getAttribute("data-bd-dept"); BOARD_UI.sec = ""; renderPerfBoard(); window.scrollTo(0,0); document.body.scrollTop = 0; });
+  box.querySelectorAll("[data-bd-sec]").forEach(b=> b.onclick = ()=>{ BOARD_UI.sec = b.getAttribute("data-bd-sec"); renderPerfBoard(); window.scrollTo(0,0); document.body.scrollTop = 0; });
+  box.querySelectorAll("[data-dvgo]").forEach(b=> b.onclick = ()=>{ if(b.dataset.dvgo==="org"){ BOARD_UI.dept = ""; BOARD_UI.sec = ""; } else { BOARD_UI.dept = deptId; BOARD_UI.sec = ""; } renderPerfBoard(); });
+  box.querySelectorAll("[data-dvtab]").forEach(b=> b.onclick = ()=>{ DASH_UI.tab = b.dataset.dvtab; renderPerfBoard(); });
+  box.querySelectorAll("[data-dvmon]").forEach(b=> b.onclick = ()=>{ MON_UI.y = y; MON_UI.view = "kr"; MON_UI.st = b.dataset.dvmon; if(level!=="org" && r!=="pm"){ MON_UI.dept = deptId; MON_UI.unit = level==="sec" ? id : ""; } else if(level==="org"){ MON_UI.dept = ""; MON_UI.unit = ""; } openInputMonitor(); });
+  box.querySelectorAll("[data-dvview]").forEach(b=> b.onclick = ()=>{ const [code, ki, sec] = b.dataset.dvview.split("|"); const p = sec==="1" ? { ...SEC_GOALS.find(g=> g.code===code), _sec:true } : PROGRAMS.find(g=> g.code===code); if(p) openKrViewModal(p, Number(ki)); });
+  box.querySelectorAll(".bd-card[data-sec]").forEach(b=> b.onclick = ()=>{ BOARD_UI.sec = b.dataset.sec; renderPerfBoard(); });
+  if(!box._dvAnimated || box._dvKey !== level + id + y){ box._dvAnimated = true; box._dvKey = level + id + y; box.classList.remove("dv-anim"); void box.offsetWidth; box.classList.add("dv-anim"); dvAnimate(box); }
 }
-
 /* ==================== اللقطات الربعية والأوسمة ومساعد SMART ==================== */
 const SNAPSHOTS_COLLECTION = "nsh_yearly_snapshots";
 const QUARTER_DATES = [["الربع الأول","03-31"],["الربع الثاني","06-30"],["الربع الثالث","09-30"],["نهاية السنة","12-31"]];
 let SNAPSHOTS = [];
 let snapshotsLoaded = false;
+function deltaVal(y, getter, live){ if(live==null) return null; const sn = SNAPSHOTS.filter(s=> String(s.id).startsWith(y + "-")).sort((a,b)=> String(b.id).localeCompare(String(a.id)))[0]; const v = sn ? getter(sn) : null; return v==null ? null : Math.round(live - v); }
+function dashStatusParts(rows){
+  const c = s=> rows.filter(x=> x.st===s).length;
+  return rows.length ? dvStatusBar([{ n:c("ok"), c:"#1E7A3D", l:"مُدخلة" },{ n:c("due"), c:"#E1B040", l:"مطلوبة الآن" },{ n:c("overdue"), c:"#B4570B", l:"تجاوزت الموعد" },{ n:c("late"), c:"#B3202E", l:"متأخرة" },{ n:c("notyet"), c:"#C9D3DE", l:"لم تبدأ" }]) : `<div class="dv-empty">لا توجد نتائج معتمدة بعد</div>`;
+}
+
+/* ---------- لوحة «مهامي» للموظف ---------- */
+function myTasksHeroHTML(data, y){
+  const krs = data.krs || [], acts = data.acts || [];
+  const pcts = krs.map(x=> krAch(x.k).pct).filter(v=> v!=null);
+  const avg = pcts.length ? Math.round(pcts.reduce((a,b)=> a+b, 0)/pcts.length) : null;
+  const done = acts.filter(x=> actStatus(x.a)==="done").length, late = acts.filter(x=> actLate(x.a)).length;
+  const actPct = acts.length ? Math.round(done/acts.length*100) : null;
+  const hit = krs.filter(x=> (krAch(x.k).pct||0) >= 100).length;
+  const cd = dashCountdown(y || defaultPlanYear());
+  const ach = [];
+  if(done) ach.push(["✅", `أنجزت ${done} ${done===1 ? "نشاطًا" : "أنشطة"}`]);
+  if(hit) ach.push(["🎯", `${hit} ${hit===1 ? "نتيجة حققت" : "نتائج حققت"} المستهدف`]);
+  if((krs.length || acts.length) && !late) ach.push(["🧹","لا مهام متأخرة — ممتاز"]);
+  if(late) ach.push(["⏳", `${late} ${late===1 ? "نشاط متأخر" : "أنشطة متأخرة"} تحتاج إغلاقًا`]);
+  return `<style>${DV_CSS}</style><div class="dv-hero mt-hero"><div class="dv-hero-top"><div><div class="dv-greet">${dashGreeting()}</div><div class="dv-crumbs"><span class="dv-cr on">هذه مساحتك لمتابعة ما أُسند إليك 💼</span></div></div>
+    <div class="dv-cd ${cd.urgent ? "urg" : ""}"><span class="dv-cd-ic">${cd.ic}</span><div><div>${cd.t}</div>${cd.sub ? `<small>${cd.sub}</small>` : ""}</div></div></div>
+    ${ach.length ? `<div class="dv-ach">${ach.map(([i,t])=> `<span class="dv-badge"><i>${i}</i>${t}</span>`).join("")}</div>` : ""}
+    <div class="dv-kpi-row"><div class="dv-rings">${dvRing(avg, { size:130, label:"إنجاز نتائجي" })}${dvRing(actPct, { size:130, label:"أنشطتي المكتملة", color: DV_COL.teal })}</div></div></div>`;
+}
+
+const DV_CSS = `
+.dv-hero{background:linear-gradient(135deg,#FFFFFF 0%,#F2F8FA 60%,#EAF3F6 100%);border:1px solid #D3E2EA;border-radius:18px;padding:16px 18px;margin:10px 0 12px;position:relative;overflow:hidden;}
+.dv-hero::after{content:"";position:absolute;left:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(122,182,187,.25),transparent 70%);pointer-events:none;}
+.dv-hero-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;}
+.dv-greet{font-size:22px;font-weight:900;color:#133D64;}
+.dv-crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:13px;color:#8593A3;}
+.dv-cr{border:none;background:none;font-family:inherit;font-size:13px;color:#2F7F86;font-weight:700;cursor:pointer;padding:0;}
+.dv-cr.on{color:#566476;cursor:default;font-weight:700;}
+.dv-cd{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #D3E2EA;border-radius:14px;padding:8px 14px;font-size:13.5px;color:#33475B;box-shadow:0 2px 8px rgba(19,61,100,.05);}
+.dv-cd b{color:#133D64;font-size:17px;} .dv-cd small{display:block;color:#8593A3;font-size:11.5px;}
+.dv-cd.urg{border-color:#F0C78A;background:#FFF8EC;} .dv-cd.urg b{color:#B4570B;}
+.dv-cd-ic{font-size:26px;}
+.dv-ach{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.dv-rank{background:#133D64;color:#fff;border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:700;}
+.dv-badge{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #D3E2EA;border-radius:999px;padding:3px 12px 3px 6px;font-size:12.5px;font-weight:700;color:#33475B;animation:dvPop .5s ease both;}
+.dv-badge i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#E7F2F2;display:flex;align-items:center;justify-content:center;}
+.dv-badge:nth-child(2){animation-delay:.08s}.dv-badge:nth-child(3){animation-delay:.16s}.dv-badge:nth-child(4){animation-delay:.24s}.dv-badge:nth-child(5){animation-delay:.32s}
+@keyframes dvPop{from{opacity:0;transform:translateY(6px) scale(.95)}to{opacity:1;transform:none}}
+.dv-kpi-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:14px;}
+.dv-rings{display:flex;gap:14px;}
+.dv-ring{position:relative;flex:none;}
+.dv-ring svg{width:100%;height:100%;display:block;}
+.dv-anim .dv-arc,.mt-hero .dv-arc{animation:dvArc 1.1s cubic-bezier(.2,.7,.2,1) both;}
+@keyframes dvArc{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--off)}}
+.dv-rv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.dv-rv b{font-weight:900;line-height:1.05;} .dv-rv span{font-size:11.5px;color:#8593A3;font-weight:700;}
+.dv-kpis{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;}
+.dv-kpi{background:#fff;border:1px solid #E1EAF1;border-radius:14px;padding:10px 12px;}
+.dv-kpi b{display:block;font-size:26px;font-weight:900;color:#133D64;line-height:1.2;} .dv-kpi span{font-size:12px;color:#7A8796;font-weight:700;} .dv-kpi small{display:block;font-size:11px;color:#9AA7B4;}
+.dv-attn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#FFFBF2;border:1px solid #F1DDB0;border-radius:14px;padding:10px 12px;margin-bottom:12px;}
+.dv-attn.ok{background:#F0F9F3;border-color:#BFE3CB;}
+.dv-attn-h{font-weight:800;color:#7A5A0E;margin-inline-end:6px;} .dv-attn.ok .dv-attn-h{color:#1E6B35;}
+.dv-att{border:1px solid #E6D3A8;background:#fff;border-radius:999px;padding:5px 12px;font-family:inherit;font-size:12.5px;font-weight:700;color:#33475B;cursor:pointer;}
+.dv-att b{font-size:14px;} .dv-att.bad{border-color:#E9A9B0;color:#9B1C2A;} .dv-att.warn{border-color:#F0C78A;color:#B4570B;} span.dv-att{cursor:default;}
+.dv-grid{display:grid;gap:12px;margin-bottom:12px;} .dv-grid.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr));}
+.dv-card{background:#fff;border:1px solid #D3DFEA;border-radius:16px;padding:14px;box-shadow:0 3px 12px rgba(19,61,100,.04);min-width:0;}
+.dv-ch{display:flex;flex-direction:column;margin-bottom:10px;} .dv-ch b{color:#133D64;font-size:15px;} .dv-ch small{color:#8593A3;font-size:12px;}
+.dv-svg{width:100%;height:auto;display:block;font-family:Cairo,Tajawal,sans-serif;}
+.dv-ax{font-size:10.5px;fill:#8593A3;} .dv-at{font-size:11px;fill:#566476;font-weight:700;} .dv-pl{font-size:10.5px;fill:#33475B;font-weight:700;} .dv-ql{font-size:10.5px;fill:#8593A3;font-weight:700;} .dv-rl{font-size:11px;fill:#33475B;font-weight:700;}
+.dv-click{cursor:pointer;} g.dv-click:hover circle{stroke:#133D64;}
+.dv-heat{width:100%;border-collapse:separate;border-spacing:4px;font-size:12.5px;}
+.dv-heat thead th{color:#7A8796;font-weight:700;font-size:11.5px;}
+.dv-heat tbody th{text-align:start;font-weight:700;color:#133D64;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+.dv-hc{text-align:center;border-radius:8px;padding:7px 4px;} .dv-hc.nd{color:#C9D3DE;background:#F6F8FA;}
+tr.dv-click:hover th{color:#2F7F86;text-decoration:underline;}
+.dv-bars{display:flex;flex-direction:column;gap:8px;}
+.dv-br{display:grid;grid-template-columns:minmax(120px,38%) 1fr 48px;gap:10px;align-items:center;}
+.dv-bn{font-size:12.5px;font-weight:700;color:#1B2733;display:flex;flex-direction:column;} .dv-bn small{font-weight:400;color:#8593A3;font-size:11px;}
+.dv-bn i{font-style:normal;display:inline-block;background:#133D64;color:#fff;border-radius:6px;padding:0 6px;font-size:10.5px;margin-inline-end:6px;width:max-content;}
+.dv-bt{height:12px;border-radius:9px;background:#EEF2F6;overflow:hidden;} .dv-bf{display:block;height:100%;width:var(--w);border-radius:9px;animation:dvGrow 1s cubic-bezier(.2,.7,.2,1) both;}
+@keyframes dvGrow{from{width:0}to{width:var(--w)}}
+.dv-br b{text-align:left;font-size:13px;}
+.dv-br.dv-click:hover .dv-bn{color:#2F7F86;}
+.dv-stk{display:flex;flex-direction:column;gap:9px;}
+.dv-sr{display:grid;grid-template-columns:minmax(110px,30%) 1fr;gap:10px;align-items:center;}
+.dv-st{display:flex;height:20px;border-radius:7px;overflow:hidden;min-width:20px;animation:dvGrow2 .9s ease both;} .dv-st i{font-style:normal;color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;min-width:16px;}
+@keyframes dvGrow2{from{transform:scaleX(0);transform-origin:right}to{transform:scaleX(1);transform-origin:right}}
+.dv-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:11.5px;color:#566476;} .dv-leg span{display:inline-flex;align-items:center;gap:5px;} .dv-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;}
+.dv-sbar{display:flex;height:22px;border-radius:11px;overflow:hidden;background:#EEF2F6;} .dv-sbar i{display:block;}
+.dv-rpoly{animation:dvFade 1s ease both;} @keyframes dvFade{from{opacity:0;transform:scale(.6);transform-origin:center}to{opacity:1;transform:none}}
+.dv-line{stroke-dasharray:1200;stroke-dashoffset:1200;animation:dvDraw 1.4s ease forwards;} @keyframes dvDraw{to{stroke-dashoffset:0}}
+.dv-gcards{display:flex;flex-direction:column;gap:10px;}
+.dv-gc{display:flex;gap:12px;align-items:center;border:1px solid #EEF2F6;border-radius:12px;padding:8px;}
+.dv-gc b{display:block;font-size:11px;} .dv-gc b .okr-code{font-size:11px;} .dv-gc span{display:block;font-size:12.5px;font-weight:700;color:#1B2733;line-height:1.5;}
+.dv-mini{display:flex;gap:3px;align-items:flex-end;height:28px;margin-top:4px;} .dv-mini i{display:block;width:12px;height:var(--h);border-radius:3px 3px 0 0;}
+.dv-al{display:flex;flex-direction:column;gap:6px;}
+.dv-ai{display:flex;gap:10px;align-items:center;border:1px solid #EEF2F6;border-radius:10px;padding:7px 10px;} .dv-ai>div{flex:1;min-width:0;} .dv-ai b{display:block;font-size:12.5px;color:#1B2733;} .dv-ai small{display:block;color:#8593A3;font-size:11.5px;}
+.dv-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #E6EDF4;padding-bottom:10px;margin-bottom:12px;}
+.dv-tabs button{border:1px solid #D3DFEA;background:#fff;border-radius:999px;padding:7px 16px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;color:#33475B;}
+.dv-tabs button i{font-style:normal;background:#EEF2F6;border-radius:999px;padding:0 7px;font-size:11px;margin-inline-start:4px;}
+.dv-tabs button.on{background:#133D64;border-color:#133D64;color:#fff;} .dv-tabs button.on i{background:rgba(255,255,255,.2);}
+.dv-sh{font-size:14.5px;color:#133D64;margin:14px 0 8px;}
+.dv-empty{color:#9AA7B4;font-size:13px;text-align:center;padding:24px 8px;} .dv-empty.big{font-size:15px;color:#1E6B35;}
+.mn-st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800;white-space:nowrap;}
+.dv-confetti{position:fixed;inset:0;pointer-events:none;z-index:3000;}
+.dv-toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);background:#133D64;color:#fff;border-radius:999px;padding:10px 22px;font-weight:800;font-size:15px;z-index:3001;box-shadow:0 10px 30px rgba(19,61,100,.3);animation:dvPop .4s ease both;transition:opacity .5s,transform .5s;}
+.dv-toast.out{opacity:0;transform:translate(-50%,-10px);}
+.mt-hero{margin-top:0;}
+@media (max-width:760px){ .dv-grid.g2{grid-template-columns:1fr;} .dv-rings{width:100%;justify-content:center;} .dv-greet{font-size:18px;} }
+@media print{ .dv-arc,.dv-bf,.dv-st,.dv-line,.dv-rpoly,.dv-badge{animation:none !important;} .dv-line{stroke-dashoffset:0;} }
+`;
+
 function qDate(year, qi){ return `${year}-${QUARTER_DATES[qi][1]}`; }
 // أول ربع تُلتقط فيه الصورة الربعية: خطة 2026 بدأ تشغيلها في الربع الأخير فلا تُلتقط الأرباع السابقة
 function snapFirstQ(year){ return Number(year)===2026 ? 3 : 0; }
@@ -19773,6 +20143,7 @@ function renderMyTasks(){
     ${d.krs.length ? `<h2 class="bd-h">📈 النتائج الرئيسية المسندة إليك</h2><div class="mt-goal">${d.krs.map(x=> krRow(x.p, x.k, x.ki)).join("")}</div>` : ""}
     ${d.acts.length ? `<h2 class="bd-h">🗂️ الأنشطة المسندة إليك</h2><div class="mt-goal">${d.acts.map(x=>{ const late = actLate(x.a), st = actStatus(x.a); return `<div class="mt-row"><div class="mt-n">${okrNoTag(okrActNo(x.p,x.ki,x.j))}<b>${escapeHtml(x.a.name||"")}</b><small>${okrNoTag(okrKrNo(x.p,x.ki))}${escapeHtml(x.k.name)}</small></div>
       <div class="mt-v">📅 ${escapeHtml(actPeriodTxt(x.a))}</div><div class="mt-p">${okrStatus(x.p)==="approved" ? `<button type="button" class="ij-tag ij-st-btn ${late ? "late" : ACT_STATUS[st].cls}" data-act-cyc="${x.p.code}|${x.ki}|${x.j}" title="اضغط لتغيير الحالة">${late ? "متأخر • " + ACT_STATUS[st].label : ACT_STATUS[st].label} ⟳</button>` : actTag(x.a)}</div><div class="mt-b"><button type="button" class="ij-ibtn" data-okr-acts="${x.p.code}|${x.ki}" title="تفاصيل الأنشطة">🗂️</button></div></div>`; }).join("")}</div>` : ""}`;
+  try{ const top = box.querySelector(".okr-top"); if(top){ const krsAll = [...d.krs, ...d.goals.flatMap(p=> okrKRs(p).map((k,ki)=> ({ p, k, ki })))]; top.insertAdjacentHTML("afterend", myTasksHeroHTML({ krs: krsAll, acts: d.acts }, y || defaultPlanYear())); if(!box._dvOnce){ box._dvOnce = true; dvAnimate(box); } } }catch(e){ console.error(e); }
   box.querySelectorAll("[data-mt-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.mtYear)||0; renderMyTasks(); });
   bindOkrCards(box, renderMyTasks);
 }
