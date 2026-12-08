@@ -4092,6 +4092,7 @@ function getDept(id){ return DEPARTMENTS.find(d=>d.id===id) || null; }
 function getSection(id){ return SECTIONS.find(s=>s.id===id) || null; }
 function sectionsOfDept(deptId){ return SECTIONS.filter(s=>s.deptId===deptId).sort((a,b)=>(a.order||0)-(b.order||0)); }
 function deptName(id){ const d = getDept(id); return d ? d.name : ""; }
+function sectionDeptId(id){ const s = getSection(id); return s ? s.deptId : ""; }
 function sectionName(id){ const s = getSection(id); return s ? s.name : ""; }
 // مدير الدائرة = سجل المدير الذي يحمل معرّف هذه الدائرة
 function managerOfDept(deptId){ const m = ALL_MANAGERS_FULL.find(x=>x.deptId===deptId); return m ? m.name : ""; }
@@ -18987,7 +18988,7 @@ function okrExportUnits(deptId){
 function okrExportGoals(u, y){ return (u.kind==="dept" ? okrDeptGoals(u.id, y) : okrSecGoals(u.id, y).filter(p=> !p._shared)).filter(p=> !y || !p.year || Number(p.year)===Number(y)); }
 function openOkrExportModal(def){
   const r = currentRole();
-  const st = { dept: def.deptId, year: def.year ?? defaultPlanYear(), units: null, goals: null, opts: { goals:true, krs:true, acts:true, nd:true } };
+  const st = { dept: def.deptId, year: def.year ?? defaultPlanYear(), units: null, goals: null, opts: { acts:true, qv:true } };
   const draw = ()=>{
     const units = okrExportUnits(st.dept);
     if(!st.units) st.units = units.filter(u=> u.kind==="dept" ? def.dept : (def.secIds||[]).includes(u.id) || r==="pm").map(u=> u.kind+":"+u.id);
@@ -18998,12 +18999,10 @@ function openOkrExportModal(def){
     const body = `<div class="xe-grid">
       ${r==="admin" ? `<div class="pr-fld"><label>الدائرة</label><select id="xeDept">${DEPARTMENTS.map(d=>`<option value="${d.id}" ${d.id===st.dept?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select></div>` : ""}
       <div class="pr-fld"><label>السنة</label><select id="xeYear"><option value="0" ${!st.year?"selected":""}>كل السنوات</option>${YEARS.map(y=>`<option value="${y}" ${Number(st.year)===y?"selected":""}>خطة ${y}</option>`).join("")}</select></div>
-      <div class="pr-fld"><label>محتوى الملف</label><div class="xe-opts">${[["goals","الأهداف"],["krs","النتائج الرئيسية والإنجاز الربعي"],["acts","الأنشطة"],["nd","بيانات البسط والمقام الشهرية"]].map(([k,l])=>`<label><input type="checkbox" data-xo="${k}" ${st.opts[k]?"checked":""}> ${l}</label>`).join("")}</div></div>
+      <div class="pr-fld"><label>محتوى الملف</label><div class="xe-opts">${[["acts","الأنشطة"],["qv","القيم الربعية التراكمية (ر1، نصف السنة، 9 أشهر، السنة)"]].map(([k,l])=>`<label><input type="checkbox" data-xo="${k}" ${st.opts[k]?"checked":""}> ${l}</label>`).join("")}</div></div>
     </div>
-    ${units.length>1 ? `<div class="pr-sec-h" style="margin:6px 0;"><b>${r==="pm" ? "القسم" : "الجهات"}</b><span class="note-meta"><a href="#" id="xeUAll">الكل</a> • <a href="#" id="xeUNone">لا شيء</a></span></div>
-      <div class="xe-units">${units.map(u=>`<label class="${u.kind}"><input type="checkbox" data-xu="${u.kind}:${u.id}" ${st.units.includes(u.kind+":"+u.id)?"checked":""}> ${u.kind==="dept" ? "🏢" : "🏷️"} ${escapeHtml(u.name)} <small>(${okrExportGoals(u, st.year).length})</small></label>`).join("")}</div>` : ""}
-    <div class="pr-sec-h" style="margin:10px 0 6px;"><b>الأهداف</b><span class="note-meta"><a href="#" id="xeGAll">الكل</a> • <a href="#" id="xeGNone">لا شيء</a></span></div>
-    <div class="xe-goals">${goalsBy.map(x=> x.gs.length ? `<div class="xe-gu"><b>${x.u.kind==="dept" ? "🏢" : "🏷️"} ${escapeHtml(x.u.name)}</b>${x.gs.map(p=>`<label><input type="checkbox" data-xg="${escapeAttr(p.code)}" ${st.goals.includes(p.code)?"checked":""}> <span class="okr-code">${okrGoalLabel(p)}${!st.year && p.year ? " • " + p.year : ""}</span> ${escapeHtml(p.name)} <small style="color:${OKR_STATUS[okrStatus(p)].color}">${OKR_STATUS[okrStatus(p)].label}</small></label>`).join("")}</div>` : "").join("") || `<div class="empty-note">لا توجد أهداف للاختيارات الحالية.</div>`}</div>`;
+    ${units.length>1 ? `<div class="pr-sec-h" style="margin:6px 0;"><b>${r==="pm" ? "القسم" : "الأوراق (كل جهة في ورقة مستقلة)"}</b><span class="note-meta"><a href="#" id="xeUAll">الكل</a> • <a href="#" id="xeUNone">لا شيء</a></span></div>
+      <div class="xe-units">${units.map(u=>`<label class="${u.kind}"><input type="checkbox" data-xu="${u.kind}:${u.id}" ${st.units.includes(u.kind+":"+u.id)?"checked":""}> ${u.kind==="dept" ? "🏢" : "🏷️"} ${escapeHtml(u.name)} <small>(${okrExportGoals(u, st.year).length})</small></label>`).join("")}</div>` : ""}`;
     const ov = prioModalShell("📥 تصدير الأهداف إلى Excel", body, `<span class="pr-err" id="xeErr" style="flex:1;"></span><button type="button" class="pr-btn" id="xeCancel">إلغاء</button><button type="button" class="pr-btn pri" id="xeGo">📥 تصدير</button>`);
     const $ = q=> ov.querySelector(q);
     ov.dataset.nodirty = "1";
@@ -19017,9 +19016,8 @@ function openOkrExportModal(def){
     lk("#xeGAll", ()=>{ st.goals = goalsBy.flatMap(x=> x.gs.map(p=>p.code)); }); lk("#xeGNone", ()=>{ st.goals = []; });
     $("#xeCancel").onclick = prioCloseModal;
     $("#xeGo").onclick = async ()=>{
-      const sel = goalsBy.map(x=> ({ u:x.u, gs: x.gs.filter(p=> st.goals.includes(p.code)) })).filter(x=> x.gs.length);
-      if(!sel.length){ $("#xeErr").textContent = "اختر هدفًا واحدًا على الأقل."; return; }
-      if(!Object.values(st.opts).some(Boolean)){ $("#xeErr").textContent = "اختر محتوى الملف."; return; }
+      const sel = goalsBy.filter(x=> x.gs.length);
+      if(!sel.length){ $("#xeErr").textContent = "لا توجد أهداف في الجهات المختارة."; return; }
       $("#xeGo").disabled = true;
       try{ await okrExportExcel(sel, st.year, st.opts); prioCloseModal(); }catch(err){ console.error(err); $("#xeErr").textContent = "تعذّر التصدير: " + err.message; $("#xeGo").disabled = false; }
     };
@@ -19028,49 +19026,145 @@ function openOkrExportModal(def){
 }
 async function okrExportExcel(sel, year, o){
   if(typeof ExcelJS==="undefined") throw new Error("مكتبة Excel غير محمّلة");
-  const wb = new ExcelJS.Workbook(); wb.creator = "مسار";
-  const sheet = (name, cols)=>{ const ws = wb.addWorksheet(name, { views:[{ rightToLeft:true, state:"frozen", ySplit:1 }] });
-    ws.columns = cols.map(c=>({ header:c[0], key:c[1], width:c[2] }));
-    const h = ws.getRow(1); h.font = { bold:true, color:{ argb:XL_WHITE }, name:"Arial" }; h.fill = { type:"pattern", pattern:"solid", fgColor:{ argb:XL_NAVY } }; h.alignment = { vertical:"middle", horizontal:"center", wrapText:true }; h.height = 30;
-    return ws; };
-  const fin = ws=>{ ws.eachRow((row,i)=>{ row.eachCell(c=>{ c.border = XL_ALL_BORDERS; if(i>1) c.alignment = { vertical:"top", wrapText:true, horizontal: typeof c.value==="number" ? "center" : "right" }; }); }); ws.autoFilter = { from:{ row:1, column:1 }, to:{ row:1, column: ws.columns.length } }; };
-  const unitName = u=> u.kind==="dept" ? deptName(u.id) : sectionName(u.id);
-  const qL = QV_PERIODS.map(q=> q.label);
-  if(o.goals){
-    const ws = sheet("الأهداف", [["الجهة","u",28],["رقم الهدف","no",10],["الهدف","n",50],["English","en",34],["السنة","y",8],["التصنيف","t",14],["وزن الهدف %","w",11],["مجموع أوزان النتائج %","kw",13],["الحالة","s",15],["اعتماد المدير العام","dg",16],["الاتجاهات / هدف الدائرة","dir",36],["المسؤول","ow",20],["عدد النتائج","nk",10],["عدد الأنشطة","na",10],["الإنجاز %","pct",10]]);
-    sel.forEach(x=> x.gs.forEach(p=>{ const m = okrGoalMetrics(p), krs = okrKRs(p); const pg = p._sec && p.parentCode ? PROGRAMS.find(z=>z.code===p.parentCode) : null;
-      const dgs = okrDgState(p);
-      const row = ws.addRow({ u: unitName(x.u), no: okrGoalNo(p)||"", n:p.name, en:p.nameEn||"", y:p.year||"", t:p.category||OKR_CATEGORIES[0], w:Number(p.weight)||0, kw: krAbsSum(p, krs), s: OKR_STATUS[okrStatus(p)].label, dg: dgs==="approved" ? "معتمد نهائيًا" : dgs==="pending" ? "بانتظار" : dgs==="returned" ? "أعاده" : "—", dir: p._sec ? (pg ? "هدف الدائرة: " + pg.name : "") : okrGoalDirs(p).map(directionName).join("، "), ow:p.owner||"", nk: krs.length, na: krs.reduce((t,k)=> t + (k.activities||[]).length, 0), pct: m.noData ? "" : m.actual });
-      row.getCell("n").font = { bold:true }; }));
-    fin(ws);
+  const wb = new ExcelJS.Workbook(); wb.creator = "مسار"; wb.created = new Date();
+  const F = { name:"Arial" };
+  const fill = c=> ({ type:"pattern", pattern:"solid", fgColor:{ argb:c } });
+  const thin = c=> ({ style:"thin", color:{ argb:c||"FFD3DDE8" } });
+  const C = { navy:"FF133D64", teal:"FF2F7F86", gold:"FFB8860B", slate:"FF4A6078", white:"FFFFFFFF", sub:"FFE7F2F2",
+    gA:"FFE3ECF6", gB:"FFF0F5FA", kA:"FFE6F3F3", kB:"FFF2F9F9", rA:"FFFFFFFF", rB:"FFF8FAFC" };
+  const achCol = v=> v==null ? null : v>=80 ? ["FFDDF1E3","FF1E6B35"] : v>=50 ? ["FFFCEFD6","FF8A5A00"] : ["FFFBE1E4","FF9B1C2A"];
+  const stCol = { done:["FFDDF1E3","FF1E6B35"], doing:["FFDDEBF8","FF1D5A8E"], todo:["FFEEF1F5","FF56657A"], hold:["FFF3EADB","FF7A5A26"], late:["FFFBE1E4","FF9B1C2A"] };
+  const usedNames = new Set();
+  const sheetName = s=>{ let n = String(s).replace(/[\[\]\:\*\?\/\\]/g, " ").replace(/\s+/g," ").trim().slice(0, 31) || "ورقة"; let b = n, i = 2; while(usedNames.has(n)){ n = (b.slice(0, 28) + " " + i++); } usedNames.add(n); return n; };
+  const unitTitle = u=> u.kind==="dept" ? "أهداف " + deptName(u.id) : "خطة " + sectionName(u.id);
+  const index = [];
+  // ورقة الفهرس أولًا (تُملأ لاحقًا)
+  const wsI = wb.addWorksheet(sheetName("الفهرس"), { views:[{ rightToLeft:true, showGridLines:false }], properties:{ tabColor:{ argb:C.gold } } });
+  for(const x of sel){
+    const u = x.u, gs = x.gs, krsAll = gs.flatMap(p=> okrKRs(p));
+    const anyGEn = gs.some(p=> (p.nameEn||"").trim()), anyKEn = krsAll.some(k=> (k.nameEn||"").trim());
+    const allY = !year;
+    const cols = [];
+    const grp = [];
+    const add = (g, key, h, w)=> cols.push({ g, key, h, w });
+    add("g","gno","رقم الهدف",8); add("g","gn","الهدف",40); if(anyGEn) add("g","gen","Goal (English)",30); add("g","gt","التصنيف",12); add("g","gw","وزن الهدف %",9); if(allY) add("g","gy","السنة",8);
+    add("k","kno","رقم النتيجة",8); add("k","kn","النتيجة الرئيسية",40); if(anyKEn) add("k","ken","Key Result (English)",28); add("k","kt","نوع المؤشر",10); add("k","kw","الوزن %",8);
+    add("p","lo","منخفض",10); add("p","ex","متوقع",10); add("p","hi","عالي",10);
+    if(o.qv) QV_PERIODS.forEach((q,i)=> add("p","q"+i, q.label, 10)); else add("p","ac","المتحقق",10);
+    add("p","ach","الإنجاز %",10); add("p","kow","مسؤول النتيجة",16);
+    if(o.acts){ add("a","ano","رقم النشاط",9); add("a","an","النشاط",36); add("a","aow","المسؤول",15); add("a","as","البداية",11); add("a","ae","النهاية",11); add("a","ast","الحالة",11); }
+    const N = cols.length, ci = k=> cols.findIndex(c=> c.key===k) + 1;
+    const ws = wb.addWorksheet(sheetName(u.kind==="dept" ? "أهداف الدائرة" : sectionName(u.id)), {
+      views:[{ rightToLeft:true, state:"frozen", ySplit:4, showGridLines:false }],
+      properties:{ tabColor:{ argb: u.kind==="dept" ? C.navy : C.teal } },
+      pageSetup:{ paperSize:9, orientation:"landscape", fitToPage:true, fitToWidth:1, fitToHeight:0, printTitlesRow:"3:4", horizontalCentered:true, margins:{ left:0.3, right:0.3, top:0.45, bottom:0.5, header:0.2, footer:0.25 } },
+      headerFooter:{ oddFooter:"&L&8مسار — من الخطة إلى الإنجاز&C&8صفحة &P من &N&R&8" + escapeXlHF(unitTitle(u)) } });
+    ws.columns = cols.map(c=> ({ key:c.key, width:c.w }));
+    const m = okrAggregate(gs.map(okrGoalMetrics));
+    const head = u.kind==="dept" ? "مدير الدائرة: " + (managerOfDept(u.id)||"—") : "رئيس القسم: " + (ALL_PROJECT_MANAGERS.filter(z=> z.sectionId===u.id && z.role==="head").map(z=>z.name).join("، ")||"—");
+    const actsN = krsAll.reduce((t,k)=> t + (k.activities||[]).length, 0);
+    // العنوان
+    ws.mergeCells(1,1,1,N); const t1 = ws.getCell(1,1);
+    t1.value = `${unitTitle(u)}${year ? " — خطة " + year : ""}`; t1.font = { ...F, size:16, bold:true, color:{ argb:C.white } }; t1.fill = fill(C.navy); t1.alignment = { horizontal:"center", vertical:"middle" }; ws.getRow(1).height = 34;
+    ws.mergeCells(2,1,2,N); const t2 = ws.getCell(2,1);
+    t2.value = `${u.kind==="sec" ? deptName(sectionDeptId(u.id)) + "   •   " : ""}${head}   •   ${gs.length} أهداف   •   ${krsAll.length} نتيجة رئيسية${o.acts ? "   •   " + actsN + " نشاطًا" : ""}   •   الإنجاز ${m.noData ? "—" : m.actual + "%"}   •   اكتمال الإدخال ${m.eligible ? m.cov + "%" : "—"}   •   تاريخ التصدير ${okrFmtDate(new Date().toISOString().slice(0,10))}`;
+    t2.font = { ...F, size:10.5, color:{ argb:"FF1E4E55" } }; t2.fill = fill(C.sub); t2.alignment = { horizontal:"center", vertical:"middle", wrapText:true }; ws.getRow(2).height = 24;
+    // رأس المجموعات
+    const gName = { g:"الهدف", k:"النتيجة الرئيسية", p:"المستهدفات والأداء", a:"الأنشطة" }, gCol = { g:C.navy, k:C.teal, p:C.gold, a:C.slate };
+    let c0 = 1; ["g","k","p","a"].forEach(g=>{ const n = cols.filter(c=> c.g===g).length; if(!n) return; if(n>1) ws.mergeCells(3, c0, 3, c0+n-1);
+      const cell = ws.getCell(3, c0); cell.value = gName[g]; cell.font = { ...F, bold:true, size:11.5, color:{ argb:C.white } }; cell.fill = fill(gCol[g]); cell.alignment = { horizontal:"center", vertical:"middle" };
+      for(let j=c0;j<c0+n;j++){ ws.getCell(3,j).fill = fill(gCol[g]); ws.getCell(3,j).border = { left:thin("FFFFFFFF"), right:thin("FFFFFFFF") }; ws.getCell(4,j).fill = fill(gCol[g]); }
+      c0 += n; });
+    ws.getRow(3).height = 22;
+    cols.forEach((c,i)=>{ const cell = ws.getCell(4, i+1); cell.value = c.h; cell.font = { ...F, bold:true, size:10, color:{ argb:C.white } }; cell.alignment = { horizontal:"center", vertical:"middle", wrapText:true };
+      cell.border = { top:thin("FFFFFFFF"), left:thin("FFFFFFFF"), right:thin("FFFFFFFF"), bottom:{ style:"medium", color:{ argb:C.navy } } }; });
+    ws.getRow(4).height = 30;
+    // البيانات
+    let r = 5;
+    gs.forEach((p, gi)=>{
+      const krs = okrKRs(p), gm = okrGoalMetrics(p);
+      const gStart = r;
+      const gFillA = gi%2 ? C.gB : C.gA, rowFill = gi%2 ? C.rB : C.rA, kFill = gi%2 ? C.kB : C.kA;
+      const krList = krs.length ? krs : [null];
+      krList.forEach((k, ki)=>{
+        const acts = o.acts && k ? (k.activities||[]) : [];
+        const nRows = Math.max(1, acts.length), kStart = r;
+        for(let j=0;j<nRows;j++){
+          const row = ws.getRow(r);
+          for(let c=1;c<=N;c++){ const cell = row.getCell(c); const g = cols[c-1].g; cell.fill = fill(g==="g" ? gFillA : g==="k" ? kFill : rowFill);
+            cell.font = { ...F, size:10 }; cell.alignment = { vertical:"middle", horizontal:"center", wrapText:true }; cell.border = { top:thin(), bottom:thin(), left:thin(), right:thin() }; }
+          const a = acts[j];
+          if(a){ const late = actLate(a), st = late ? "late" : actStatus(a), sc = stCol[st] || stCol.todo;
+            row.getCell(ci("ano")).value = okrActNo(p, ki, j); row.getCell(ci("an")).value = a.name || "";
+            row.getCell(ci("an")).alignment = { vertical:"middle", horizontal:"right", wrapText:true };
+            row.getCell(ci("aow")).value = a.owner || "—"; row.getCell(ci("as")).value = a.start ? okrFmtDate(a.start) : "—"; row.getCell(ci("ae")).value = a.end ? okrFmtDate(a.end) : "—";
+            const sCell = row.getCell(ci("ast")); sCell.value = late ? "متأخر" : ((ACT_STATUS[actStatus(a)]||{}).label || ""); sCell.fill = fill(sc[0]); sCell.font = { ...F, size:10, bold:true, color:{ argb:sc[1] } }; }
+          else if(o.acts && k && j===0){ const c1 = row.getCell(ci("an")); c1.value = "لا توجد أنشطة"; c1.font = { ...F, size:9.5, italic:true, color:{ argb:"FF9AA7B4" } }; }
+          r++;
+        }
+        if(k){
+          const row = ws.getRow(kStart), ach = krAch(k), v = krQv(k);
+          row.getCell(ci("kno")).value = okrKrNo(p, ki);
+          row.getCell(ci("kn")).value = k.name; row.getCell(ci("kn")).font = { ...F, size:10, bold:true, color:{ argb:"FF1B2733" } }; row.getCell(ci("kn")).alignment = { vertical:"middle", horizontal:"right", wrapText:true };
+          if(anyKEn){ row.getCell(ci("ken")).value = k.nameEn || ""; row.getCell(ci("ken")).alignment = { vertical:"middle", horizontal:"left", wrapText:true, readingOrder:"ltr" }; }
+          row.getCell(ci("kt")).value = KR_TYPES[k.type] || ""; row.getCell(ci("kw")).value = krAbsW(p, k);
+          row.getCell(ci("lo")).value = okrFmtVal(k, k.low); row.getCell(ci("ex")).value = okrFmtVal(k, k.expected); row.getCell(ci("hi")).value = okrFmtVal(k, k.high);
+          row.getCell(ci("ex")).font = { ...F, size:10, bold:true };
+          if(o.qv) v.forEach((q,i)=>{ row.getCell(ci("q"+i)).value = k.type==="date" ? (i===3 && k.actual ? okrFmtVal(k, k.actual) : "") : (q==null ? "" : okrFmtVal(k, q)); });
+          else row.getCell(ci("ac")).value = k.actual==null || k.actual==="" ? "—" : okrFmtVal(k, k.actual);
+          const aCell = row.getCell(ci("ach")); aCell.value = ach.pct==null ? "—" : ach.pct / 100; aCell.numFmt = "0%";
+          const ac = achCol(ach.pct); if(ac){ aCell.fill = fill(ac[0]); aCell.font = { ...F, size:11, bold:true, color:{ argb:ac[1] } }; }
+          row.getCell(ci("kow")).value = k.owner || "—";
+          const kEnd = r - 1;
+          if(kEnd > kStart) cols.forEach((c,i)=>{ if(c.g==="k" || c.g==="p") ws.mergeCells(kStart, i+1, kEnd, i+1); });
+          // خط فاصل بين النتائج
+          for(let c=1;c<=N;c++){ if(cols[c-1].g!=="g"){ const cell = ws.getCell(kEnd, c); cell.border = { ...cell.border, bottom:{ style:"thin", color:{ argb:"FF9FB6CC" } } }; } }
+        }
+      });
+      const gEnd = r - 1, row = ws.getRow(gStart);
+      const gno = row.getCell(ci("gno")); gno.value = okrGoalLabel(p); gno.font = { ...F, size:10.5, bold:true, color:{ argb:C.white } }; gno.fill = fill(C.navy);
+      const gn = row.getCell(ci("gn")); gn.value = p.name; gn.font = { ...F, size:11, bold:true, color:{ argb:C.navy } }; gn.alignment = { vertical:"middle", horizontal:"right", wrapText:true };
+      if(anyGEn){ const e = row.getCell(ci("gen")); e.value = p.nameEn || ""; e.alignment = { vertical:"middle", horizontal:"left", wrapText:true, readingOrder:"ltr" }; e.font = { ...F, size:9.5, italic:true, color:{ argb:"FF4A6078" } }; }
+      row.getCell(ci("gt")).value = p.category || OKR_CATEGORIES[0];
+      const gw = row.getCell(ci("gw")); gw.value = Number(p.weight)||0; gw.font = { ...F, size:11, bold:true, color:{ argb:C.navy } };
+      if(allY) row.getCell(ci("gy")).value = p.year || "";
+      if(gEnd > gStart) cols.forEach((c,i)=>{ if(c.g==="g") ws.mergeCells(gStart, i+1, gEnd, i+1); });
+      for(let c=1;c<=N;c++){ const cell = ws.getCell(gEnd, c); cell.border = { ...cell.border, bottom:{ style:"medium", color:{ argb:C.navy } } }; }
+      // ارتفاع الصفوف حسب طول النصوص
+      for(let rr=gStart; rr<=gEnd; rr++){ const L = Math.max(...cols.map((c,i)=>{ const v = ws.getCell(rr, i+1).value; return typeof v==="string" ? Math.ceil(v.length / Math.max(6, c.w*0.95)) : 1; })); ws.getRow(rr).height = Math.max(20, Math.min(90, 15*L + 4)); }
+    });
+    if(!gs.length){ ws.mergeCells(5,1,5,N); const c = ws.getCell(5,1); c.value = "لا توجد أهداف"; c.alignment = { horizontal:"center" }; c.font = { ...F, italic:true, color:{ argb:"FF9AA7B4" } }; }
+    // سطر الإجمالي
+    if(gs.length){ const tr = r; ws.mergeCells(tr, 1, tr, ci("gw") - 1); const tc = ws.getCell(tr, 1); tc.value = "الإجمالي"; 
+      for(let c=1;c<=N;c++){ const cell = ws.getCell(tr, c); cell.fill = fill(C.navy); cell.font = { ...F, bold:true, color:{ argb:C.white } }; cell.alignment = { horizontal:"center", vertical:"middle" }; }
+      ws.getCell(tr, ci("gw")).value = gs.reduce((t,p)=> t + (Number(p.weight)||0), 0);
+      ws.getCell(tr, ci("kw")).value = Math.round(gs.reduce((t,p)=> t + krAbsSum(p, okrKRs(p)), 0)*100)/100;
+      const ta = ws.getCell(tr, ci("ach")); ta.value = m.noData ? "—" : m.actual/100; ta.numFmt = "0%";
+      ws.getRow(tr).height = 24; }
+    index.push({ name: ws.name, title: unitTitle(u), kind: u.kind, g: gs.length, k: krsAll.length, a: actsN, m });
   }
-  if(o.krs){
-    const ws = sheet("النتائج الرئيسية", [["الجهة","u",24],["رقم النتيجة","no",10],["النتيجة الرئيسية","n",50],["English","en",30],["الهدف","g",36],["نوع المؤشر","t",10],["الوزن من الخطة %","w",11],["منخفض","lo",11],["متوقع","ex",11],["عالي","hi",11],...qL.map((l,i)=>[l,"q"+i,11]),["المتحقق","ac",11],["الإنجاز %","pct",10],["المسؤول","ow",18],["طريقة الحساب","calc",34],["مصدر الربط","src",28],["آخر تعليق","cm",40]]);
-    sel.forEach(x=> x.gs.forEach(p=> okrKRs(p).forEach((k,ki)=>{ const a = krAch(k), v = krQv(k), last = (k.comments||[]).slice(-1)[0];
-      const rs = k.src ? krSrcOf(k) : null;
-      const row = { u: unitName(x.u), no: okrKrNo(p,ki), n:k.name, en:k.nameEn||"", g: okrGoalLabel(p) + ": " + p.name, t: KR_TYPES[k.type]||"", w: krAbsW(p,k), lo: okrFmtVal(k,k.low), ex: okrFmtVal(k,k.expected), hi: okrFmtVal(k,k.high), ac: okrFmtVal(k,k.actual), pct: a.pct==null ? "" : a.pct, ow: k.owner||"", calc: k.calc && k.calc.on ? (kcIsCount(k) ? k.calc.num + " (عدّ تراكمي)" : `${k.calc.num} ÷ ${k.calc.den||""}${k.calc.denMode==="fixed" ? " [ثابت " + k.calc.den0 + "]" : ""} × ${k.calc.mult}`) : "", src: rs && rs.g ? sectionName(rs.g.sectionId) + " — " + okrGoalLabel(rs.g) + (k.srcAuto ? " (تلقائي)" : "") : "", cm: last ? `${okrFmtDate(last.at)} ${last.by||""}: ${last.text||""}` : "" };
-      v.forEach((q,i)=> row["q"+i] = k.type==="date" ? "" : (q==null ? "" : q));
-      ws.addRow(row); })));
-    fin(ws);
-  }
-  if(o.acts){
-    const ws = sheet("الأنشطة", [["الجهة","u",24],["رقم النشاط","no",11],["النشاط","n",50],["النتيجة الرئيسية","k",40],["المسؤول","ow",20],["البداية","s",12],["النهاية","e",12],["المدة (أسابيع)","d",11],["الحالة","st",13],["متأخر","lt",8]]);
-    sel.forEach(x=> x.gs.forEach(p=> okrKRs(p).forEach((k,ki)=> (k.activities||[]).forEach((a,j)=>{ const late = actLate(a);
-      const row = ws.addRow({ u: unitName(x.u), no: okrActNo(p,ki,j), n: a.name||"", k: okrKrNo(p,ki) + " " + k.name, ow: a.owner||"", s: a.start||"", e: a.end||"", d: actWeeks(a)||"", st: ACT_STATUS[actStatus(a)].label, lt: late ? "نعم" : "" });
-      if(late) row.getCell("lt").font = { bold:true, color:{ argb:"FFB3202E" } }; }))));
-    fin(ws);
-  }
-  if(o.nd){
-    const rows = [];
-    sel.forEach(x=> x.gs.forEach(p=> okrKRs(p).forEach((k,ki)=>{ if(!k.calc || !k.calc.on || !k.nd) return;
-      Object.keys(k.nd).map(Number).sort((a,b)=>a-b).forEach(m=>{ const r = k.nd[String(m)]||{}; rows.push({ u: unitName(x.u), no: okrKrNo(p,ki), k: k.name, m: KC_MONTHS[m-1], n: r.n ?? "", d: kcIsCount(k) ? "" : (k.calc.denMode==="fixed" ? Number(k.calc.den0)||"" : (r.d ?? "")), v: kcMonthVal(k, k.calc, r) ?? "", c: kcCum(k, k.calc, k.nd, m) ?? "", by: r.by ? r.by + " — " + okrFmtDate(r.at) : "" }); }); })));
-    if(rows.length){ const ws = sheet("البسط والمقام", [["الجهة","u",24],["رقم النتيجة","no",10],["النتيجة","k",44],["الشهر","m",10],["البسط / العدد","n",12],["المقام","d",12],["قيمة الشهر","v",11],["التراكمي","c",11],["أُدخل بواسطة","by",28]]); rows.forEach(r=> ws.addRow(r)); fin(ws); }
-  }
-  if(!wb.worksheets.length) throw new Error("لا توجد بيانات للتصدير");
-  const nm = sel.length===1 ? unitName(sel[0].u) : (sel.some(x=> x.u.kind==="dept") ? deptName(sel.find(x=>x.u.kind==="dept").u.id) : "أهداف");
-  await downloadWorkbook(wb, `أهداف_${nm.replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g,"_")}_${year || "كل_السنوات"}.xlsx`);
+  // ===== الفهرس
+  const I = wsI; I.pageSetup = { paperSize:9, orientation:"landscape", fitToPage:true, fitToWidth:1, fitToHeight:0, horizontalCentered:true }; I.columns = [{ width:6 },{ width:46 },{ width:11 },{ width:14 },{ width:11 },{ width:12 },{ width:15 }];
+  const IN = 7;
+  I.mergeCells(1,1,1,IN); const it = I.getCell(1,1); it.value = `مسار — تصدير الخطة${year ? " " + year : ""}`; it.font = { ...F, size:18, bold:true, color:{ argb:C.white } }; it.fill = fill(C.navy); it.alignment = { horizontal:"center", vertical:"middle" }; I.getRow(1).height = 38;
+  const dName = sel.some(x=> x.u.kind==="dept") ? deptName(sel.find(x=> x.u.kind==="dept").u.id) : deptName(sectionDeptId(sel[0].u.id));
+  I.mergeCells(2,1,2,IN); const is = I.getCell(2,1); is.value = `${dName}   •   ${index.length} ${index.length===1 ? "ورقة" : "أوراق"}   •   تاريخ التصدير ${okrFmtDate(new Date().toISOString().slice(0,10))}`; is.font = { ...F, size:11, color:{ argb:"FF1E4E55" } }; is.fill = fill(C.sub); is.alignment = { horizontal:"center", vertical:"middle" }; I.getRow(2).height = 24;
+  const ih = ["#","الجهة (اضغط للانتقال)","الأهداف","النتائج الرئيسية","الأنشطة","الإنجاز","اكتمال الإدخال"];
+  ih.forEach((h,i)=>{ const c = I.getCell(4, i+1); c.value = h; c.font = { ...F, bold:true, color:{ argb:C.white } }; c.fill = fill(i<2 ? C.navy : i<5 ? C.teal : C.gold); c.alignment = { horizontal:"center", vertical:"middle" }; c.border = { left:thin("FFFFFFFF"), right:thin("FFFFFFFF") }; });
+  I.getRow(4).height = 26;
+  index.forEach((x,i)=>{ const rr = 5 + i, row = I.getRow(rr); row.height = 24;
+    const vals = [i+1, { text: x.title, hyperlink: `#'${x.name.replace(/'/g,"''")}'!A1` }, x.g, x.k, x.a, x.m.noData ? "—" : x.m.actual/100, x.m.eligible ? x.m.cov/100 : "—"];
+    vals.forEach((v,j)=>{ const c = row.getCell(j+1); c.value = v; c.fill = fill(i%2 ? C.rB : "FFF0F5FA"); c.border = { bottom:thin() }; c.alignment = { horizontal: j===1 ? "right" : "center", vertical:"middle" }; c.font = { ...F, size:10.5 }; if(j>=5 && typeof v==="number") c.numFmt = "0%"; });
+    row.getCell(2).font = { ...F, size:11, bold:true, underline:true, color:{ argb:"FF1D5A8E" } };
+    const ac = achCol(x.m.noData ? null : x.m.actual); if(ac){ row.getCell(6).fill = fill(ac[0]); row.getCell(6).font = { ...F, bold:true, size:11, color:{ argb:ac[1] } }; } });
+  const nr = 6 + index.length; I.mergeCells(nr,1,nr,IN); const nt = I.getCell(nr,1);
+  nt.value = "الإنجاز يُحسب من الأهداف المعتمدة، وما لم يُدخل له إنجاز يُحسب صفرًا. «اكتمال الإدخال» = نسبة أوزان النتائج التي أُدخلت قيمها. الألوان: أخضر 80% فأكثر • برتقالي 50–79% • أحمر أقل من 50%.";
+  nt.font = { ...F, size:9.5, italic:true, color:{ argb:"FF6B7688" } }; nt.alignment = { wrapText:true, horizontal:"right" }; I.getRow(nr).height = 32;
+  const nm = sel.length===1 && sel[0].u.kind==="sec" ? sectionName(sel[0].u.id) : dName;
+  await downloadWorkbook(wb, `خطة_${String(nm).replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g,"_")}_${year || "كل_السنوات"}.xlsx`);
   logActivity(getActorName(), "okr_excel_export", `${nm} — ${year || "كل السنوات"} — ${sel.reduce((t,x)=> t + x.gs.length, 0)} أهداف`);
 }
+function escapeXlHF(s){ return String(s||"").replace(/&/g, "&&"); }
 
 /* ---------- أهداف أقسام الدائرة ---------- */
 const SECG_UI = { dept:"" };
