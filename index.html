@@ -19803,6 +19803,7 @@ function openInputMonitor(opts){
 function renderInputMonitor(){
   const box = document.getElementById("monBox"); if(!box) return;
   const r = currentRole(), y = MON_UI.y, all = monRows();
+  if(r==="manager") MON_UI.dept = deptOfManager(currentManager) || "";
   const inScope = all.filter(x=> (!MON_UI.dept || x.dept===MON_UI.dept) && (!MON_UI.unit || x.unit===MON_UI.unit));
   const q = MON_UI.q.trim();
   const rows = inScope.filter(x=> (!MON_UI.st || x.st===MON_UI.st) && (!q || [x.k.name, x.p.name, x.k.owner||"", deptName(x.dept), x.unit!=="dept" ? sectionName(x.unit) : ""].join(" ").includes(q)));
@@ -19811,17 +19812,21 @@ function renderInputMonitor(){
     dept:(a,b)=> deptName(a.dept).localeCompare(deptName(b.dept),"ar") || MON_ST[a.st].o - MON_ST[b.st].o,
     owner:(a,b)=> (a.k.owner||"ي").localeCompare(b.k.owner||"ي","ar") };
   rows.sort(sortF[MON_UI.sort] || sortF.st);
-  const depts = r==="admin" || r==="dg" ? DEPARTMENTS.filter(d=> all.some(x=> x.dept===d.id)) : [];
-  // مصفوفة الدوائر
-  const matrix = depts.length ? depts.map(d=>{ const xs = all.filter(x=> x.dept===d.id), c = s=> xs.filter(x=> x.st===s).length, ok = c("ok"), act = xs.filter(x=> x.st!=="notyet").length;
+  const byUnit = r==="manager" || !!MON_UI.dept;
+  const mUnits = byUnit
+    ? [{ id:"dept", name:"🏢 أهداف الدائرة", xs: all.filter(x=> x.dept===MON_UI.dept && x.unit==="dept") }, ...sectionsOfDept(MON_UI.dept).map(z=> ({ id:z.id, name:"🏷️ " + z.name, xs: all.filter(x=> x.unit===z.id) }))].filter(u=> u.xs.length)
+    : (r==="admin" || r==="dg" ? DEPARTMENTS.map(d=> ({ id:d.id, name:d.name, xs: all.filter(x=> x.dept===d.id) })).filter(u=> u.xs.length) : []);
+  // مصفوفة الدوائر / الأقسام
+  const matrix = (r!=="pm" && mUnits.length) ? mUnits.map(u=>{ const xs = u.xs, c = s=> xs.filter(x=> x.st===s).length, ok = c("ok"), act = xs.filter(x=> x.st!=="notyet").length;
     const pct = act ? Math.round(ok/act*100) : null;
-    return `<tr class="${MON_UI.dept===d.id ? "on" : ""}" data-mond="${d.id}"><td class="mn-d">${escapeHtml(d.name)}</td><td>${xs.length}</td>${["late","overdue","due","ok"].map(s=> `<td>${c(s) ? `<span class="mn-n" style="background:${MON_ST[s].bg};color:${MON_ST[s].c}">${c(s)}</span>` : `<span class="mn-z">0</span>`}</td>`).join("")}
+    const on = byUnit ? MON_UI.unit===u.id : MON_UI.dept===u.id;
+    return `<tr class="${on ? "on" : ""}" ${byUnit ? `data-monu="${u.id}"` : `data-mond="${u.id}"`}><td class="mn-d">${escapeHtml(u.name)}</td><td>${xs.length}</td>${["late","overdue","due","ok"].map(s=> `<td>${c(s) ? `<span class="mn-n" style="background:${MON_ST[s].bg};color:${MON_ST[s].c}">${c(s)}</span>` : `<span class="mn-z">0</span>`}</td>`).join("")}
       <td><div class="mn-pb"><i style="width:${pct||0}%;background:${pct==null ? "#C9D6E3" : pct>=80 ? "#1E7A3D" : pct>=50 ? "#C27C0E" : "#B3202E"}"></i></div><b>${pct==null ? "—" : pct + "%"}</b></td></tr>`; }).join("") : "";
   const units = MON_UI.dept ? [["", "كل الجهات"], ["dept", "أهداف الدائرة"], ...sectionsOfDept(MON_UI.dept).map(x=> [x.id, x.name])] : [];
   box.innerHTML = `<style>${MON_CSS}</style><div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🔎 متابعة إدخال النتائج</h1><div class="note-meta" style="font-size:13.5px;">فرز النتائج الرئيسية المعتمدة حسب حالة الإدخال: المتأخرة، والتي تجاوزت موعد التقرير، والمطلوبة للفترة الحالية — لمعرفة موقعها ومتابعة أصحابها</div></div>${okrYearTabsHTML(y, "data-mon-year").replace('كل السنوات</button>', 'كل السنوات</button>').replace(/<button[^>]*data-mon-year="0"[^>]*>كل السنوات<\/button>/, "")}</div>
     <div class="mn-chips">${Object.entries(MON_ST).map(([s,v])=> `<button type="button" class="mn-chip ${MON_UI.st===s ? "on" : ""}" data-monst="${s}" style="--c:${v.c};--bg:${v.bg}"><b>${cnt(s)}</b><span>${v.l}</span></button>`).join("")}<button type="button" class="mn-chip all ${!MON_UI.st ? "on" : ""}" data-monst=""><b>${inScope.length}</b><span>كل النتائج</span></button></div>
-    ${matrix ? `<div class="mn-card"><div class="mn-h">حسب الدائرة <small>اضغط على الدائرة لعرض نتائجها</small>${MON_UI.dept ? ` <button type="button" class="pr-tag-btn" data-mond="">✕ كل الدوائر</button>` : ""}</div>
-      <table class="mn-t mn-m"><thead><tr><th style="text-align:start;">الدائرة</th><th>النتائج</th><th>${MON_ST.late.s}</th><th>${MON_ST.overdue.s}</th><th>${MON_ST.due.s}</th><th>${MON_ST.ok.s}</th><th style="width:170px;">نسبة الالتزام بالإدخال</th></tr></thead><tbody>${matrix}</tbody></table></div>` : ""}
+    ${matrix ? `<div class="mn-card"><div class="mn-h">${byUnit ? "حسب القسم — " + escapeHtml(deptName(MON_UI.dept)) : "حسب الدائرة"} <small>${byUnit ? "اضغط على القسم لعرض نتائجه" : "اضغط على الدائرة لعرض أقسامها ونتائجها"}</small>${MON_UI.dept && r!=="manager" ? ` <button type="button" class="pr-tag-btn" data-mond="">✕ كل الدوائر</button>` : ""}${MON_UI.unit ? ` <button type="button" class="pr-tag-btn" data-monu="">✕ كل الأقسام</button>` : ""}</div>
+      <table class="mn-t mn-m"><thead><tr><th style="text-align:start;">${byUnit ? "الجهة" : "الدائرة"}</th><th>النتائج</th><th>${MON_ST.late.s}</th><th>${MON_ST.overdue.s}</th><th>${MON_ST.due.s}</th><th>${MON_ST.ok.s}</th><th style="width:170px;">نسبة الالتزام بالإدخال</th></tr></thead><tbody>${matrix}</tbody></table></div>` : ""}
     <div class="mn-tools">${units.length ? `<select id="monUnit">${units.map(([k,l])=> `<option value="${k}" ${MON_UI.unit===k ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select>` : ""}
       <input type="search" id="monQ" placeholder="🔍 بحث في النتيجة أو الهدف أو المسؤول..." value="${escapeHtml(MON_UI.q)}">
       <select id="monSort"><option value="st" ${MON_UI.sort==="st"?"selected":""}>ترتيب: الأخطر أولًا</option><option value="dept" ${MON_UI.sort==="dept"?"selected":""}>ترتيب: حسب الدائرة</option><option value="owner" ${MON_UI.sort==="owner"?"selected":""}>ترتيب: حسب المسؤول</option></select>
@@ -19835,6 +19840,7 @@ function renderInputMonitor(){
     <div class="note-meta" style="margin-top:8px;">تُحسب الحالة للأهداف المعتمدة فقط. النتائج المسحوبة تلقائيًا من الأقسام تُتابَع في أقسامها. موعد تقرير كل فترة: نهاية الشهر التالي لها (أبريل، يوليو، أكتوبر، يناير).</div>`;
   box.querySelectorAll("[data-mon-year]").forEach(b=> b.onclick = ()=>{ const v = Number(b.dataset.monYear); if(v){ MON_UI.y = v; renderInputMonitor(); } });
   box.querySelectorAll("[data-monst]").forEach(b=> b.onclick = ()=>{ MON_UI.st = MON_UI.st===b.dataset.monst ? "" : b.dataset.monst; renderInputMonitor(); });
+  box.querySelectorAll("[data-monu]").forEach(b=> b.onclick = ()=>{ MON_UI.unit = MON_UI.unit===b.dataset.monu ? "" : b.dataset.monu; renderInputMonitor(); });
   box.querySelectorAll("[data-mond]").forEach(b=> b.onclick = ()=>{ MON_UI.dept = MON_UI.dept===b.dataset.mond ? "" : b.dataset.mond; MON_UI.unit = ""; renderInputMonitor(); });
   const u = box.querySelector("#monUnit"); if(u) u.onchange = ()=>{ MON_UI.unit = u.value; renderInputMonitor(); };
   box.querySelector("#monSort").onchange = e=>{ MON_UI.sort = e.target.value; renderInputMonitor(); };
