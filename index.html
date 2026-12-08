@@ -1119,8 +1119,13 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .okr-table td:first-child,.okr-table td[colspan]{text-align:start;min-width:220px;white-space:normal;}
 .okr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;}
 .okr-note{background:#FBE3E5;color:#8E1825;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px;}
-.okr-dept{margin-bottom:18px;}
-.okr-dept-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0 8px;font-size:15.5px;color:#0D2B47;}
+.okr-dept{margin-bottom:26px;border:1px solid #D3DFEA;border-radius:16px;padding:0 12px 12px;background:#F6F9FC;box-shadow:0 4px 14px rgba(19,61,100,.06);}
+.okr-dept-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 -12px 12px;padding:12px 18px;font-size:15.5px;color:#fff;background:linear-gradient(to left,#133D64,#1E5A86);border-radius:15px 15px 0 0;}
+.okr-dept-h>b{font-size:19px;font-weight:800;color:#fff;letter-spacing:.2px;}
+.okr-dept-h .note-meta{color:#D3E3F0;font-size:12.5px;}
+.okr-dept-h .odh-pct{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:2px 12px;font-size:12.5px;font-weight:700;}
+.okr-dept-h .pr-tag-btn{background:#fff;color:#133D64;border-color:#fff;font-weight:700;}
+.okr-dept-h .pr-tag-btn:hover{background:#E7F2F2;}
 .okr-secstrip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
 .okr-secchip{border:1px solid #CFDCE8;background:#fff;border-radius:12px;padding:8px 12px;font-family:inherit;cursor:pointer;text-align:start;display:flex;flex-direction:column;gap:2px;min-width:170px;}
 .okr-secstrip .okr-secchip{min-width:0;padding:10px 12px;gap:6px;border-width:1.5px;border-inline-start-width:5px;}
@@ -18612,7 +18617,7 @@ function renderOkrAdmin(){
       <button type="button" class="pr-add" id="okraAdd">＋ إضافة هدف لدائرة</button>${okrAddLockChip(y)}
     </div>
     ${depts.length ? depts.map(d=>{ const g = list.filter(p=>p.deptId===d.id).sort((a,b)=>dirCodeCmp(a.code,b.code)); const dm = okrAggregate(okrDeptGoals(d.id, y).map(okrGoalMetrics));
-      return `<section class="okr-dept"><div class="okr-dept-h"><b>🏢 ${escapeHtml(d.name)}</b><span class="note-meta">مدير الدائرة: ${escapeHtml(managerOfDept(d.id)||"—")} • إنجاز الدائرة ${dm.noData ? "—" : dm.actual + "%"}</span>${okrWeightWarn(d.id, y)}</div>
+      return `<section class="okr-dept"><div class="okr-dept-h"><b>🏢 ${escapeHtml(d.name)}</b><span class="odh-pct">إنجاز الدائرة ${dm.noData ? "—" : dm.actual + "%"}</span><span class="note-meta">مدير الدائرة: ${escapeHtml(managerOfDept(d.id)||"—")}</span>${okrWeightWarn(d.id, y)}</div>
         ${g.map(p=> okrGoalCardHTML(p, { review:true })).join("")}</section>`; }).join("") : `<div class="empty-note">لا توجد أهداف مطابقة لـ${okrYLabel(y)}.</div>`}`;
   box.querySelectorAll("[data-okra-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.okraYear); renderOkrAdmin(); });
   document.getElementById("okraDept").onchange = e=>{ OKR_UI.adminDept = e.target.value; renderOkrAdmin(); };
@@ -19303,7 +19308,7 @@ function renderSecGoals(){
       ${r!=="pm" && allSecs.length>1 ? `<div class="ich-secf"><button type="button" class="${secs.length>1 ? "on" : ""}" data-ichsec="">كل الأقسام <b>${allSecs.reduce((t,x)=> t + okrSecGoals(x.id, y).length, 0)}</b></button>${allSecs.map(x=>{ const n = okrSecGoals(x.id, y).length; return `<button type="button" class="${secs.length===1 && secs[0].id===x.id ? "on" : ""}${n ? "" : " empty"}" data-ichsec="${x.id}">${escapeHtml(x.name)} <b>${n}</b></button>`; }).join("")}</div>` : ""}
       ${!all.length ? `<div class="empty-note">لا توجد أهداف لهذا القسم في ${okrYLabel(y)}.</div>` : ""}${all.length ? ichRowsHTML(secs.flatMap(x=> okrSecGoals(x.id, y).map(p=> p._shared ? p : { ...p, _for: x.id })).filter((p,i,arr)=> arr.findIndex(z=>z.code===p.code && z._for===p._for)===i)) : ""}</div>` : ""}
     ${ICH_UI.view==="chart" && all.length ? "" : (secs.length ? secs.map(x=>{ const g = okrSecGoals(x.id, y); const sm = okrAggregate(g.map(okrGoalMetrics)); const heads = ALL_PROJECT_MANAGERS.filter(pm=> pm.role==="head" && pm.sectionId===x.id).map(pm=>pm.name);
-      return `<section class="okr-dept"><div class="okr-dept-h"><b>🏷️ ${escapeHtml(x.name)}</b><span class="note-meta">رئيس القسم: ${heads.length ? heads.map(escapeHtml).join("، ") : "—"} • الإنجاز ${sm.noData ? "—" : sm.actual + "%"}</span>${okrSecWeightWarn(x.id, y)}
+      return `<section class="okr-dept"><div class="okr-dept-h"><b>🏷️ ${escapeHtml(x.name)}</b><span class="odh-pct">الإنجاز ${sm.noData ? "—" : sm.actual + "%"}</span><span class="note-meta">رئيس القسم: ${heads.length ? heads.map(escapeHtml).join("، ") : "—"}</span>${okrSecWeightWarn(x.id, y)}
         ${canAddFor(x.id) ? `<button type="button" class="pr-tag-btn" style="margin-inline-start:auto;padding:6px 12px;font-size:13px;" data-secg-add="${x.id}">＋ إضافة هدف للقسم</button>` : ""}</div>
         ${g.length ? g.map(p=> okrGoalCardHTML(p, { review:true })).join("") : `<div class="empty-note">لا توجد أهداف لهذا القسم في ${okrYLabel(y)}.</div>`}</section>`; }).join("")
       : `<div class="empty-note">${deptId ? "لا توجد أقسام مسجّلة لهذه الدائرة." : "حسابك غير مُسنَد لدائرة أو قسم بعد."}</div>`)}
