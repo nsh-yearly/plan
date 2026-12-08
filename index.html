@@ -925,6 +925,11 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .okr-sp-chip{display:inline-flex;align-items:center;gap:6px;background:#F7FAFC;border:1px solid #DCE6EF;border-radius:999px;padding:2px 4px 2px 10px;font-size:12px;}
 .okr-sp-chip b{color:#0D2B47;} .okr-sp-chip small{color:#7A8796;}
 .okr-sp-chip .pr-chip{margin:0;} .okr-sp-chip .pr-tag-btn{padding:2px 8px;font-size:11px;}
+.dgn-f{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.dgn-f label{font-weight:700;font-size:13px;color:#33475B;}
+.dgn-f select,.dgn-f textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:9px 12px;border:1px solid #C9D6E3;border-radius:10px;background:#fff;color:#1B2733;direction:rtl;line-height:1.7;}
+.dgn-f textarea{resize:vertical;min-height:110px;}
+.dgn-f select:focus,.dgn-f textarea:focus{outline:none;border-color:#2F7F86;box-shadow:0 0 0 3px rgba(47,127,134,.15);}
 /* ===== تجربة المريض ===== */
 .px-pair{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 12px 10px;margin-bottom:10px;overflow-x:auto;}
 .px-pc{flex:1;min-width:84px;text-align:center;}
@@ -17766,10 +17771,10 @@ function openDgNoteModal(p, rerender){
   const krs = okrKRs(p), isSec = !!(p._sec || p.sectionId);
   const owner = isSec ? ("مدير الدائرة ورئيس " + (sectionName(p.sectionId) || "القسم")) : ("مدير " + (deptName(p.deptId) || "الدائرة"));
   const body = `<div class="pr-ev" style="margin:0 0 12px;"><span class="okr-code">${okrGoalLabel(p)}</span> <b>${escapeHtml(p.name)}</b><br><span class="note-meta">${escapeHtml(deptName(p.deptId))}${isSec ? " › " + escapeHtml(sectionName(p.sectionId)) : ""} • تصل الملاحظة إلى: ${escapeHtml(owner)}${krs.length ? " ومسؤول النتيجة إن حُدِّدت" : ""}، وتُسجَّل في «سجل القرارات والملاحظات» لمتابعة تنفيذها.</span></div>
-    <label class="pr-lbl">الملاحظة على</label>
-    <select id="dgnT" class="pr-in"><option value="">🎯 الهدف كاملًا</option>${krs.map((k,i)=> `<option value="${k.id}">📈 ${okrKrNo(p,i)} — ${escapeHtml(k.name)}</option>`).join("")}</select>
-    <label class="pr-lbl" style="margin-top:10px;">نص الملاحظة / التوجيه</label>
-    <textarea id="dgnX" class="pr-in" rows="4" placeholder="مثال: مراجعة المستهدف المتوقع ليكون أكثر طموحًا، وعرض خطة التنفيذ في الاجتماع القادم"></textarea>
+    <div class="pr-fld dgn-f"><label>الملاحظة على</label>
+      <select id="dgnT"><option value="">🎯 الهدف كاملًا</option>${krs.map((k,i)=> `<option value="${k.id}">📈 ${okrKrNo(p,i)} — ${escapeHtml(k.name)}</option>`).join("")}</select></div>
+    <div class="pr-fld dgn-f"><label>نص الملاحظة / التوجيه</label>
+      <textarea id="dgnX" rows="5" placeholder="مثال: مراجعة المستهدف المتوقع ليكون أكثر طموحًا، وعرض خطة التنفيذ في الاجتماع القادم"></textarea></div>
     <div class="pr-err" id="dgnErr"></div>`;
   const ov = prioModalShell("📝 ملاحظة المدير العام", body, `<span style="flex:1"></span><button type="button" class="pr-btn" id="dgnCancel">إلغاء</button><button type="button" class="pr-btn pri" id="dgnSave">📨 تسجيل وإرسال للمعني</button>`);
   const $ = q=> ov.querySelector(q);
