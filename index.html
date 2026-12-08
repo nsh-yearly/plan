@@ -921,6 +921,10 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .pr-btn.dgn{background:#FFF8E6;border-color:#E9C46A;color:#6B4E00;}
 .dg-notes.dgm{background:#FFF4F0;border-color:#F2B9A5;} .dg-notes.dgm>b{color:#8E3B1E;}
 .dr-dg{display:inline-block;background:#FFF1D6;color:#6B4E00;border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:800;}
+.okr-sp-in{margin-inline-start:auto;display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.okr-sp-chip{display:inline-flex;align-items:center;gap:6px;background:#F7FAFC;border:1px solid #DCE6EF;border-radius:999px;padding:2px 4px 2px 10px;font-size:12px;}
+.okr-sp-chip b{color:#0D2B47;} .okr-sp-chip small{color:#7A8796;}
+.okr-sp-chip .pr-chip{margin:0;} .okr-sp-chip .pr-tag-btn{padding:2px 8px;font-size:11px;}
 /* ===== تجربة المريض ===== */
 .px-pair{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 12px 10px;margin-bottom:10px;overflow-x:auto;}
 .px-pc{flex:1;min-width:84px;text-align:center;}
@@ -17707,12 +17711,11 @@ function okrGoalCardHTML(p, ctx){
       ${p.okrStatus==="returned" && p.reviewNote ? `<div class="okr-note">↩️ ملاحظة ${p._sec ? "مدير الدائرة" : (p.dg && p.dg.status==="returned" ? "المدير العام" : "قسم التخطيط")}: ${escapeHtml(p.reviewNote)}</div>` : ""}
       ${okrDgNotesHTML(p)}${okrDgMeetNotesHTML(p)}
       ${p.owner ? `<div class="own-line">👤 المسؤول عن الهدف: <b>${escapeHtml(p.owner)}</b>${okrIsMine(p) ? ` <span class="own-me">مُسند إليك</span>` : ""}</div>` : ""}
-      ${p._sec ? `<div class="okr-links"><span>ينعكس على هدف الدائرة:</span>${(()=>{ const pg = PROGRAMS.find(x=>x.code===p.parentCode); return pg ? `<span class="org-chip">${okrGoalLabel(pg)}: ${escapeHtml(pg.name)}</span>` : `<span class="org-chip" style="background:#EEF2F7;color:#566476;">غير مرتبط بأي هدف في الدائرة</span>`; })()}</div>` : `<div class="okr-links">
+      ${p._sec ? `<div class="okr-links"><span>ينعكس على هدف الدائرة:</span>${(()=>{ const pg = PROGRAMS.find(x=>x.code===p.parentCode); return pg ? `<span class="org-chip">${okrGoalLabel(pg)}: ${escapeHtml(pg.name)}</span>` : `<span class="org-chip" style="background:#EEF2F7;color:#566476;">غير مرتبط بأي هدف في الدائرة</span>`; })()}${secPartnersHTML(p, ctx)}</div>` : `<div class="okr-links">
         <span>الاتجاهات الاستراتيجية:</span>${okrGoalDirs(p).length ? okrGoalDirs(p).map(id=>`<span class="pr-chip dir">🧭 ${escapeHtml(directionName(id))}</span>`).join("") : `<span class="org-chip" style="background:#EEF2F7;color:#566476;">غير مرتبط</span>`}
         ${prios.length ? `<span style="margin-inline-start:8px;">يعالج الأولويات:</span>${prios.map(x=>`<span class="pr-chip dir">🧭 ${escapeHtml(x.title)}</span>`).join("")}` : ""}
         ${(()=>{ const sg = okrSecGoalsOfParent(p.code); return sg.length ? `<span style="margin-inline-start:8px;">أهداف الأقسام المنعكسة:</span>${sg.map(x=>`<span class="org-chip">🏷️ ${escapeHtml(sectionName(x.sectionId))} — ${okrGoalLabel(x)}: ${escapeHtml(x.name)} (${okrGoalMetrics(x).noData ? "—" : okrGoalMetrics(x).actual + "%"})</span>`).join("")}` : ""; })()}
       </div>`}
-      ${p._sec ? secPartnersHTML(p, ctx) : ""}
       <div class="ij-krh">النتائج الرئيسية للهدف ${okrKrSumChip(p)}${(ctx.review || canEdit) && okrSmartScore(p)!=null ? ` <span class="perf-chip" style="background:${okrSmartScore(p)>=4.5?"#E3F2E8":okrSmartScore(p)>=3.5?"#FFF4D6":"#FBE3E5"};color:${okrSmartScore(p)>=4.5?"#1E7A3D":okrSmartScore(p)>=3.5?"#7A5A00":"#B3202E"};" title="متوسط مطابقة النتائج لمعايير SMART">جودة الصياغة SMART ${okrSmartScore(p)}/5</span>` : ""}</div>
       ${krs.length ? `<div style="overflow-x:auto;"><table class="ij-table"><thead><tr><th rowspan="2">النتائج الرئيسية</th><th rowspan="2">وزن النتيجة</th><th rowspan="2">نوع المؤشر</th><th colspan="3">المستهدفات</th><th rowspan="2">الأداء الفعلي (تراكمي)</th><th rowspan="2">الإنجاز</th><th rowspan="2"></th></tr><tr><th>منخفض</th><th>متوقع</th><th>عالي</th></tr></thead>
         <tbody>${krs.map(krRow).join("")}</tbody></table></div>` : `<div class="empty-note">لم تُضف نتائج رئيسية لهذا الهدف بعد.</div>`}
@@ -20933,13 +20936,13 @@ function secPartnersHTML(p, ctx){
     if(x.status==="pending_mgr" && (okrIsDeptMgr(x.deptId) || currentRole()==="admin")) btns.push(`<button type="button" class="pr-tag-btn" data-sp-app="${p.code}|${x.sectionId}">✅ اعتماد الشراكة</button><button type="button" class="pr-tag-btn" style="background:#FBE3E5;color:#8E1825;" data-sp-rej="${p.code}|${x.sectionId}">رفض</button>`);
     if((x.status==="active" || x.status==="invited" || x.status==="pending_mgr") && (canAdd || (me && me.sectionId===x.sectionId) || okrIsDeptMgr(x.deptId))) btns.push(`<button type="button" class="pr-tag-btn" style="background:#F1F5F9;color:#566476;" data-sp-end="${p.code}|${x.sectionId}">إنهاء</button>`);
     const krs = okrKRs(p).filter(k=> k.ownerSection===x.sectionId).length;
-    return `<div class="pr-proj" style="flex-wrap:wrap;"><span style="flex:1 1 240px;">🤝 <b>${escapeHtml(sectionName(x.sectionId))}</b> <span class="note-meta">— ${escapeHtml(deptName(x.deptId))}${x.weight!=null && x.status!=="invited" ? ` • وزن الهدف لديه ${x.weight}%` : ""}${x.status==="active" ? ` • ${krs} نتائج مسندة إليه` : ""}</span>${x.note ? `<div class="note-meta">💬 ${escapeHtml(x.note)}</div>` : ""}</span>
-      <span class="pr-chip ${x.status==="active"?"out":x.status==="declined"||x.status==="rejected"?"warn":"draft"}">${SP_STATUS[x.status]||x.status}</span>${btns.join("")}</div>`;
+    return `<span class="okr-sp-chip" title="${escapeAttr(deptName(x.deptId) + (x.weight!=null && x.status!=="invited" ? " • وزن الهدف لديه " + x.weight + "%" : "") + (x.status==="active" ? " • " + krs + " نتائج مسندة إليه" : "") + (x.note ? " • " + x.note : ""))}"><b>${escapeHtml(sectionName(x.sectionId))}</b>${x.status==="active" && krs ? `<small>${krs} نتائج</small>` : ""}${x.note ? `<small>💬</small>` : ""}<span class="pr-chip ${x.status==="active"?"out":x.status==="declined"||x.status==="rejected"?"warn":"draft"}">${SP_STATUS[x.status]||x.status}</span>${btns.join("")}</span>`;
   };
   if(!parts.length && !canAdd) return "";
-  return `<div class="okr-sp"><div class="okr-sp-h">🤝 الأقسام الشريكة في الهدف ${p._shared ? `<span class="note-meta">— الهدف لـ${escapeHtml(sectionName(p.sectionId))} (${escapeHtml(deptName(p.deptId))})</span>` : ""}</div>
-    ${parts.map(row).join("") || `<div class="note-meta">لا توجد أقسام شريكة. يمكن إشراك قسم من الدائرة نفسها أو من دائرة أخرى، ويحدّث كل قسم النتائج المسندة إليه.</div>`}
-    ${canAdd ? `<button type="button" class="pr-tag-btn" style="margin-top:8px;padding:6px 12px;" data-sp-add="${p.code}">🤝 إضافة قسم شريك</button>` : ""}</div>`;
+  // سطر واحد بجانب «ينعكس على هدف الدائرة» (في الجهة اليسرى)
+  return `<span class="okr-sp-in"><span>🤝 الأقسام الشريكة:</span>${p._shared ? `<span class="note-meta">الهدف لـ${escapeHtml(sectionName(p.sectionId))} (${escapeHtml(deptName(p.deptId))})</span>` : ""}
+    ${parts.map(row).join("") || `<span class="org-chip" style="background:#EEF2F7;color:#566476;" title="يمكن إشراك قسم من الدائرة نفسها أو من دائرة أخرى، ويحدّث كل قسم النتائج المسندة إليه">لا يوجد</span>`}
+    ${canAdd ? `<button type="button" class="pr-tag-btn" data-sp-add="${p.code}" title="إشراك قسم من الدائرة نفسها أو من دائرة أخرى">＋ إضافة قسم شريك</button>` : ""}</span>`;
 }
 function openSpAddModal(p, rerender){
   const taken = new Set([p.sectionId, ...secPartners(p).filter(x=> x.status!=="declined" && x.status!=="rejected").map(x=>x.sectionId)]);
