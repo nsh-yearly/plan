@@ -907,6 +907,17 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .cal-chks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 8px;font-size:13px;}
 .cal-chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
 .cal-scope{font-size:13px;font-weight:700;color:#133D64;margin:4px 0 8px;}
+.ka-row.ka-focus{outline:3px solid #D64553;outline-offset:2px;background:#FFF5F6 !important;border-radius:10px;animation:kaPulse 1.2s ease 2;}
+@keyframes kaPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,83,.0)}50%{box-shadow:0 0 0 8px rgba(214,69,83,.18)}}
+.ij-acts .ij-acts-list{display:none;}
+.ij-acts.open .ij-acts-list{display:block;}
+.ij-acts-tog{border:1px solid #C9D6E3;background:#fff;color:#133D64;border-radius:999px;padding:3px 12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+.ij-acts-tog:hover{background:#EEF4F9;}
+.pr-kpi.okra-f.on{box-shadow:0 0 0 2px #133D64 inset;background:#F3F7FB;}
+.mn-scope{margin:10px 0 0;}
+.mn-scope select{min-width:240px;}
+.dec-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;width:100%;}
+.dec-pick select{width:100%;}
 /* ===== تجربة المريض ===== */
 .px-pair{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 12px 10px;margin-bottom:10px;overflow-x:auto;}
 .px-pc{flex:1;min-width:84px;text-align:center;}
@@ -3577,10 +3588,10 @@ tr.rejected-row td{background:#FDF6F6;}
 
   <div class="dash-wrap" id="dlDecisionsView">
     <div class="section-title" style="margin-top:0;">تسجيل قرار أو ملاحظة جديدة</div>
-    <div class="section-desc">اختر هدف الدائرة المعني واكتب القرار أو الملاحظة — تصل مباشرة لمدير الدائرة لمتابعتها وتنفيذها.</div>
+    <div class="section-desc">اختر الدائرة، ثم أهداف الدائرة أو قسمًا معينًا، ثم الهدف، واكتب القرار أو الملاحظة — تصل مباشرة لمدير الدائرة (ولرئيس القسم إن كان الهدف لقسم) لمتابعتها وتنفيذها.</div>
     <div class="pending-list">
       <div class="decision-add-form">
-        <select id="decisionProgramSelect"></select>
+        <div class="dec-pick"><select id="decDept"></select><select id="decUnit" disabled><option value="">— الجهة —</option></select><select id="decisionProgramSelect" disabled><option value="">— الهدف —</option></select></div>
         <select id="decisionProjectSelect"><option value="">(اختياري) مشروع محدد ضمن الهدف</option></select>
         <textarea id="decisionText" rows="2" placeholder="نص القرار أو الملاحظة..."></textarea>
         <button class="add-btn" id="addDecisionBtn">➕ إضافة للسجل</button>
@@ -3680,8 +3691,9 @@ tr.rejected-row td{background:#FDF6F6;}
     <div class="section-desc">أرسل رسالة واتساب أو بريدًا إلكترونيًا لمدير دائرة أو رئيس قسم أو موظف بنص تكتبه أنت (مثل طلب حضور لمناقشة نقاط معيّنة)، مع تفاصيل هدف المديرية/هدف الدائرة المختارة. تُسجَّل كل مراسلة بتاريخها ويمكن فتح تفاصيلها لاحقًا.</div>
     <div class="pending-list">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:12px;">
-        <div style="display:flex;flex-direction:column;gap:4px;"><label class="corr-lbl">هدف المديرية (اختياري)</label><select id="corrGoal" class="corr-inp"></select></div>
-        <div style="display:flex;flex-direction:column;gap:4px;"><label class="corr-lbl">هدف الدائرة (اختياري)</label><select id="corrProgram" class="corr-inp"></select></div>
+        <div style="display:flex;flex-direction:column;gap:4px;"><label class="corr-lbl">الدائرة (اختياري)</label><select id="corrGoal" class="corr-inp"></select></div>
+        <div style="display:flex;flex-direction:column;gap:4px;"><label class="corr-lbl">أهداف الدائرة أو القسم</label><select id="corrUnit" class="corr-inp"></select></div>
+        <div style="display:flex;flex-direction:column;gap:4px;"><label class="corr-lbl">الهدف (اختياري)</label><select id="corrProgram" class="corr-inp"></select></div>
         <div style="display:none;flex-direction:column;gap:4px;"><label class="corr-lbl">المشروع (اختياري)</label><select id="corrProject" class="corr-inp"></select></div>
         <div style="display:flex;flex-direction:column;gap:4px;"><label class="corr-lbl">اسم المُرسِل (للتوثيق)</label><input type="text" id="corrSender" class="corr-inp" maxlength="80"></div>
       </div>
@@ -5886,12 +5898,15 @@ function listenToDecisions(cb){
 }
 function addDecision(programCode, text, projectId){
   if(!firebaseReady){ alert("لم يتم ربط قاعدة البيانات بعد."); return Promise.resolve(false); }
-  const program = PROGRAMS.find(p=>p.code===programCode);
+  const program = goalByAnyCode(programCode);
   const project = projectId ? ALL_PROJECTS.find(p=>p.id===projectId) : null;
   return db.collection(DECISION_LOG_COLLECTION).add({
     programCode: programCode,
     programName: program ? program.name : "",
-    govManager: program ? program.govManager : "",
+    govManager: program ? (program.govManager || managerOfDept(program.deptId) || "") : "",
+    deptId: program ? (program.deptId || "") : "",
+    sectionId: program && program.sectionId ? program.sectionId : "",
+    goalLabel: program ? okrGoalLabel(program.sectionId ? { ...program, _sec:true } : program).replace(/<[^>]+>/g,"") : "",
     projectId: projectId || "",
     projectName: project ? project.projectName : "",
     text: text,
@@ -7001,7 +7016,8 @@ function renderPMComms(){
       openProjectDetailForm(row.dataset.projectId);
     };
   });
-  const myDecisions = ALL_DECISIONS.filter(d=> d.projectId && projectIds.includes(d.projectId))
+  const mySecId = (typeof okrMyHeadRec==="function" && okrMyHeadRec() || {}).sectionId;
+  const myDecisions = ALL_DECISIONS.filter(d=> (d.projectId && projectIds.includes(d.projectId)) || (d.sectionId && d.sectionId===mySecId))
     .sort((a,b)=>{
       const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
       const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
@@ -7070,7 +7086,8 @@ function checkAndShowLateStepsPopup(){
     findLateSteps(pr).forEach(s=> lateEntries.push({ project: pr, step: s }));
   });
   const myProgramCodes = new Set(PROGRAMS.filter(p=>p.govManager===currentManager).map(p=>p.code));
-  const unresolvedDecisions = ALL_DECISIONS.filter(d=> myProgramCodes.has(d.programCode) && !d.resolved);
+  const myDeptId = deptOfManager(currentManager);
+  const unresolvedDecisions = ALL_DECISIONS.filter(d=> (myProgramCodes.has(d.programCode) || (d.deptId && d.deptId===myDeptId)) && !d.resolved);
   const activeAnnouncements = getActiveAnnouncementsFor(currentManager);
   const pendingNotes = getPendingPlanningNotes(myProjects);
   const awaiting = getChallengesAwaitingExec(myProjects);
@@ -7526,7 +7543,8 @@ function renderManagerComms(){
     };
   });
   const myProgramCodes = new Set(PROGRAMS.filter(p=>p.govManager===currentManager).map(p=>p.code));
-  const myDecisions = ALL_DECISIONS.filter(d=> myProgramCodes.has(d.programCode))
+  const myDeptId2 = deptOfManager(currentManager);
+  const myDecisions = ALL_DECISIONS.filter(d=> myProgramCodes.has(d.programCode) || (d.deptId && d.deptId===myDeptId2))
     .sort((a,b)=>{
       const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
       const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
@@ -8516,35 +8534,24 @@ function listenToCorrespondence(cb){
 function corrGreeting(gender){ return gender==="male" ? "الفاضل" : (gender==="female" ? "الفاضلة" : "الفاضل/الفاضلة"); }
 // يبني قوائم الاختيار المتسلسلة (هدف ← هدف ← مشروع ← مستلم) مع الحفاظ على الاختيار الحالي إن بقي صالحًا
 function corrBuildSelects(){
-  const goalSel = document.getElementById("corrGoal"), progSel = document.getElementById("corrProgram"), projSel = document.getElementById("corrProject");
-  const prevGoal = goalSel.value, prevProg = progSel.value, prevProj = projSel.value;
-  goalSel.innerHTML = `<option value="">— الكل —</option>` + STRATEGIC_GOALS.map(g=>`<option value="${g.id}">${g.id}. ${escapeHtml(g.name)}</option>`).join("");
-  goalSel.value = prevGoal;
-  const progs = PROGRAMS.filter(p=> !goalSel.value || hasGoal(p, goalSel.value));
-  progSel.innerHTML = `<option value="">— الكل —</option>` + progs.map(p=>`<option value="${p.code}">${p.code} — ${escapeHtml(p.name)}</option>`).join("");
-  progSel.value = progs.some(p=>p.code===prevProg) ? prevProg : "";
-  const projs = ALL_PROJECTS.filter(p=> (!goalSel.value || hasGoal(p, goalSel.value)) && (!progSel.value || p.programCode===progSel.value));
-  projSel.innerHTML = `<option value="">— الكل —</option>` + projs.map(p=>`<option value="${p.id}">${escapeHtml(p.projectName)} (${p.programCode} · ${p.year})</option>`).join("");
-  projSel.value = projs.some(p=>p.id===prevProj) ? prevProj : "";
+  const dS = document.getElementById("corrGoal"), uS = document.getElementById("corrUnit"), gS = document.getElementById("corrProgram");
+  goalPickerFill(dS, uS, gS, { anyLabel:true });
+  document.getElementById("corrProject").innerHTML = `<option value="">— الكل —</option>`;
   corrBuildRecipients();
 }
-// المشاريع/الأهداف الداخلة في نطاق الاختيار الحالي
+// النطاق الحالي: الدائرة ← الجهة (أهداف الدائرة/قسم) ← الهدف
 function corrScope(){
-  const goalId = document.getElementById("corrGoal").value, programCode = document.getElementById("corrProgram").value, projectId = document.getElementById("corrProject").value;
-  const project = projectId ? ALL_PROJECTS.find(p=>p.id===projectId) : null;
-  const projects = ALL_PROJECTS.filter(p=> project ? p.id===project.id : ((!goalId || hasGoal(p, goalId)) && (!programCode || p.programCode===programCode)));
-  const programs = PROGRAMS.filter(p=> project ? p.code===project.programCode : ((!goalId || hasGoal(p, goalId)) && (!programCode || p.code===programCode)));
-  return { goalId, programCode, projectId, project, projects, programs, hasFilter: !!(goalId||programCode||projectId) };
+  const deptId = document.getElementById("corrGoal").value, unit = deptId ? document.getElementById("corrUnit").value : "", code = document.getElementById("corrProgram").value;
+  const goal = code ? goalByAnyCode(code) : null;
+  return { deptId, unit, code, goal, project:null, projects:[], programs: goal ? [goal] : [], goalId:"", programCode: code, projectId:"", hasFilter: !!deptId };
 }
 function corrRecipientsList(){
   const sc = corrScope();
-  const execNames = [...new Set([...sc.programs.map(p=>p.govManager), ...sc.projects.map(p=>p.govManager)].filter(Boolean))];
-  const execs = execNames.map(name=>{
-    const a = ALL_MANAGER_AUTH.find(x=>x.id===name) || {};
-    return { key:"exec:"+name, type:"exec", id:name, name, phone:a.phone||"", email:a.email||"", gender:a.gender||"", label:`👤 مدير دائرة — ${name}` };
-  });
-  const pms = ALL_PROJECT_MANAGERS.filter(pm=> !sc.hasFilter || projectsOfPM(pm.employeeId).some(p=> sc.projects.includes(p)))
-    .map(pm=>({ key:"pm:"+pm.employeeId, type:"pm", id:pm.employeeId, name:pm.name, phone:pm.phone||"", email:pm.email||"", gender:pm.gender||"", label:`${pmRoleLabel(pm.name, true)} — ${pm.name}` }));
+  const mgrs = (typeof ALL_MANAGERS_FULL!=="undefined" ? ALL_MANAGERS_FULL : []).filter(m=> !sc.deptId || m.deptId===sc.deptId);
+  const execs = mgrs.map(m=>{ const a = ALL_MANAGER_AUTH.find(x=>x.id===m.name) || {};
+    return { key:"exec:"+m.name, type:"exec", id:m.name, name:m.name, phone:a.phone||m.phone||"", email:a.email||m.email||"", gender:a.gender||"", label:`👤 مدير ${deptName(m.deptId) || "دائرة"} — ${m.name}` }; });
+  const pms = ALL_PROJECT_MANAGERS.filter(pm=> !sc.deptId || (pm.deptId===sc.deptId && (sc.unit==="dept" || !sc.unit || pm.sectionId===sc.unit)))
+    .map(pm=>({ key:"pm:"+pm.employeeId, type:"pm", id:pm.employeeId, name:pm.name, phone:pm.phone||"", email:pm.email||"", gender:pm.gender||"", label:`${pm.role==="head" ? "رئيس " + (sectionName(pm.sectionId) || "قسم") : "موظف" + (pm.sectionId ? " — " + sectionName(pm.sectionId) : "")} — ${pm.name}` }));
   return [...execs, ...pms];
 }
 function corrBuildRecipients(){
@@ -8577,16 +8584,11 @@ function corrSelectedGroupRecipients(){
 }
 function corrContext(){
   const sc = corrScope();
-  const project = sc.project;
-  const programCode = project ? project.programCode : sc.programCode;
-  const program = programCode ? PROGRAMS.find(p=>p.code===programCode) : null;
-  const goalId = project ? project.goalId : (program ? program.goalId : sc.goalId);
-  const goal = goalId ? STRATEGIC_GOALS.find(g=>String(g.id)===String(goalId)) : null;
+  const unitName = sc.deptId ? deptName(sc.deptId) + (sc.unit && sc.unit!=="dept" ? " — " + sectionName(sc.unit) : "") : "";
   return {
-    goalName: goal ? `${goal.id}. ${goal.name}` : "",
-    programLabel: program ? `${program.code} — ${program.name}` : (project ? `${project.programCode} — ${project.programName||""}` : ""),
-    projectName: project ? project.projectName : "",
-    projectId: project ? project.id : ""
+    goalName: unitName,
+    programLabel: sc.goal ? `${okrGoalLabel(sc.goal.sectionId ? { ...sc.goal, _sec:true } : sc.goal).replace(/<[^>]+>/g,"")} — ${sc.goal.name}` : "",
+    projectName: "", projectId: ""
   };
 }
 function corrComposeMessage(rec, text, sender, includeCtx){
@@ -8595,8 +8597,8 @@ function corrComposeMessage(rec, text, sender, includeCtx){
   let msg = `${corrGreeting(rec.gender)} ${rec.name}،\n`;
   if(includeCtx && (ctx.goalName || ctx.programLabel || ctx.projectName)){
     msg += "\n";
-    if(ctx.goalName) msg += `هدف المديرية: ${ctx.goalName}\n`;
-    if(ctx.programLabel) msg += `هدف الدائرة: ${ctx.programLabel}\n`;
+    if(ctx.goalName) msg += `الجهة: ${ctx.goalName}\n`;
+    if(ctx.programLabel) msg += `الهدف: ${ctx.programLabel}\n`;
     if(ctx.projectName) msg += `المشروع: ${ctx.projectName}\n`;
   }
   msg += `\n${text.trim()}\n\nالمُرسِل: ${sender.trim()}\nالتاريخ: ${todayStr}\n\nقسم التخطيط والدراسات\nمنصة مسار: ${PLATFORM_URL}`;
@@ -8613,8 +8615,8 @@ function corrComposeGroupMessage(text, sender, includeCtx){
   let msg = `السادة الأفاضل،\n`;
   if(includeCtx && (ctx.goalName || ctx.programLabel || ctx.projectName)){
     msg += "\n";
-    if(ctx.goalName) msg += `هدف المديرية: ${ctx.goalName}\n`;
-    if(ctx.programLabel) msg += `هدف الدائرة: ${ctx.programLabel}\n`;
+    if(ctx.goalName) msg += `الجهة: ${ctx.goalName}\n`;
+    if(ctx.programLabel) msg += `الهدف: ${ctx.programLabel}\n`;
     if(ctx.projectName) msg += `المشروع: ${ctx.projectName}\n`;
   }
   msg += `\n${text.trim()}\n\nالمُرسِل: ${sender.trim()}\nالتاريخ: ${todayStr}\n\nقسم التخطيط والدراسات\nمنصة مسار: ${PLATFORM_URL}`;
@@ -8797,7 +8799,7 @@ document.getElementById("dlTabChallenges").onclick = ()=> switchDLTab("challenge
 document.getElementById("printChallengesBtn").onclick = printChallengesReport;
 document.getElementById("dlTabAnnounce").onclick = ()=> switchDLTab("announce");
 document.getElementById("dlTabCorr").onclick = ()=> switchDLTab("corr");
-["corrGoal","corrProgram","corrProject"].forEach(id=> document.getElementById(id).onchange = corrBuildSelects);
+["corrGoal","corrUnit","corrProgram","corrProject"].forEach(id=> document.getElementById(id).onchange = ()=>{ if(id==="corrGoal"){ document.getElementById("corrUnit").value = "dept"; document.getElementById("corrProgram").value = ""; } if(id==="corrUnit") document.getElementById("corrProgram").value = ""; corrBuildSelects(); });
 document.getElementById("corrRecipient").onchange = corrUpdatePreview;
 document.getElementById("corrIncludeCtx").onchange = corrUpdatePreview;
 function corrToggleMode(){
@@ -9717,9 +9719,26 @@ function renderRequestsScreen(){
   });
 }
 
+// اختيار متسلسل: الدائرة ← (أهداف الدائرة | قسم) ← الهدف — يُستخدم في القرارات والمراسلات
+function goalPickerFill(dSel, uSel, gSel, opts={}){
+  const prevD = dSel.value, prevU = uSel.value, prevG = gSel.value;
+  dSel.innerHTML = `<option value="">${opts.anyLabel ? "— كل الدوائر —" : "— اختر الدائرة —"}</option>` + DEPARTMENTS.map(d=> `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("");
+  dSel.value = DEPARTMENTS.some(d=> d.id===prevD) ? prevD : "";
+  const d = dSel.value;
+  uSel.disabled = !d;
+  uSel.innerHTML = d ? `<option value="dept">🏢 أهداف الدائرة</option>` + sectionsOfDept(d).map(x=> `<option value="${x.id}">🏷️ ${escapeHtml(x.name)}</option>`).join("") : `<option value="">— الجهة —</option>`;
+  if(d) uSel.value = (prevU==="dept" || sectionsOfDept(d).some(x=> x.id===prevU)) ? prevU : "dept";
+  const u = uSel.value;
+  const goals = !d ? [] : u==="dept" ? PROGRAMS.filter(p=> p.deptId===d) : SEC_GOALS.filter(p=> p.sectionId===u);
+  goals.sort((a,b)=> (Number(b.year)||0)-(Number(a.year)||0) || String(a.code).localeCompare(String(b.code), undefined, {numeric:true}));
+  gSel.disabled = !d;
+  gSel.innerHTML = `<option value="">${opts.anyLabel ? "— كل الأهداف —" : (goals.length ? "— اختر الهدف —" : "لا توجد أهداف")}</option>` + goals.map(p=> `<option value="${p.code}">${p.year ? "(" + p.year + ") " : ""}${escapeHtml(okrGoalLabel(p).replace(/<[^>]+>/g,""))} — ${escapeHtml(p.name)}</option>`).join("");
+  gSel.value = goals.some(p=> p.code===prevG) ? prevG : "";
+}
+function goalByAnyCode(code){ return PROGRAMS.find(p=> p.code===code) || SEC_GOALS.find(p=> p.code===code) || null; }
 function buildDecisionLogScreen(){
-  const opts = "<option value=''>-- اختر هدف الدائرة --</option>" + PROGRAMS.map(p=>`<option value="${p.code}">${p.code} ${p.name} (${p.govManager})</option>`).join("");
-  document.getElementById("decisionProgramSelect").innerHTML = opts;
+  { const dS = document.getElementById("decDept"), uS = document.getElementById("decUnit"), gS = document.getElementById("decisionProgramSelect");
+    const fill = ()=> goalPickerFill(dS, uS, gS); fill(); dS.onchange = ()=>{ uS.value = "dept"; gS.value = ""; fill(); }; uS.onchange = ()=>{ gS.value = ""; fill(); }; }
   document.getElementById("decisionProgramSelect").onchange = ()=>{
     const programCode = document.getElementById("decisionProgramSelect").value;
     const projSel = document.getElementById("decisionProjectSelect");
@@ -9768,13 +9787,14 @@ function buildDecisionLogScreen(){
     const programCode = document.getElementById("decisionProgramSelect").value;
     const projectId = document.getElementById("decisionProjectSelect").value;
     const text = document.getElementById("decisionText").value.trim();
-    if(!programCode){ alert("الرجاء اختيار هدف الدائرة المعني."); return; }
+    if(!programCode){ alert("الرجاء اختيار الدائرة ثم الهدف المعني."); return; }
     if(!text){ alert("الرجاء كتابة نص القرار أو الملاحظة."); return; }
     addDecision(programCode, text, projectId).then(ok=>{
       if(ok){
         const project = projectId ? ALL_PROJECTS.find(p=>p.id===projectId) : null;
         logActivity(ADMIN_NAME, "add_decision", `${programCode}${project?" — "+project.projectName:""} — ${text.slice(0,60)}`);
         document.getElementById("decisionProgramSelect").value = "";
+        document.getElementById("decisionText").value = "";
         document.getElementById("decisionProjectSelect").innerHTML = "<option value=''>(اختياري) مشروع محدد ضمن الهدف</option>";
         document.getElementById("decisionText").value = "";
       }
@@ -9941,7 +9961,7 @@ function renderDecisionLogScreen(){
     return `
       <div class="decision-row ${d.resolved?'resolved':''}">
         <div class="dr-top">
-          <div class="dr-program">${d.programCode} — ${escapeHtml(d.programName)} <span style="color:var(--text-muted);font-weight:400;">(${escapeHtml(d.govManager)})</span>${d.projectName ? ` <span style="color:#5B3EAF;font-weight:700;">📌 مشروع: ${escapeHtml(d.projectName)}</span>` : ""}</div>
+          <div class="dr-program">${d.deptId ? `🏢 ${escapeHtml(deptName(d.deptId))}${d.sectionId ? " › 🏷️ " + escapeHtml(sectionName(d.sectionId)) : ""} • ${escapeHtml(d.goalLabel || d.programCode)}` : d.programCode} — ${escapeHtml(d.programName)} <span style="color:var(--text-muted);font-weight:400;">(${escapeHtml(d.govManager)})</span>${d.projectName ? ` <span style="color:#5B3EAF;font-weight:700;">📌 مشروع: ${escapeHtml(d.projectName)}</span>` : ""}</div>
           <div style="display:flex;gap:6px;">
             <button class="decision-resolve-btn ${d.resolved?'is-resolved':''}" data-id="${d.id}">${d.resolved ? "✓ تم التنفيذ" : "وضع علامة كمنفَّذ"}</button>
             <button class="decision-delete-btn" data-id="${d.id}" title="حذف نهائيًا">🗑️</button>
@@ -15212,7 +15232,7 @@ function orgDirCoverageHTML(y){
     return `<td><button type="button" class="cvb ${ap===g.length ? "ok" : "wip"}" data-covc="${escapeAttr(String(dir.id))}|${d.id}" title="${escapeAttr(ap + " معتمد من " + g.length)}">${g.length}</button></td>`; };
   const tot = dir=> goalsOf(dir.id).length;
   return `<h2 class="org-h2" style="margin-top:22px;">🧭 تغطية الدوائر للاتجاهات الاستراتيجية <small>عدد أهداف كل دائرة في كل اتجاه — اضغط الرقم لعرض الأهداف</small></h2>
-  <div class="org-card org-cov"><div style="overflow-x:auto;"><table class="org-covt"><thead><tr><th>الدائرة</th>${dirs.map((x,i)=>`<th title="${escapeAttr(x.name)}"><span class="org-goal-n" style="margin:0 auto 4px;">${i+1}</span><small>${escapeHtml(x.name)}</small></th>`).join("")}<th>التغطية</th></tr></thead>
+  <div class="org-card org-cov"><div style="overflow-x:auto;"><table class="org-covt"><thead><tr><th style="vertical-align:bottom;">الدائرة</th>${dirs.map((x,i)=>`<th title="${escapeAttr(x.name)}" style="vertical-align:top;"><span class="org-goal-n" style="margin:0 auto 4px;display:flex;">${i+1}</span><small style="display:block;">${escapeHtml(x.name)}</small></th>`).join("")}<th style="vertical-align:bottom;">التغطية</th></tr></thead>
     <tbody>${ordered.map(d=>{ const k = dirs.filter(x=> goalsOf(x.id, d.id).length).length; return `<tr><td class="cvn"><button type="button" class="cvd" data-covd="${d.id}">${escapeHtml(d.name)}</button></td>${dirs.map(x=> cell(x, d)).join("")}<td><b class="cvk ${k===dirs.length ? "ok" : k ? "wip" : "none"}">${k}/${dirs.length}</b></td></tr>`; }).join("")}</tbody>
     <tfoot><tr><td>المجموع</td>${dirs.map(x=>`<td><b>${tot(x)}</b></td>`).join("")}<td><b>${ordered.filter(d=> dirs.every(x=> goalsOf(x.id, d.id).length)).length} دوائر غطّت كل الاتجاهات</b></td></tr></tfoot></table></div>
     <div class="note-meta" style="margin-top:8px;">🟩 كل أهداف الخلية معتمدة • 🟨 فيها أهداف غير معتمدة • «—» لا توجد أهداف للدائرة في هذا الاتجاه</div></div>`;
@@ -17647,10 +17667,11 @@ function okrGoalCardHTML(p, ctx){
       return `<div class="ij-ai"><div class="ij-ai-n">${okrNoTag(okrActNo(p,i,j))}${escapeHtml(x.name||"")}${x.owner ? `<small>👤 ${escapeHtml(x.owner)}</small>` : ""}</div>
         <div class="ij-ai-d">${x.start||x.end ? `📅 ${escapeHtml(actPeriodTxt(x))}${actWeeks(x) ? ` <small>(${actWeeks(x)} أسبوع)</small>` : ""}` : `<span class="ij-muted">بلا تواريخ</span>`}</div>
         ${canActs || (okrStatus(p)==="approved" && (okrIsMine(x) || okrIsAssigneeKr(p,k))) ? `<button type="button" class="ij-tag ij-st-btn ${late ? "late" : ACT_STATUS[st].cls}" data-act-cyc="${p.code}|${i}|${j}" title="اضغط لتغيير الحالة: لم يبدأ ← قيد التنفيذ ← مكتمل">${late ? "متأخر • " + ACT_STATUS[st].label : ACT_STATUS[st].label} ⟳</button>` : actTag(x)}</div>`; };
-    const actRows = acts.length || canActs ? `<tr class="ij-actrow"><td colspan="9"><div class="ij-acts">
+    const actRows = acts.length || canActs ? `<tr class="ij-actrow"><td colspan="9"><div class="ij-acts${(OKR_UI.actsOpen||{})[p.code + "|" + i] ? " open" : ""}">
         <div class="ij-acts-h"><b>🗂️ أنشطة النتيجة</b>${acts.length ? `<span>${actSummary(acts)}</span>` : `<span>لا توجد أنشطة بعد</span>`}
+          ${acts.length ? `<button type="button" class="ij-acts-tog" data-acts-tog="${p.code}|${i}" data-n="${acts.length}">${(OKR_UI.actsOpen||{})[p.code + "|" + i] ? "▴ طيّ الأنشطة" : `▾ عرض الأنشطة (${acts.length})`}</button>` : ""}
           <button type="button" class="ij-acts-btn" data-okr-acts="${p.code}|${i}">${canActs ? (acts.length ? "✎ إدارة الأنشطة" : "＋ إضافة نشاط") : "عرض التفاصيل"}</button></div>
-        ${acts.map(actItem).join("")}</div></td></tr>` : "";
+        <div class="ij-acts-list">${acts.map(actItem).join("")}</div></div></td></tr>` : "";
     return `<tr class="ij-kr">
       <td class="ij-kname">${okrNoTag(okrKrNo(p,i))}${escapeHtml(k.name||"")}${okrOwnerTag(k)}${krOpenIssues(k).length ? `<button type="button" class="iss-tag" data-okr-issues="${p.code}|${i}" title="معوقات مفتوحة">⚠️ ${krOpenIssues(k).length} معوّق</button>` : ""}${k.nameEn ? `<span class="ij-en" dir="ltr">${escapeHtml(k.nameEn)}</span>` : ""}${(n=> n && (n.note || n.ret) ? `<span class="dg-krn">🏛️ ${n.ret ? "<b>أعادها المدير العام</b> — " : ""}${escapeHtml(n.note||"")}</span>` : "")(((p.dg||{}).krNotes||{})[k.id])}${!p._sec && k.src ? (()=>{ const r = krSrcOf(k); return r && r.g ? ` <span class="ij-tag lnk" title="${escapeAttr(okrGoalLabel(r.g) + ": " + r.g.name)}">🔗 ${escapeHtml(sectionName(r.g.sectionId))} — ${k.srcAuto ? "تلقائي" : "يدوي"}</span>` : ` <span class="ij-tag late">🔗 مصدر غير موجود</span>`; })() : ""}${p._sec && krFeedsOf(p.code, k.id).length ? ` <span class="ij-tag lnk" title="تُحتسب في إنجاز الدائرة">⬆️ تغذّي نتيجة الدائرة</span>` : ""}${p._sec && secPartners(p).some(x=>x.status==="active") ? ` <span class="ij-tag" title="القسم المسؤول عن تحديث النتيجة">🏷️ ${escapeHtml(sectionName(krOwnerSection(p,k)))}</span>` : ""}${a.exceeded ? ` <span class="ij-tag ex">تجاوز العالي</span>` : ""}${a.late ? ` <span class="ij-tag late">متأخرة</span>` : ""}</td>
       <td>${indNum(krAbsW(p,k),1)} %</td><td>${KR_TYPES[k.type]||"—"}</td>
@@ -17831,7 +17852,9 @@ function bindOkrCards(root, rerender){
   root.querySelectorAll("[data-okr-view]").forEach(b=> b.onclick = ()=>{ const [c,i] = b.dataset.okrView.split("|"); const p = get(c); if(p) openKrViewModal(p, Number(i)); });
   root.querySelectorAll("[data-okr-prog]").forEach(b=> b.onclick = ()=>{ const [c,i] = b.dataset.okrProg.split("|"); const p = get(c); if(p) openKrProgressModal(p, Number(i), rerender); });
   if(typeof bindSecPartners==="function") bindSecPartners(root, rerender);
-  root.querySelectorAll("[data-okr-acts]").forEach(b=> b.onclick = ()=>{ const [c,i] = b.dataset.okrActs.split("|"); const p = get(c); if(p) openKrActivitiesModal(p, Number(i), rerender); });
+  root.querySelectorAll("[data-okr-acts]").forEach(b=> b.onclick = ()=>{ const [c,i,j] = b.dataset.okrActs.split("|"); const p = get(c); if(p) openKrActivitiesModal(p, Number(i), rerender, j); });
+  root.querySelectorAll("[data-acts-tog]").forEach(b=> b.onclick = ()=>{ const k = b.dataset.actsTog, box = b.closest(".ij-acts"); OKR_UI.actsOpen = OKR_UI.actsOpen || {}; OKR_UI.actsOpen[k] = !OKR_UI.actsOpen[k];
+    box.classList.toggle("open", OKR_UI.actsOpen[k]); b.textContent = OKR_UI.actsOpen[k] ? "▴ طيّ الأنشطة" : `▾ عرض الأنشطة (${b.dataset.n})`; });
   root.querySelectorAll("[data-okr-issues]").forEach(b=> b.onclick = ()=>{ const [c,i] = b.dataset.okrIssues.split("|"); const p = get(c); if(p) openKrIssuesModal(p, Number(i), rerender); });
   root.querySelectorAll("[data-okr-owners]").forEach(b=> b.onclick = ()=>{ const p = get(b.dataset.okrOwners); if(p) openOkrOwnersModal(p, rerender); });
   root.querySelectorAll("[data-okr-dg]").forEach(b=> b.onclick = ()=>{ const p = get(b.dataset.okrDg); if(p) openDgDecisionModal(p, rerender); });
@@ -18504,7 +18527,8 @@ function okrActsTableHTML(p, ki, acts, colspan){
     ${acts.map((a,j)=>{ const st = actStatus(a), late = actLate(a), w = actWeeks(a); return `<tr><td>${okrActNo(p,ki,j)}</td><td style="text-align:start;">${escapeHtml(a.name||"")}</td><td>${escapeHtml(a.owner||"—")}</td><td>${okrFmtDate(a.start)||"—"}</td><td>${okrFmtDate(a.end)||"—"}</td><td>${w ? w + " أسبوع" : "—"}</td><td style="font-weight:800;color:${late?"#B3202E":ACT_STATUS[st].color}">${late ? "متأخر" : ACT_STATUS[st].label}</td></tr>`; }).join("")}
   </tbody></table></td></tr>`;
 }
-function openKrActivitiesModal(p, idx, rerender){
+function openKrActivitiesModal(p, idx, rerender, focusJ){
+  if(focusJ!=null && focusJ!=="") setTimeout(()=>{ const r = document.querySelector(`#prioModal .ka-row[data-ai="${focusJ}"]`); if(r){ r.classList.add("ka-focus"); r.scrollIntoView({ block:"center", behavior:"smooth" }); } }, 120);
   const krs = okrKRs(p).map(k=>({ ...k, activities: (k.activities||[]).map(a=>({ ...a, status: actStatus(a) })) })); const k = krs[idx]; if(!k) return;
   const can = okrCanEditGoal(p) || (!!p.assigned && okrCanProgressKr(p, k)) || (okrStatus(p)==="approved" && okrIsAssigneeKr(p, k));
   const y = Number(p.year) || defaultPlanYear();
@@ -18627,18 +18651,19 @@ function renderOkrAdmin(){
     if(f==="dg_ret") return okrDgState(p)==="returned";
     return okrStatus(p)===f; };
   const list = all.filter(p=> (!OKR_UI.adminDept || p.deptId===OKR_UI.adminDept) && stMatch(p));
-  const dgCnt = k=> all.filter(p=> okrDgState(p)===k).length;
-  const cnt = k=> all.filter(p=> okrStatus(p)===k).length;
+  const scoped = all.filter(p=> !OKR_UI.adminDept || p.deptId===OKR_UI.adminDept);
+  const dgCnt = k=> scoped.filter(p=> okrDgState(p)===k).length;
+  const cnt = k=> scoped.filter(p=> okrStatus(p)===k).length;
   const depts = DEPARTMENTS.filter(d=> list.some(p=>p.deptId===d.id));
   box.innerHTML = `
     <div class="okr-top"><div><h1 class="org-title">✅ اعتماد أهداف الدوائر</h1><div class="note-meta" style="font-size:13.5px;">يضيف مدير الدائرة الأهداف ونتائجها الرئيسية ومستهدفاتها، ويراجعها قسم التخطيط فيعتمدها أو يعيدها للتعديل</div></div>${okrYearTabsHTML(y, "data-okra-year")}</div>
     <div class="pr-kpis">
-      <div class="pr-kpi" style="border-inline-start:4px solid #1D6FAD;"><div class="k">بانتظار الاعتماد</div><div class="v">${cnt("pending")}</div></div>
-      <div class="pr-kpi" style="border-inline-start:4px solid #1E7A3D;"><div class="k">معتمدة</div><div class="v">${cnt("approved")}</div></div>
-      <div class="pr-kpi" style="border-inline-start:4px solid #B3202E;"><div class="k">مُعادة للتعديل</div><div class="v">${cnt("returned")}</div></div>
-      <div class="pr-kpi"><div class="k">مسودات لدى الدوائر</div><div class="v">${cnt("draft")}</div></div>
-      <div class="pr-kpi okra-f" data-okra-f="dg_wait" style="border-inline-start:4px solid #9AA7B4;cursor:pointer;"><div class="k">🏛️ بانتظار اعتماد المدير العام</div><div class="v">${dgCnt("pending")}</div></div>
-      <div class="pr-kpi okra-f" data-okra-f="dg_ok" style="border-inline-start:4px solid #C9971C;cursor:pointer;"><div class="k">🏛️ معتمدة من المدير العام</div><div class="v">${dgCnt("approved")}</div></div>
+      <div class="pr-kpi okra-f ${OKR_UI.adminStatus==="pending"?"on":""}" data-okra-f="pending" style="border-inline-start:4px solid #1D6FAD;cursor:pointer;"><div class="k">بانتظار الاعتماد</div><div class="v">${cnt("pending")}</div></div>
+      <div class="pr-kpi okra-f ${OKR_UI.adminStatus==="approved"?"on":""}" data-okra-f="approved" style="border-inline-start:4px solid #1E7A3D;cursor:pointer;"><div class="k">معتمدة</div><div class="v">${cnt("approved")}</div></div>
+      <div class="pr-kpi okra-f ${OKR_UI.adminStatus==="returned"?"on":""}" data-okra-f="returned" style="border-inline-start:4px solid #B3202E;cursor:pointer;"><div class="k">مُعادة للتعديل</div><div class="v">${cnt("returned")}</div></div>
+      <div class="pr-kpi okra-f ${OKR_UI.adminStatus==="draft"?"on":""}" data-okra-f="draft" style="cursor:pointer;"><div class="k">مسودات لدى الدوائر</div><div class="v">${cnt("draft")}</div></div>
+      <div class="pr-kpi okra-f ${OKR_UI.adminStatus==="dg_wait"?"on":""}" data-okra-f="dg_wait" style="border-inline-start:4px solid #9AA7B4;cursor:pointer;"><div class="k">🏛️ بانتظار اعتماد المدير العام</div><div class="v">${dgCnt("pending")}</div></div>
+      <div class="pr-kpi okra-f ${OKR_UI.adminStatus==="dg_ok"?"on":""}" data-okra-f="dg_ok" style="border-inline-start:4px solid #C9971C;cursor:pointer;"><div class="k">🏛️ معتمدة من المدير العام</div><div class="v">${dgCnt("approved")}</div></div>
     </div>
     <div class="org-head-tools" style="margin-bottom:12px;">
       <select id="okraDept" class="org-select"><option value="">كل الدوائر</option>${DEPARTMENTS.map(d=>`<option value="${d.id}" ${d.id===OKR_UI.adminDept?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>
@@ -19599,7 +19624,7 @@ function dvAnimate(root){
 function dashFirstName(){
   const r = currentRole();
   if(r==="admin") return "قسم التخطيط"; if(r==="dg") return "سعادة المدير العام";
-  const n = r==="manager" ? currentManager : currentProjectManagerName; return String(n||"").trim().split(/\s+/).slice(0,2).join(" ");
+  const n = r==="manager" ? currentManager : currentProjectManagerName; return String(n||"").trim();
 }
 function dashGreeting(){
   const h = new Date().getHours(), g = h < 12 ? "صباح الخير" : "مساء الخير", ic = h < 12 ? "☀️" : h < 18 ? "🌤️" : "🌙";
@@ -20143,7 +20168,7 @@ function renderMyTasks(){
     ${d.goals.length ? `<h2 class="bd-h">🎯 الأهداف المسندة إليك</h2>${d.goals.map(p=> `<div class="mt-goal"><div class="mt-gh"><span class="okr-code">${okrGoalLabel(p)}</span><b>${escapeHtml(p.name)}</b>${okrStatusChip(p)}</div>${okrKRs(p).map((k,ki)=> krRow(p,k,ki)).join("") || `<div class="empty-note">لا توجد نتائج.</div>`}</div>`).join("")}` : ""}
     ${d.krs.length ? `<h2 class="bd-h">📈 النتائج الرئيسية المسندة إليك</h2><div class="mt-goal">${d.krs.map(x=> krRow(x.p, x.k, x.ki)).join("")}</div>` : ""}
     ${d.acts.length ? `<h2 class="bd-h">🗂️ الأنشطة المسندة إليك</h2><div class="mt-goal">${d.acts.map(x=>{ const late = actLate(x.a), st = actStatus(x.a); return `<div class="mt-row"><div class="mt-n">${okrNoTag(okrActNo(x.p,x.ki,x.j))}<b>${escapeHtml(x.a.name||"")}</b><small>${okrNoTag(okrKrNo(x.p,x.ki))}${escapeHtml(x.k.name)}</small></div>
-      <div class="mt-v">📅 ${escapeHtml(actPeriodTxt(x.a))}</div><div class="mt-p">${okrStatus(x.p)==="approved" ? `<button type="button" class="ij-tag ij-st-btn ${late ? "late" : ACT_STATUS[st].cls}" data-act-cyc="${x.p.code}|${x.ki}|${x.j}" title="اضغط لتغيير الحالة">${late ? "متأخر • " + ACT_STATUS[st].label : ACT_STATUS[st].label} ⟳</button>` : actTag(x.a)}</div><div class="mt-b"><button type="button" class="ij-ibtn" data-okr-acts="${x.p.code}|${x.ki}" title="تفاصيل الأنشطة">🗂️</button></div></div>`; }).join("")}</div>` : ""}`;
+      <div class="mt-v">📅 ${escapeHtml(actPeriodTxt(x.a))}</div><div class="mt-p">${okrStatus(x.p)==="approved" ? `<button type="button" class="ij-tag ij-st-btn ${late ? "late" : ACT_STATUS[st].cls}" data-act-cyc="${x.p.code}|${x.ki}|${x.j}" title="اضغط لتغيير الحالة">${late ? "متأخر • " + ACT_STATUS[st].label : ACT_STATUS[st].label} ⟳</button>` : actTag(x.a)}</div><div class="mt-b"><button type="button" class="mt-btn" data-okr-acts="${x.p.code}|${x.ki}|${x.j}" title="عرض النشاط المسند إليك">🗂️ عرض</button></div></div>`; }).join("")}</div>` : ""}`;
   try{ const top = box.querySelector(".okr-top"); if(top){ const krsAll = [...d.krs, ...d.goals.flatMap(p=> okrKRs(p).map((k,ki)=> ({ p, k, ki })))]; top.insertAdjacentHTML("afterend", myTasksHeroHTML({ krs: krsAll, acts: d.acts }, y || defaultPlanYear())); if(!box._dvOnce){ box._dvOnce = true; dvAnimate(box); } } }catch(e){ console.error(e); }
   box.querySelectorAll("[data-mt-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.mtYear)||0; renderMyTasks(); });
   bindOkrCards(box, renderMyTasks);
@@ -20237,10 +20262,11 @@ function renderInputMonitor(){
   const deptSel = (r==="admin" || r==="dg") ? `<select id="monDept"><option value="">🏢 كل الدوائر</option>${DEPARTMENTS.filter(d=> all.some(x=> x.dept===d.id)).map(d=> `<option value="${d.id}" ${MON_UI.dept===d.id ? "selected" : ""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : "";
   box.innerHTML = `<style>${MON_CSS}</style><div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🔎 متابعة إدخال النتائج</h1><div class="note-meta" style="font-size:13.5px;">فرز النتائج الرئيسية للأهداف المعتمدة حسب حالة الإدخال: المتأخرة، والتي تجاوزت موعد التقرير، والمطلوبة للفترة الحالية — لمعرفة موقعها ومتابعة أصحابها</div></div>${okrYearTabsHTML(y, "data-mon-year").replace('كل السنوات</button>', 'كل السنوات</button>').replace(/<button[^>]*data-mon-year="0"[^>]*>كل السنوات<\/button>/, "")}</div>
     ${monIsHead() ? monViewTabs() : ""}
+    ${(deptSel || units.length) ? `<div class="mn-tools mn-scope">${deptSel}${units.length ? `<select id="monUnit">${units.map(([k,l])=> `<option value="${k}" ${MON_UI.unit===k ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select>` : ""}</div>` : ""}
     <div class="mn-chips">${Object.entries(MON_ST).map(([s,v])=> `<button type="button" class="mn-chip ${MON_UI.st===s ? "on" : ""}" data-monst="${s}" style="--c:${v.c};--bg:${v.bg}"><b>${cnt(s)}</b><span>${v.l}</span></button>`).join("")}<button type="button" class="mn-chip all ${!MON_UI.st ? "on" : ""}" data-monst=""><b>${inScope.length}</b><span>كل النتائج</span></button></div>
     ${matrix ? `<div class="mn-card"><div class="mn-h">${r==="pm" ? "حسب المسؤول" : byUnit ? "حسب القسم — " + escapeHtml(deptName(MON_UI.dept)) : "حسب الدائرة"} <small>${byUnit ? "اضغط على القسم لعرض نتائجه" : "اضغط على الدائرة لعرض أقسامها ونتائجها"}</small>${MON_UI.dept && r!=="manager" ? ` <button type="button" class="pr-tag-btn" data-mond="">✕ كل الدوائر</button>` : ""}${MON_UI.unit ? ` <button type="button" class="pr-tag-btn" data-monu="">✕ كل الأقسام</button>` : ""}</div>
       <table class="mn-t mn-m"><thead><tr><th style="text-align:start;">${byUnit ? "الجهة" : "الدائرة"}</th><th>النتائج</th><th>${MON_ST.late.s}</th><th>${MON_ST.overdue.s}</th><th>${MON_ST.due.s}</th><th>${MON_ST.ok.s}</th><th style="width:170px;">نسبة الالتزام بالإدخال</th></tr></thead><tbody>${matrix}</tbody></table></div>` : ""}
-    <div class="mn-tools">${deptSel}${units.length ? `<select id="monUnit">${units.map(([k,l])=> `<option value="${k}" ${MON_UI.unit===k ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select>` : ""}
+    <div class="mn-tools">
       <input type="search" id="monQ" placeholder="🔍 بحث في النتيجة أو الهدف أو المسؤول..." value="${escapeHtml(MON_UI.q)}">
       <select id="monSort"><option value="st" ${MON_UI.sort==="st"?"selected":""}>ترتيب: الأخطر أولًا</option><option value="dept" ${MON_UI.sort==="dept"?"selected":""}>ترتيب: حسب الدائرة</option><option value="owner" ${MON_UI.sort==="owner"?"selected":""}>ترتيب: حسب المسؤول</option></select>
       <span class="note-meta">${rows.length} نتيجة</span></div>
