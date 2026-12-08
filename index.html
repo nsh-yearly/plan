@@ -803,7 +803,28 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .mt-row:last-child{border-bottom:none;}
 .mt-n b{font-size:13.5px;color:#1B2733;} .mt-n small{display:block;font-size:11.5px;color:#6B7A8A;margin-top:2px;}
 .mt-v{font-size:12.5px;color:#33475B;} .mt-p{font-weight:800;text-align:center;} .mt-b{display:flex;gap:4px;}
-@media (max-width:700px){ .mt-row{grid-template-columns:1fr auto;} .mt-v{grid-column:1/-1;} }
+.mt-krr{grid-template-columns:minmax(0,1fr) 300px 78px 104px;align-items:start;padding:12px 0;}
+.mt-krr .mt-v{display:flex;flex-direction:column;align-items:stretch;gap:6px;}
+.mt-krr .mt-v .qv-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;}
+.mt-krr .mt-v .qv-c{min-width:0;}
+.mt-krr .pace{margin-top:0;font-size:11.5px;}
+.mt-dv{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.mt-dv span{display:flex;flex-direction:column;align-items:center;border:1px solid #E1E7EE;border-radius:7px;padding:2px 4px;line-height:1.3;background:#fff;}
+.mt-dv i{font-style:normal;font-size:9.5px;color:#7A8796;font-weight:700;}
+.mt-dv b{font-size:12px;color:#1B2733;direction:ltr;}
+.mt-pct{display:flex;flex-direction:column;align-items:center;gap:2px;background:#F6F9FC;border-radius:10px;padding:6px 4px;}
+.mt-pct b{font-size:17px;line-height:1.1;}
+.mt-pct span{font-size:10.5px;color:#7A8796;}
+.mt-pct>i{display:block;width:80%;height:4px;border-radius:9px;background:#E6EDF4;overflow:hidden;}
+.mt-pct>i>i{display:block;height:100%;border-radius:9px;}
+.mt-krr .mt-b{flex-direction:column;gap:5px;}
+.mt-btn{border:1px solid #D5DFEA;background:#fff;color:#33475B;border-radius:8px;padding:5px 8px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;text-align:center;}
+.mt-btn:hover{background:#F3F7FB;}
+.mt-btn.pri{background:#133D64;border-color:#133D64;color:#fff;}
+.mt-btn.pri:hover{background:#1D4E89;}
+.mt-btn small{background:#E7F2F2;color:#1E5A60;border-radius:999px;padding:0 6px;font-size:10.5px;}
+@media (max-width:1100px){ .mt-krr{grid-template-columns:minmax(0,1fr) 250px 70px;} .mt-krr .mt-b{grid-column:1/-1;flex-direction:row;} }
+@media (max-width:700px){ .mt-row{grid-template-columns:1fr auto;} .mt-v{grid-column:1/-1;} .mt-krr{grid-template-columns:1fr 78px;} .mt-krr .mt-v{grid-column:1/-1;grid-row:2;} .mt-krr .mt-b{grid-column:1/-1;flex-direction:row;} }
 
 /* ===== تصدير Excel ===== */
 .xe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
@@ -19619,9 +19640,13 @@ function renderMyTasks(){
   const box = document.getElementById("myTasksBox"); if(!box) return;
   if(OKR_UI.year==null) OKR_UI.year = defaultPlanYear();
   const y = OKR_UI.year, d = myTasksData();
-  const btns = (p, k, ki)=> `${okrCanProgressKr(p, k) ? `<button type="button" class="ij-ibtn" data-okr-prog="${p.code}|${ki}" title="تحديث الإنجاز">${k.calc && k.calc.on ? "📐" : "📈"}</button>` : ""}<button type="button" class="ij-ibtn" data-okr-acts="${p.code}|${ki}" title="الأنشطة">🗂️</button>`;
-  const krRow = (p, k, ki)=>{ const a = krAch(k); return `<div class="mt-row"><div class="mt-n">${okrNoTag(okrKrNo(p,ki))}<b>${escapeHtml(k.name)}</b><small>${okrGoalLabel(p)}: ${escapeHtml(p.name)}${p._sec ? " • " + escapeHtml(sectionName(p.sectionId)) : ""}</small></div>
-    <div class="mt-v">${krQvStripHTML(p, k)}${krPaceHTML(p, k)}</div><div class="mt-p" style="color:${boardColor(a.pct)}">${a.pct==null ? "—" : a.pct + "%"}</div><div class="mt-b">${btns(p,k,ki)}</div></div>`; };
+  const btns = (p, k, ki)=> `${okrCanProgressKr(p, k) ? `<button type="button" class="mt-btn pri" data-okr-prog="${p.code}|${ki}" title="تحديث الإنجاز">${k.calc && k.calc.on ? "📐" : "📈"} تحديث</button>` : ""}<button type="button" class="mt-btn" data-okr-acts="${p.code}|${ki}" title="الأنشطة">🗂️ الأنشطة${(k.activities||[]).length ? ` <small>${(k.activities||[]).length}</small>` : ""}</button>`;
+  const vals = (p, k)=> k.type==="date"
+    ? `<div class="mt-dv"><span><i>المتوقع</i><b>${escapeHtml(okrFmtVal(k, k.expected))}</b></span><span><i>المتحقق</i><b>${escapeHtml(okrFmtVal(k, k.actual))}</b></span></div>`
+    : krQvStripHTML(p, k);
+  const pctBox = a=> `<div class="mt-pct"><b style="color:${a.pct==null ? "#9AA7B4" : boardColor(a.pct)}">${a.pct==null ? "—" : a.pct + "%"}</b><span>${a.pct==null ? "لم يُدخل" : "الإنجاز"}</span><i><i style="width:${a.pct==null ? 0 : Math.min(100, a.pct)}%;background:${boardColor(a.pct)}"></i></i></div>`;
+  const krRow = (p, k, ki)=>{ const a = krAch(k); return `<div class="mt-row mt-krr"><div class="mt-n">${okrNoTag(okrKrNo(p,ki))}<b>${escapeHtml(k.name)}</b><small>${okrGoalLabel(p)}: ${escapeHtml(p.name)}${p._sec ? " • " + escapeHtml(sectionName(p.sectionId)) : ""}</small></div>
+    <div class="mt-v">${vals(p, k)}${krPaceHTML(p, k)}</div>${pctBox(a)}<div class="mt-b">${btns(p,k,ki)}</div></div>`; };
   box.innerHTML = `<div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">📋 مهامي</h1><div class="note-meta" style="font-size:13.5px;">ما أُسند إليك من أهداف ونتائج وأنشطة — حدّث إنجازها وحالتها من هنا مباشرة</div></div>${okrYearTabsHTML(y, "data-mt-year")}</div>
     <div class="pr-kpis"><div class="pr-kpi"><div class="k">أهداف مسندة</div><div class="v">${d.goals.length}</div></div><div class="pr-kpi"><div class="k">نتائج مسندة</div><div class="v">${d.krs.length + d.goals.reduce((t,p)=> t + okrKRs(p).length, 0)}</div></div><div class="pr-kpi"><div class="k">أنشطة مسندة</div><div class="v">${d.acts.length}</div></div><div class="pr-kpi" style="border-inline-start:4px solid ${d.due ? "#B3202E" : "#1E7A3D"};"><div class="k">تحتاج إجراء</div><div class="v">${d.due}</div></div></div>
     ${!d.total ? `<div class="empty-note">لا توجد مهام مسندة إليك في ${okrYLabel(y)}.</div>` : ""}
