@@ -2458,6 +2458,7 @@ tr.rejected-row td{background:#FDF6F6;}
 <div id="okrAdminScreen" class="hidden"><div class="dash-wrap" id="okrAdminBox"></div></div>
 <div id="myTasksScreen" class="hidden"><div class="dash-wrap" id="myTasksBox"></div></div>
 <div id="calScreen" class="hidden"><div class="dash-wrap" id="calBox"></div></div>
+<div id="monScreen" class="hidden"><div class="dash-wrap" id="monBox"></div></div>
 <div id="dgMeetScreen" class="hidden"><div class="dash-wrap" id="dgMeetBox"></div></div>
 <div id="deptScreen" class="hidden">
   <div class="dash-wrap">
@@ -6519,7 +6520,7 @@ function toggleCountdownCustomFields(){
 /* ---------------- Screens ---------------- */
 const ADMIN_CLUSTER_SCREENS = ["adminScreen","goalsScreen","yearEndScreen","meetingScreen","passwordsScreen","activityScreen","backupScreen","execSummaryScreen","decisionLogScreen","requestsScreen","weeklyReportScreen","programsAdminScreen","competitionReportScreen","fullMatrixScreen","spiScreen","analyticsScreen","planDocScreen"];
 function showScreen(id){
-  ["loginScreen","managerScreen","projectManagerScreen","dgScreen","orgHomeScreen","deptScreen","timelineScreen","yearEndMgrScreen","refScreen","okrAdminScreen","dgMeetScreen","myTasksScreen","calScreen","okrReportScreen","secGoalsScreen","perfBoardScreen",...ADMIN_CLUSTER_SCREENS].forEach(s=>{
+  ["loginScreen","managerScreen","projectManagerScreen","dgScreen","orgHomeScreen","deptScreen","timelineScreen","yearEndMgrScreen","refScreen","okrAdminScreen","dgMeetScreen","myTasksScreen","calScreen","monScreen","okrReportScreen","secGoalsScreen","perfBoardScreen",...ADMIN_CLUSTER_SCREENS].forEach(s=>{
     document.getElementById(s).classList.toggle("hidden", s!==id);
   });
   document.getElementById("adminPersistentNav").classList.toggle("hidden", !ADMIN_CLUSTER_SCREENS.includes(id));
@@ -14854,6 +14855,7 @@ function shellItems(role){
     if(false) items.splice(1, 0, { key:"dept", ico:"🏢", label:"أهداف الدائرة", act:()=>{ const me = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===currentProjectManagerId)||{}; if(me.deptId) openDeptScreen(me.deptId); else alert("حسابك غير مُسنَد لدائرة بعد."); }, bottom:true });
   }
   items.push({ key:"calendar", ico:"📅", label:"تقويم الخطة", act:()=> openPlanCal() });
+  if(role!=="pm") items.push({ key:"inputmon", ico:"🔎", label:"متابعة الإدخال", act:()=> openInputMonitor() });
   // رابط مباشر لمنصة رصد (الخطة الخمسية) — صفحة دخولها المستقلة، دون أي ربط بقواعد بياناتها
   { const ri = items.findIndex(it=> it.key==="ref"); items.splice(ri>=0 ? ri+1 : items.length, 0, { key:"rasd", ico:"↗️", label:"منصة رصد — الخطة الخمسية", act:()=> window.open(RASD_URL, "_blank", "noopener"), noActive:true }); }
   items = shellHubify(role, items);
@@ -14864,7 +14866,7 @@ function shellItems(role){
 const SHELL_HUBS = {
   manager: [
     { key:"hub_goals",  ico:"🎯", label:"الأهداف",          short:"الأهداف", members:[["input","أهداف الدائرة"],["secgoals","أهداف الأقسام"],["calendar","تقويم الخطة"]] },
-    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير", short:"الأداء",  members:[["board","لوحة الأداء"],["goals","حسب الاتجاهات"],["okrreport","تقرير الخطة"]] },
+    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير", short:"الأداء",  members:[["board","لوحة الأداء"],["goals","حسب الاتجاهات"],["okrreport","تقرير الخطة"],["inputmon","متابعة الإدخال"]] },
     { key:"hub_follow", ico:"📋", label:"المتابعة",         short:"المتابعة", members:[["comms","الملاحظات والتحديات"],["ref","مرجع الأولويات"]] }
   ],
   pm: [
@@ -14873,12 +14875,12 @@ const SHELL_HUBS = {
   ],
   admin: [
     { key:"hub_goals",  ico:"🎯", label:"الأهداف والاعتماد", short:"الأهداف", members:[["okrreview","اعتماد أهداف الدوائر"],["goals","تحقق الأهداف"],["calendar","تقويم الخطة"]] },
-    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير",  short:"الأداء",  members:[["board","لوحة أداء الدوائر"],["okrreport","تقرير الخطة"]] },
+    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير",  short:"الأداء",  members:[["board","لوحة أداء الدوائر"],["okrreport","تقرير الخطة"],["inputmon","متابعة الإدخال"]] },
     { key:"hub_follow", ico:"📋", label:"المتابعة",          short:"المتابعة", members:[["decisions","الملاحظات والقرارات"],["requests","طلبات المدراء"],["ref","مرجع الأولويات"]] },
     { key:"hub_admin",  ico:"⚙️", label:"الإدارة",           short:"الإدارة", members:[["structure","الهيكل والحسابات"],["passwords","كلمات المرور"],["activity","سجل النشاط"],["backup","نسخة احتياطية"]] }
   ],
   dg: [
-    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير", short:"الأداء", members:[["goals","تحقق الأهداف"],["board","لوحة أداء الدوائر"],["okrreport","تقرير الخطة"],["calendar","تقويم الخطة"]] }
+    { key:"hub_perf",   ico:"📈", label:"الأداء والتقارير", short:"الأداء", members:[["goals","تحقق الأهداف"],["board","لوحة أداء الدوائر"],["okrreport","تقرير الخطة"],["inputmon","متابعة الإدخال"],["calendar","تقويم الخطة"]] }
   ]
 };
 let SHELL_ITEMS = [];
@@ -14976,7 +14978,7 @@ function shellKeyForScreen(id){
   const role = currentRole();
   const map = { orgHomeScreen:"home", deptScreen: role==="manager" ? "dept" : "home", timelineScreen:"timeline", goalsScreen:"goals", adminScreen:"projects",
     meetingScreen:"meeting", weeklyReportScreen:"weekly", competitionReportScreen:"competition", fullMatrixScreen:"matrix", spiScreen:"spi", planDocScreen:"plandoc",
-    analyticsScreen:"analytics", refScreen:"ref", okrAdminScreen:"okrreview", dgMeetScreen:"dgmeet", myTasksScreen:"mytasks", calScreen:"calendar", okrReportScreen:"okrreport", secGoalsScreen:"secgoals", perfBoardScreen:"board", yearEndScreen:"yearend", yearEndMgrScreen:"yearend", decisionLogScreen:"decisions", requestsScreen:"requests", programsAdminScreen:"structure", passwordsScreen:"passwords", activityScreen:"activity", backupScreen:"backup" };
+    analyticsScreen:"analytics", refScreen:"ref", okrAdminScreen:"okrreview", dgMeetScreen:"dgmeet", myTasksScreen:"mytasks", calScreen:"calendar", monScreen:"inputmon", okrReportScreen:"okrreport", secGoalsScreen:"secgoals", perfBoardScreen:"board", yearEndScreen:"yearend", yearEndMgrScreen:"yearend", decisionLogScreen:"decisions", requestsScreen:"requests", programsAdminScreen:"structure", passwordsScreen:"passwords", activityScreen:"activity", backupScreen:"backup" };
   return map[id] || null;
 }
 function shellItemHTML(it, light){
@@ -15117,7 +15119,8 @@ function renderOrgHome(){
       st[0].innerHTML = `<b>${(typeof DIRECTIONS!=="undefined"?DIRECTIONS:[]).length}</b><span>الاتجاهات الاستراتيجية</span>`;
       st[1].innerHTML = `<b>${progs.length}</b><span>أهداف الدوائر</span>`;
       st[2].innerHTML = `<b>${krAll.length}</b><span>نتيجة رئيسية</span>`;
-      st[3].innerHTML = `<b style="color:${lateKr?"#B3202E":"#0D2B47"};">${lateKr}</b><span>نتائج متأخرة</span>`;
+      st[3].innerHTML = `<b style="color:${lateKr?"#B3202E":"#0D2B47"};">${lateKr}</b><span>نتائج متأخرة <small style="display:block;color:#2F7F86;font-weight:700;">🔎 عرض ومتابعة</small></span>`;
+      st[3].style.cursor = "pointer"; st[3].title = "عرض النتائج المتأخرة وموقعها في الخطط"; st[3].onclick = ()=> openInputMonitor({ st:"late", dept:"" });
     }
     const dirs = typeof DIRECTIONS!=="undefined" ? DIRECTIONS : [];
     document.getElementById("orgGoals").innerHTML = quarterBadgesBannerHTML(y) + `<h2 class="org-h2">الاتجاهات الاستراتيجية للمديرية <small>ومدى انعكاس أهداف الدوائر عليها</small></h2>
@@ -19765,6 +19768,108 @@ function renderMyTasks(){
   box.querySelectorAll("[data-mt-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.mtYear)||0; renderMyTasks(); });
   bindOkrCards(box, renderMyTasks);
 }
+/* ==================== 🔎 متابعة إدخال النتائج (فرز المتأخر وغير المُدخل) ==================== */
+const MON_UI = { y:null, dept:"", unit:"", st:"", q:"", sort:"st" };
+const MON_ST = {
+  late:    { l:"متأخرة (تجاوزت التاريخ المتوقع)", s:"متأخرة", c:"#9B1C2A", bg:"#FBE1E4", o:0 },
+  overdue: { l:"لم تُدخل بعد انتهاء موعد التقرير", s:"تجاوزت موعد التقرير", c:"#B4570B", bg:"#FCEBD9", o:1 },
+  due:     { l:"مطلوب إدخالها للفترة الحالية", s:"مطلوبة الآن", c:"#8A6A00", bg:"#FFF4CC", o:2 },
+  ok:      { l:"تم الإدخال للفترة الحالية", s:"مُدخلة", c:"#1E6B35", bg:"#DDF1E3", o:3 },
+  notyet:  { l:"لم تبدأ فترة الإدخال", s:"لم تبدأ", c:"#56657A", bg:"#EEF1F5", o:4 },
+};
+function monKrState(p, k, y){
+  if(krAch(k).late) return "late";
+  const now = new Date();
+  if(k.type==="date") return (k.actual ? "ok" : (qvCurIdx(y, p) < 0 ? "notyet" : "due"));
+  const v = krQv(k), cur = qvCurIdx(y, p);
+  if(cur < 0) return "notyet";
+  for(let qi=0; qi<=cur; qi++) if(v[qi]==null && now > qvReportDate(y, qi)) return "overdue";
+  return v[cur]==null ? "due" : "ok";
+}
+function monRows(){
+  const y = MON_UI.y, r = currentRole();
+  let goals = [...PROGRAMS, ...SEC_GOALS.map(g=> ({ ...g, _sec:true }))].filter(p=> Number(p.year)===Number(y) && okrStatus(p)==="approved");
+  if(r==="manager"){ const d = deptOfManager(currentManager); goals = goals.filter(p=> p.deptId===d); }
+  else if(r==="pm"){ const me = okrMyHeadRec(); goals = goals.filter(p=> p._sec && me && p.sectionId===me.sectionId); }
+  const rows = [];
+  goals.forEach(p=> okrKRs(p).forEach((k,ki)=>{ if(k._live || k.srcAuto) return; rows.push({ p, k, ki, st: monKrState(p, k, y), dept: p.deptId, unit: p._sec ? p.sectionId : "dept" }); }));
+  return rows;
+}
+function openInputMonitor(opts){
+  if(MON_UI.y==null) MON_UI.y = OKR_UI.year || defaultPlanYear();
+  if(opts){ if(opts.st!=null) MON_UI.st = opts.st; if(opts.dept!=null){ MON_UI.dept = opts.dept; MON_UI.unit = ""; } }
+  showScreen("monScreen"); renderInputMonitor();
+}
+function renderInputMonitor(){
+  const box = document.getElementById("monBox"); if(!box) return;
+  const r = currentRole(), y = MON_UI.y, all = monRows();
+  const inScope = all.filter(x=> (!MON_UI.dept || x.dept===MON_UI.dept) && (!MON_UI.unit || x.unit===MON_UI.unit));
+  const q = MON_UI.q.trim();
+  const rows = inScope.filter(x=> (!MON_UI.st || x.st===MON_UI.st) && (!q || [x.k.name, x.p.name, x.k.owner||"", deptName(x.dept), x.unit!=="dept" ? sectionName(x.unit) : ""].join(" ").includes(q)));
+  const cnt = s=> inScope.filter(x=> x.st===s).length;
+  const sortF = { st:(a,b)=> MON_ST[a.st].o - MON_ST[b.st].o || deptName(a.dept).localeCompare(deptName(b.dept),"ar"),
+    dept:(a,b)=> deptName(a.dept).localeCompare(deptName(b.dept),"ar") || MON_ST[a.st].o - MON_ST[b.st].o,
+    owner:(a,b)=> (a.k.owner||"ي").localeCompare(b.k.owner||"ي","ar") };
+  rows.sort(sortF[MON_UI.sort] || sortF.st);
+  const depts = r==="admin" || r==="dg" ? DEPARTMENTS.filter(d=> all.some(x=> x.dept===d.id)) : [];
+  // مصفوفة الدوائر
+  const matrix = depts.length ? depts.map(d=>{ const xs = all.filter(x=> x.dept===d.id), c = s=> xs.filter(x=> x.st===s).length, ok = c("ok"), act = xs.filter(x=> x.st!=="notyet").length;
+    const pct = act ? Math.round(ok/act*100) : null;
+    return `<tr class="${MON_UI.dept===d.id ? "on" : ""}" data-mond="${d.id}"><td class="mn-d">${escapeHtml(d.name)}</td><td>${xs.length}</td>${["late","overdue","due","ok"].map(s=> `<td>${c(s) ? `<span class="mn-n" style="background:${MON_ST[s].bg};color:${MON_ST[s].c}">${c(s)}</span>` : `<span class="mn-z">0</span>`}</td>`).join("")}
+      <td><div class="mn-pb"><i style="width:${pct||0}%;background:${pct==null ? "#C9D6E3" : pct>=80 ? "#1E7A3D" : pct>=50 ? "#C27C0E" : "#B3202E"}"></i></div><b>${pct==null ? "—" : pct + "%"}</b></td></tr>`; }).join("") : "";
+  const units = MON_UI.dept ? [["", "كل الجهات"], ["dept", "أهداف الدائرة"], ...sectionsOfDept(MON_UI.dept).map(x=> [x.id, x.name])] : [];
+  box.innerHTML = `<style>${MON_CSS}</style><div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🔎 متابعة إدخال النتائج</h1><div class="note-meta" style="font-size:13.5px;">فرز النتائج الرئيسية المعتمدة حسب حالة الإدخال: المتأخرة، والتي تجاوزت موعد التقرير، والمطلوبة للفترة الحالية — لمعرفة موقعها ومتابعة أصحابها</div></div>${okrYearTabsHTML(y, "data-mon-year").replace('كل السنوات</button>', 'كل السنوات</button>').replace(/<button[^>]*data-mon-year="0"[^>]*>كل السنوات<\/button>/, "")}</div>
+    <div class="mn-chips">${Object.entries(MON_ST).map(([s,v])=> `<button type="button" class="mn-chip ${MON_UI.st===s ? "on" : ""}" data-monst="${s}" style="--c:${v.c};--bg:${v.bg}"><b>${cnt(s)}</b><span>${v.l}</span></button>`).join("")}<button type="button" class="mn-chip all ${!MON_UI.st ? "on" : ""}" data-monst=""><b>${inScope.length}</b><span>كل النتائج</span></button></div>
+    ${matrix ? `<div class="mn-card"><div class="mn-h">حسب الدائرة <small>اضغط على الدائرة لعرض نتائجها</small>${MON_UI.dept ? ` <button type="button" class="pr-tag-btn" data-mond="">✕ كل الدوائر</button>` : ""}</div>
+      <table class="mn-t mn-m"><thead><tr><th style="text-align:start;">الدائرة</th><th>النتائج</th><th>${MON_ST.late.s}</th><th>${MON_ST.overdue.s}</th><th>${MON_ST.due.s}</th><th>${MON_ST.ok.s}</th><th style="width:170px;">نسبة الالتزام بالإدخال</th></tr></thead><tbody>${matrix}</tbody></table></div>` : ""}
+    <div class="mn-tools">${units.length ? `<select id="monUnit">${units.map(([k,l])=> `<option value="${k}" ${MON_UI.unit===k ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select>` : ""}
+      <input type="search" id="monQ" placeholder="🔍 بحث في النتيجة أو الهدف أو المسؤول..." value="${escapeHtml(MON_UI.q)}">
+      <select id="monSort"><option value="st" ${MON_UI.sort==="st"?"selected":""}>ترتيب: الأخطر أولًا</option><option value="dept" ${MON_UI.sort==="dept"?"selected":""}>ترتيب: حسب الدائرة</option><option value="owner" ${MON_UI.sort==="owner"?"selected":""}>ترتيب: حسب المسؤول</option></select>
+      <span class="note-meta">${rows.length} نتيجة</span></div>
+    <div class="mn-card" style="padding:0;overflow:auto;">${rows.length ? `<table class="mn-t"><thead><tr><th>الحالة</th><th style="text-align:start;">النتيجة الرئيسية</th><th style="text-align:start;">موقعها في الخطة</th><th>المسؤول</th><th>القيم التراكمية</th><th>الإنجاز</th><th></th></tr></thead><tbody>
+      ${rows.map(x=>{ const S = MON_ST[x.st], a = krAch(x.k), v = krQv(x.k), cur = qvCurIdx(y, x.p);
+        const where = `<b>${x.unit==="dept" ? "🏢 أهداف " + escapeHtml(deptName(x.dept)) : "🏷️ " + escapeHtml(sectionName(x.unit))}</b><small>${x.unit==="dept" ? "" : "🏢 " + escapeHtml(deptName(x.dept)) + " • "}${okrGoalLabel(x.p)}: ${escapeHtml(x.p.name)}</small>`;
+        const strip = x.k.type==="date" ? `<span class="mn-dv">المتوقع ${escapeHtml(okrFmtVal(x.k, x.k.expected))}${x.k.actual ? " • المتحقق " + escapeHtml(okrFmtVal(x.k, x.k.actual)) : ""}</span>`
+          : `<span class="mn-qv">${QV_PERIODS.map((qq,i)=>{ const miss = i<=cur && v[i]==null, over = miss && new Date() > qvReportDate(y, i); return `<i class="${v[i]!=null ? "has" : over ? "over" : miss ? "miss" : ""}" title="${qq.label}"><em>${qq.short}</em>${v[i]==null ? "—" : escapeHtml(okrFmtVal(x.k, v[i]))}</i>`; }).join("")}</span>`;
+        return `<tr><td><span class="mn-st" style="background:${S.bg};color:${S.c}">${S.s}</span></td><td class="mn-k"><span class="okr-code">${okrKrNo(x.p, x.ki)}</span> ${escapeHtml(x.k.name)}</td><td class="mn-w">${where}</td><td>${escapeHtml(x.k.owner || "—")}</td><td>${strip}</td><td><b style="color:${boardColor(a.pct)}">${a.pct==null ? "—" : a.pct + "%"}</b></td><td><button type="button" class="pr-tag-btn" data-monv="${x.p.code}|${x.ki}|${x.p._sec ? 1 : 0}">👁️ عرض</button></td></tr>`; }).join("")}</tbody></table>` : `<div class="empty-note" style="padding:24px;">لا توجد نتائج مطابقة 👌</div>`}</div>
+    <div class="note-meta" style="margin-top:8px;">تُحسب الحالة للأهداف المعتمدة فقط. النتائج المسحوبة تلقائيًا من الأقسام تُتابَع في أقسامها. موعد تقرير كل فترة: نهاية الشهر التالي لها (أبريل، يوليو، أكتوبر، يناير).</div>`;
+  box.querySelectorAll("[data-mon-year]").forEach(b=> b.onclick = ()=>{ const v = Number(b.dataset.monYear); if(v){ MON_UI.y = v; renderInputMonitor(); } });
+  box.querySelectorAll("[data-monst]").forEach(b=> b.onclick = ()=>{ MON_UI.st = MON_UI.st===b.dataset.monst ? "" : b.dataset.monst; renderInputMonitor(); });
+  box.querySelectorAll("[data-mond]").forEach(b=> b.onclick = ()=>{ MON_UI.dept = MON_UI.dept===b.dataset.mond ? "" : b.dataset.mond; MON_UI.unit = ""; renderInputMonitor(); });
+  const u = box.querySelector("#monUnit"); if(u) u.onchange = ()=>{ MON_UI.unit = u.value; renderInputMonitor(); };
+  box.querySelector("#monSort").onchange = e=>{ MON_UI.sort = e.target.value; renderInputMonitor(); };
+  const qi = box.querySelector("#monQ"); qi.oninput = ()=>{ MON_UI.q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(()=>{ renderInputMonitor(); const n = document.getElementById("monQ"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 350); };
+  box.querySelectorAll("[data-monv]").forEach(b=> b.onclick = ()=>{ const [code, ki, sec] = b.dataset.monv.split("|"); const p = sec==="1" ? { ...SEC_GOALS.find(g=> g.code===code), _sec:true } : PROGRAMS.find(g=> g.code===code); if(p) openKrViewModal(p, Number(ki)); });
+}
+const MON_CSS = `
+.mn-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.mn-chip{display:flex;align-items:center;gap:8px;border:1.5px solid var(--bg);background:#fff;border-radius:12px;padding:7px 12px;font-family:inherit;cursor:pointer;color:#33475B;font-size:12.5px;--c:#133D64;--bg:#E3EAF1;}
+.mn-chip b{font-size:20px;color:var(--c);}
+.mn-chip.on{background:var(--bg);border-color:var(--c);box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.mn-card{background:#fff;border:1px solid #D3DFEA;border-radius:14px;padding:12px;margin-bottom:12px;}
+.mn-h{font-weight:800;color:#133D64;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.mn-h small{font-weight:400;color:#8593A3;font-size:12px;}
+.mn-t{width:100%;border-collapse:collapse;font-size:13px;}
+.mn-t th{background:#133D64;color:#fff;font-weight:700;padding:8px;font-size:12.5px;position:sticky;top:0;}
+.mn-t td{padding:8px;border-bottom:1px solid #E6EDF4;text-align:center;vertical-align:middle;}
+.mn-t tbody tr:hover td{background:#F6F9FC;}
+.mn-m tbody tr{cursor:pointer;} .mn-m tbody tr.on td{background:#EAF3F9;font-weight:700;}
+.mn-d{text-align:start !important;font-weight:700;color:#133D64;}
+.mn-n{display:inline-block;min-width:28px;border-radius:999px;padding:1px 8px;font-weight:800;}
+.mn-z{color:#C9D6E3;}
+.mn-pb{display:inline-block;width:100px;height:7px;border-radius:9px;background:#E6EDF4;overflow:hidden;vertical-align:middle;margin-left:6px;} .mn-pb i{display:block;height:100%;border-radius:9px;}
+.mn-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;}
+.mn-tools input,.mn-tools select{font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid #C9D6E3;border-radius:9px;background:#fff;}
+.mn-tools input{flex:1;min-width:220px;}
+.mn-st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800;white-space:nowrap;}
+.mn-k{text-align:start !important;font-weight:700;color:#1B2733;max-width:340px;}
+.mn-w{text-align:start !important;max-width:320px;} .mn-w b{display:block;color:#133D64;font-size:12.5px;} .mn-w small{display:block;color:#7A8796;font-size:11.5px;line-height:1.5;}
+.mn-qv{display:inline-flex;gap:3px;} .mn-qv i{font-style:normal;display:flex;flex-direction:column;align-items:center;min-width:42px;border:1px solid #E1E7EE;border-radius:7px;padding:1px 3px;font-size:11.5px;font-weight:700;color:#9AA7B4;background:#fff;}
+.mn-qv i em{font-style:normal;font-size:9.5px;font-weight:700;color:#7A8796;}
+.mn-qv i.has{color:#1B2733;border-color:#9BD0AE;background:#F0F9F3;} .mn-qv i.miss{border-color:#E8C766;background:#FFF9E3;} .mn-qv i.over{border-color:#E9A9B0;background:#FDF0F1;color:#9B1C2A;}
+.mn-dv{font-size:12px;color:#566476;}
+`;
+
 /* ==================== 📅 تقويم الخطة (سنوي / نصف سنوي / ربعي / شهري بالأيام) ==================== */
 const CAL_UI = { y:null, period:"year", unit:"auto", from:"", to:"", dept:"", unit2:"", owner:"", status:"", hideOut:true, emptyKr:true, collapse:false, targets:false, mineOnly:false };
 const CAL_PERIODS = [["year","السنة كاملة"],["h1","النصف الأول"],["h2","النصف الثاني"],["q1","الربع الأول"],["q2","الربع الثاني"],["q3","الربع الثالث"],["q4","الربع الرابع"],
@@ -20133,6 +20238,9 @@ function notifSchedule(){ clearTimeout(NOTIF_T); NOTIF_T = setTimeout(()=>{ try{
 function notifKey(){ const r = currentRole(); return "masar_seen_" + r + "_" + (r==="manager" ? currentManager : r==="pm" ? currentProjectManagerId : r==="dg" ? "dg" : "admin"); }
 function notifSeen(){ try{ const v = Number(localStorage.getItem(notifKey())); if(v) return v; }catch(e){} return Date.now() - 7*864e5; }
 function notifSetSeen(t){ try{ localStorage.setItem(notifKey(), String(t)); }catch(e){} }
+// قائمة بالتنبيهات التي تم الاطلاع عليها (بالمعرّف) — تمنع عودتها حتى لو كانت ساعة جهاز المُرسل متقدمة
+function notifAcked(){ try{ return new Set(JSON.parse(localStorage.getItem(notifKey() + "_ack") || "[]")); }catch(e){ return new Set(); } }
+function notifAck(keys){ try{ const s = [...notifAcked(), ...keys]; localStorage.setItem(notifKey() + "_ack", JSON.stringify(s.slice(-600))); }catch(e){} }
 function notifTime(v){ if(v==null || v==="") return 0; if(typeof v==="number") return v; if(v && v.toMillis) return v.toMillis(); const d = new Date(v); return isNaN(d) ? 0 : d.getTime(); }
 function notifScope(){
   const r = currentRole(), all = [...PROGRAMS, ...SEC_GOALS];
@@ -20160,7 +20268,9 @@ function notifItems(){
       (k.comments||[]).forEach(c=>{ if(notifTime(c.at) > seen && !mine(c.by)) out.push({ t: notifTime(c.at), ic:"🔄", ttl:"تحديث إنجاز", tx: `${kl}: ${c.text||""}${c.value!=null && c.value!=="" ? " — القيمة: " + okrFmtVal(k, c.value) : ""}`, by: c.by, p, i, go:"view" }); });
     });
   });
-  return out.sort((a,b)=> b.t - a.t);
+  const ack = notifAcked();
+  out.forEach(x=>{ x.id = [x.ttl, x.p && x.p.code, x.i ?? "", x.t, (x.tx||"").length].join("|"); });
+  return out.filter(x=> !ack.has(x.id)).sort((a,b)=> b.t - a.t);
 }
 function notifHide(reset){ const el = document.getElementById("notifPop"); if(el) el.remove(); const f = document.getElementById("notifFab"); if(f) f.remove(); if(reset) NOTIF_CLOSED_AT = 0; }
 function notifFab(n){
@@ -20186,7 +20296,7 @@ function notifCheck(force){
       ${items.length>shown.length ? `<div class="note-meta" style="text-align:center;">و${items.length-shown.length} أخرى</div>` : ""}</div>
     <div class="np-f"><button type="button" class="pr-btn pri np-ok">✔️ تم الاطلاع</button></div>`;
   el.querySelector(".np-x").onclick = ()=>{ NOTIF_CLOSED_AT = newest; el.remove(); notifFab(items.length); };
-  el.querySelector(".np-ok").onclick = ()=>{ notifSetSeen(Math.max(newest, Date.now())); NOTIF_CLOSED_AT = 0; notifHide(); };
+  el.querySelector(".np-ok").onclick = ()=>{ notifAck(items.map(x=> x.id)); notifSetSeen(Date.now()); NOTIF_CLOSED_AT = 0; notifHide(); };
   el.querySelectorAll("[data-npgo]").forEach(b=> b.onclick = ()=>{ const x = shown[Number(b.dataset.npgo)], p = okrFindGoal(x.p.code) || x.p;
     if(x.go==="iss") openKrIssuesModal(p, x.i, ()=>{ try{ secGoalsRefreshVisible(); }catch(e){} });
     else openKrViewModal(p, x.i); });
@@ -20389,6 +20499,7 @@ function okrRefreshVisible(){
   const pb = document.getElementById("perfBoardScreen"); if(pb && !pb.classList.contains("hidden") && !document.getElementById("prioModal")) renderPerfBoard();
   if(document.getElementById("okrAdminScreen") && !document.getElementById("okrAdminScreen").classList.contains("hidden")) renderOkrAdmin();
   if(document.getElementById("myTasksScreen") && !document.getElementById("myTasksScreen").classList.contains("hidden") && !document.getElementById("prioModal")) renderMyTasks();
+  if(document.getElementById("monScreen") && !document.getElementById("monScreen").classList.contains("hidden") && !document.getElementById("prioModal") && document.activeElement && document.activeElement.id!=="monQ") renderInputMonitor();
   if(document.getElementById("calScreen") && !document.getElementById("calScreen").classList.contains("hidden") && !document.getElementById("prioModal") && !(document.activeElement && document.activeElement.closest && document.activeElement.closest(".cal-bar-tools"))) renderPlanCal();
   if(document.getElementById("dgMeetScreen") && !document.getElementById("dgMeetScreen").classList.contains("hidden") && !document.getElementById("prioModal")) renderDgMeet();
   if(document.getElementById("prioModal")) return;
