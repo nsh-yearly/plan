@@ -15091,7 +15091,9 @@ function renderOrgHome(){
   document.getElementById("orgHomeTitle").textContent = `الخطة السنوية للمديرية ${y || "— كل السنوات"}`;
   document.getElementById("orgYears").innerHTML = orgYearsHTML();
   wireYearButtons("orgYears", renderOrgHome);
-  const progs = PROGRAMS.filter(p=> !y || !p.year || Number(p.year)===y);
+  const progsAll = PROGRAMS.filter(p=> !y || !p.year || Number(p.year)===y);
+  // المؤشرات والأعداد: أهداف الدوائر المعتمدة نهائيًا من المدير العام فقط
+  const progs = progsAll.filter(p=> typeof OKR_MODE==="undefined" || !OKR_MODE || okrCountable(p));
   const goals = STRATEGIC_GOALS.filter(g=> !y || !g.year || Number(g.year)===y);
   const projs = ALL_PROJECTS.filter(p=> !y || Number(p.year)===y);
   const overall = aggregateMetrics(DEPARTMENTS.map(d=> deptMetrics(d.id, y)).filter(m=>!m.noData));
@@ -15115,14 +15117,14 @@ function renderOrgHome(){
     </div>`;
   if(typeof OKR_MODE!=="undefined" && OKR_MODE){
     const krAll = progs.flatMap(p=> okrKRs(p));
-    const lateKr = krAll.filter(k=> krAch(k).late).length;
+    const lateKr = monLateCount(y || 0);
     const st = document.querySelectorAll("#orgSummary .org-stat");
     if(st.length>=4){
       st[0].innerHTML = `<b>${(typeof DIRECTIONS!=="undefined"?DIRECTIONS:[]).length}</b><span>الاتجاهات الاستراتيجية</span>`;
-      st[1].innerHTML = `<b>${progs.length}</b><span>أهداف الدوائر</span>`;
+      st[1].innerHTML = `<b>${progs.length}</b><span>أهداف الدوائر المعتمدة${progsAll.length > progs.length ? `<small style="display:block;color:#8593A3;font-weight:400;">من ${progsAll.length} مُدخلة</small>` : ""}</span>`;
       st[2].innerHTML = `<b>${krAll.length}</b><span>نتيجة رئيسية</span>`;
       st[3].innerHTML = `<b style="color:${lateKr?"#B3202E":"#0D2B47"};">${lateKr}</b><span>نتائج متأخرة <small style="display:block;color:#2F7F86;font-weight:700;">🔎 عرض ومتابعة</small></span>`;
-      st[3].style.cursor = "pointer"; st[3].title = "عرض النتائج المتأخرة وموقعها في الخطط"; st[3].onclick = ()=> openInputMonitor({ st:"late", dept:"" });
+      st[3].style.cursor = "pointer"; st[3].title = "عرض النتائج المتأخرة وموقعها في الخطط"; st[3].onclick = ()=> openInputMonitor({ st:"late", dept:"", y: y || null });
     }
     const dirs = typeof DIRECTIONS!=="undefined" ? DIRECTIONS : [];
     document.getElementById("orgGoals").innerHTML = quarterBadgesBannerHTML(y) + `<h2 class="org-h2">الاتجاهات الاستراتيجية للمديرية <small>ومدى انعكاس أهداف الدوائر عليها</small></h2>
@@ -15151,7 +15153,7 @@ function renderOrgHome(){
   // الدوائر حسب المجموعات
   const groups = deptGroupsInUse().filter(g=> DEPARTMENTS.some(d=>d.group===g));
   const deptCard = (d)=>{
-    const dp = progs.filter(p=>p.deptId===d.id);
+    const dp = progsAll.filter(p=>p.deptId===d.id);
     if(typeof OKR_MODE!=="undefined" && OKR_MODE) return orgDeptCardOkr(d, dp, y);
     const m = deptMetrics(d.id, y);
     const secs = sectionsOfDept(d.id).length;
@@ -15163,7 +15165,7 @@ function renderOrgHome(){
       <span class="note-meta">مدير الدائرة: ${escapeHtml(managerOfDept(d.id)||"—")}</span>
     </button>`;
   };
-  const stOf = d=> orgDeptState(progs.filter(p=>p.deptId===d.id));
+  const stOf = d=> orgDeptState(progsAll.filter(p=>p.deptId===d.id));
   const nSt = k=> DEPARTMENTS.filter(d=> stOf(d)===k).length;
   document.getElementById("orgDepts").innerHTML = `
     <h2 class="org-h2">دوائر المديرية (${DEPARTMENTS.length}) <small>اضغط على الدائرة لعرض أقسامها وأهدافها</small></h2>
@@ -17492,7 +17494,7 @@ function okrKrSumChip(p){
 }
 function okrGoalMetrics(p){
   const krs = okrKRs(p);
-  const m = { okr:true, noData:true, planned:0, actual:0, spi:null, weight: Number(p.weight)||0, krCount: krs.length, late:false, approved: okrStatus(p)==="approved", cov:0 };
+  const m = { okr:true, noData:true, planned:0, actual:0, spi:null, weight: Number(p.weight)||0, krCount: krs.length, late:false, approved: okrCountable(p), cov:0 };
   if(!krs.length){ m.status = "okrnone"; return m; }
   const W = krWeightSum(krs) || krs.length;
   let sum = 0, any = false, ent = 0;
@@ -17696,6 +17698,9 @@ function okrGoalCardHTML(p, ctx){
 }
 /* ==================== اعتماد المدير العام (يُسجّله قسم التخطيط في اجتماع الاعتماد) ==================== */
 // dg = { status:"approved"|"returned", at, by, note, krNotes:{ krId:{ note, ret } } } — على أهداف الدوائر فقط
+// الأهداف المحتسبة في كل الحسابات والمؤشرات:
+//  أهداف الدوائر = المعتمدة نهائيًا من المدير العام • أهداف الأقسام = المعتمدة من مدير الدائرة (المدير العام لا يعتمد أهداف الأقسام)
+function okrCountable(p){ if(!p) return false; if(p._sec || (typeof SEC_GOALS!=="undefined" && p.sectionId)) return okrStatus(p)==="approved"; return okrDgState(p)==="approved"; }
 function okrDgState(p){
   if(!p || p._sec || p._shared) return null;
   const d = p.dg || null, st = okrStatus(p);
@@ -19561,7 +19566,7 @@ function krAchAsOf(k, end){
 }
 function okrGoalMetricsAsOf(p, end){
   const krs = okrKRs(p);
-  const m = { okr:true, noData:true, actual:0, weight:Number(p.weight)||0, late:false, krCount: krs.length, approved: okrStatus(p)==="approved", cov:0 };
+  const m = { okr:true, noData:true, actual:0, weight:Number(p.weight)||0, late:false, krCount: krs.length, approved: okrCountable(p), cov:0 };
   if(!krs.length) return m;
   const W = krWeightSum(krs) || krs.length; let sum = 0, any = false, ent = 0;
   krs.forEach(k=>{ const a = krAchAsOf(k, end); const w = krWeightSum(krs) ? (Number(k.weight)||0) : 1; if(a.pct!==null){ any = true; sum += a.pct*w; ent += w; } if(a.late) m.late = true; });
@@ -19791,7 +19796,7 @@ function monActState(a){
 }
 function monActRows(){
   const out = [];
-  monGoalsInScope().forEach(p=> okrKRs(p).forEach((k,ki)=> (k.activities||[]).forEach((a,j)=> out.push({ p, k, ki, a, j, st: monActState(a) }))));
+  monGoalsInScope(MON_UI.y, true).forEach(p=> okrKRs(p).forEach((k,ki)=> (k.activities||[]).forEach((a,j)=> out.push({ p, k, ki, a, j, st: monActState(a) }))));
   return out;
 }
 function monIsHead(){ return currentRole()==="pm" && okrIsEntrantOf((okrMyHeadRec()||{}).sectionId); }
@@ -19811,22 +19816,24 @@ function monKrState(p, k, y){
   for(let qi=0; qi<=cur; qi++) if(v[qi]==null && now > qvReportDate(y, qi)) return "overdue";
   return v[cur]==null ? "due" : "ok";
 }
-function monGoalsInScope(){
-  const y = MON_UI.y, r = currentRole();
-  let goals = [...PROGRAMS, ...SEC_GOALS.map(g=> ({ ...g, _sec:true }))].filter(p=> Number(p.year)===Number(y) && okrStatus(p)==="approved");
+function monGoalsInScope(yy, apprOnly){
+  const y = yy==null ? MON_UI.y : yy, r = currentRole();
+  let goals = [...PROGRAMS, ...SEC_GOALS.map(g=> ({ ...g, _sec:true }))].filter(p=> (!y || Number(p.year)===Number(y)) && okrCountable(p));
   if(r==="manager"){ const d = deptOfManager(currentManager); goals = goals.filter(p=> p.deptId===d); }
   else if(r==="pm"){ const me = okrMyHeadRec(); goals = goals.filter(p=> p._sec && me && p.sectionId===me.sectionId); }
   return goals;
 }
+// عدد النتائج المتأخرة (نفس منطق صفحة المتابعة) — يُستخدم في الرئيسية
+function monLateCount(y){ let n = 0; monGoalsInScope(y, false).forEach(p=> okrKRs(p).forEach(k=>{ if(!(k._live || k.srcAuto) && krAch(k).late) n++; })); return n; }
 function monRows(){
   const y = MON_UI.y;
   const rows = [];
-  monGoalsInScope().forEach(p=> okrKRs(p).forEach((k,ki)=>{ if(k._live || k.srcAuto) return; rows.push({ p, k, ki, st: monKrState(p, k, y), dept: p.deptId, unit: p._sec ? p.sectionId : "dept" }); }));
+  monGoalsInScope(y, false).forEach(p=> okrKRs(p).forEach((k,ki)=>{ if(k._live || k.srcAuto) return; rows.push({ p, k, ki, st: monKrState(p, k, y), dept: p.deptId, unit: p._sec ? p.sectionId : "dept" }); }));
   return rows;
 }
 function openInputMonitor(opts){
   if(MON_UI.y==null) MON_UI.y = OKR_UI.year || defaultPlanYear();
-  if(opts){ if(opts.st!=null) MON_UI.st = opts.st; if(opts.dept!=null){ MON_UI.dept = opts.dept; MON_UI.unit = ""; } }
+  if(opts){ if(opts.y) MON_UI.y = opts.y; if(opts.st!=null) MON_UI.st = opts.st; if(opts.dept!=null){ MON_UI.dept = opts.dept; MON_UI.unit = ""; } }
   showScreen("monScreen"); renderInputMonitor();
 }
 function renderInputMonitor(){
@@ -19854,13 +19861,14 @@ function renderInputMonitor(){
     const on = byUnit ? MON_UI.unit===u.id : MON_UI.dept===u.id;
     return `<tr class="${on ? "on" : ""}" ${byUnit ? `data-monu="${u.id}"` : `data-mond="${u.id}"`}><td class="mn-d">${escapeHtml(u.name)}</td><td>${xs.length}</td>${["late","overdue","due","ok"].map(s=> `<td>${c(s) ? `<span class="mn-n" style="background:${MON_ST[s].bg};color:${MON_ST[s].c}">${c(s)}</span>` : `<span class="mn-z">0</span>`}</td>`).join("")}
       <td><div class="mn-pb"><i style="width:${pct||0}%;background:${pct==null ? "#C9D6E3" : pct>=80 ? "#1E7A3D" : pct>=50 ? "#C27C0E" : "#B3202E"}"></i></div><b>${pct==null ? "—" : pct + "%"}</b></td></tr>`; }).join("") : "";
-  const units = MON_UI.dept ? [["", "كل الجهات"], ["dept", "أهداف الدائرة"], ...sectionsOfDept(MON_UI.dept).map(x=> [x.id, x.name])] : [];
-  box.innerHTML = `<style>${MON_CSS}</style><div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🔎 متابعة إدخال النتائج</h1><div class="note-meta" style="font-size:13.5px;">فرز النتائج الرئيسية المعتمدة حسب حالة الإدخال: المتأخرة، والتي تجاوزت موعد التقرير، والمطلوبة للفترة الحالية — لمعرفة موقعها ومتابعة أصحابها</div></div>${okrYearTabsHTML(y, "data-mon-year").replace('كل السنوات</button>', 'كل السنوات</button>').replace(/<button[^>]*data-mon-year="0"[^>]*>كل السنوات<\/button>/, "")}</div>
+  const units = MON_UI.dept && r!=="pm" ? [["", "كل الأقسام"], ["dept", "🏢 أهداف الدائرة"], ...sectionsOfDept(MON_UI.dept).map(x=> [x.id, "🏷️ " + x.name])] : [];
+  const deptSel = (r==="admin" || r==="dg") ? `<select id="monDept"><option value="">🏢 كل الدوائر</option>${DEPARTMENTS.filter(d=> all.some(x=> x.dept===d.id)).map(d=> `<option value="${d.id}" ${MON_UI.dept===d.id ? "selected" : ""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : "";
+  box.innerHTML = `<style>${MON_CSS}</style><div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🔎 متابعة إدخال النتائج</h1><div class="note-meta" style="font-size:13.5px;">فرز النتائج الرئيسية للأهداف المعتمدة حسب حالة الإدخال: المتأخرة، والتي تجاوزت موعد التقرير، والمطلوبة للفترة الحالية — لمعرفة موقعها ومتابعة أصحابها</div></div>${okrYearTabsHTML(y, "data-mon-year").replace('كل السنوات</button>', 'كل السنوات</button>').replace(/<button[^>]*data-mon-year="0"[^>]*>كل السنوات<\/button>/, "")}</div>
     ${monIsHead() ? monViewTabs() : ""}
     <div class="mn-chips">${Object.entries(MON_ST).map(([s,v])=> `<button type="button" class="mn-chip ${MON_UI.st===s ? "on" : ""}" data-monst="${s}" style="--c:${v.c};--bg:${v.bg}"><b>${cnt(s)}</b><span>${v.l}</span></button>`).join("")}<button type="button" class="mn-chip all ${!MON_UI.st ? "on" : ""}" data-monst=""><b>${inScope.length}</b><span>كل النتائج</span></button></div>
     ${matrix ? `<div class="mn-card"><div class="mn-h">${r==="pm" ? "حسب المسؤول" : byUnit ? "حسب القسم — " + escapeHtml(deptName(MON_UI.dept)) : "حسب الدائرة"} <small>${byUnit ? "اضغط على القسم لعرض نتائجه" : "اضغط على الدائرة لعرض أقسامها ونتائجها"}</small>${MON_UI.dept && r!=="manager" ? ` <button type="button" class="pr-tag-btn" data-mond="">✕ كل الدوائر</button>` : ""}${MON_UI.unit ? ` <button type="button" class="pr-tag-btn" data-monu="">✕ كل الأقسام</button>` : ""}</div>
       <table class="mn-t mn-m"><thead><tr><th style="text-align:start;">${byUnit ? "الجهة" : "الدائرة"}</th><th>النتائج</th><th>${MON_ST.late.s}</th><th>${MON_ST.overdue.s}</th><th>${MON_ST.due.s}</th><th>${MON_ST.ok.s}</th><th style="width:170px;">نسبة الالتزام بالإدخال</th></tr></thead><tbody>${matrix}</tbody></table></div>` : ""}
-    <div class="mn-tools">${units.length ? `<select id="monUnit">${units.map(([k,l])=> `<option value="${k}" ${MON_UI.unit===k ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select>` : ""}
+    <div class="mn-tools">${deptSel}${units.length ? `<select id="monUnit">${units.map(([k,l])=> `<option value="${k}" ${MON_UI.unit===k ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select>` : ""}
       <input type="search" id="monQ" placeholder="🔍 بحث في النتيجة أو الهدف أو المسؤول..." value="${escapeHtml(MON_UI.q)}">
       <select id="monSort"><option value="st" ${MON_UI.sort==="st"?"selected":""}>ترتيب: الأخطر أولًا</option><option value="dept" ${MON_UI.sort==="dept"?"selected":""}>ترتيب: حسب الدائرة</option><option value="owner" ${MON_UI.sort==="owner"?"selected":""}>ترتيب: حسب المسؤول</option></select>
       <span class="note-meta">${rows.length} نتيجة</span></div>
@@ -19870,12 +19878,13 @@ function renderInputMonitor(){
         const strip = x.k.type==="date" ? `<span class="mn-dv">المتوقع ${escapeHtml(okrFmtVal(x.k, x.k.expected))}${x.k.actual ? " • المتحقق " + escapeHtml(okrFmtVal(x.k, x.k.actual)) : ""}</span>`
           : `<span class="mn-qv">${QV_PERIODS.map((qq,i)=>{ const miss = i<=cur && v[i]==null, over = miss && new Date() > qvReportDate(y, i); return `<i class="${v[i]!=null ? "has" : over ? "over" : miss ? "miss" : ""}" title="${qq.label}"><em>${qq.short}</em>${v[i]==null ? "—" : escapeHtml(okrFmtVal(x.k, v[i]))}</i>`; }).join("")}</span>`;
         return `<tr><td><span class="mn-st" style="background:${S.bg};color:${S.c}">${S.s}</span></td><td class="mn-k"><span class="okr-code">${okrKrNo(x.p, x.ki)}</span> ${escapeHtml(x.k.name)}</td><td class="mn-w">${where}</td><td>${escapeHtml(x.k.owner || "—")}</td><td>${strip}</td><td><b style="color:${boardColor(a.pct)}">${a.pct==null ? "—" : a.pct + "%"}</b></td><td><button type="button" class="pr-tag-btn" data-monv="${x.p.code}|${x.ki}|${x.p._sec ? 1 : 0}">👁️ عرض</button></td></tr>`; }).join("")}</tbody></table>` : `<div class="empty-note" style="padding:24px;">لا توجد نتائج مطابقة 👌</div>`}</div>
-    <div class="note-meta" style="margin-top:8px;">تُحسب الحالة للأهداف المعتمدة فقط. النتائج المسحوبة تلقائيًا من الأقسام تُتابَع في أقسامها. موعد تقرير كل فترة: نهاية الشهر التالي لها (أبريل، يوليو، أكتوبر، يناير).</div>`;
+    <div class="note-meta" style="margin-top:8px;">تُحتسب أهداف الدوائر المعتمدة نهائيًا من المدير العام، وأهداف الأقسام المعتمدة من مدير الدائرة. النتائج المسحوبة تلقائيًا من الأقسام تُتابَع في أقسامها. موعد تقرير كل فترة: نهاية الشهر التالي لها (أبريل، يوليو، أكتوبر، يناير).</div>`;
   box.querySelectorAll("[data-mon-year]").forEach(b=> b.onclick = ()=>{ const v = Number(b.dataset.monYear); if(v){ MON_UI.y = v; renderInputMonitor(); } });
   box.querySelectorAll("[data-monst]").forEach(b=> b.onclick = ()=>{ MON_UI.st = MON_UI.st===b.dataset.monst ? "" : b.dataset.monst; renderInputMonitor(); });
   box.querySelectorAll("[data-monu]").forEach(b=> b.onclick = ()=>{ MON_UI.unit = MON_UI.unit===b.dataset.monu ? "" : b.dataset.monu; renderInputMonitor(); });
   box.querySelectorAll("[data-mond]").forEach(b=> b.onclick = ()=>{ MON_UI.dept = MON_UI.dept===b.dataset.mond ? "" : b.dataset.mond; MON_UI.unit = ""; renderInputMonitor(); });
   const u = box.querySelector("#monUnit"); if(u) u.onchange = ()=>{ MON_UI.unit = u.value; renderInputMonitor(); };
+  const dsel = box.querySelector("#monDept"); if(dsel) dsel.onchange = ()=>{ MON_UI.dept = dsel.value; MON_UI.unit = ""; renderInputMonitor(); };
   box.querySelector("#monSort").onchange = e=>{ MON_UI.sort = e.target.value; renderInputMonitor(); };
   const qi = box.querySelector("#monQ"); qi.oninput = ()=>{ MON_UI.q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(()=>{ renderInputMonitor(); const n = document.getElementById("monQ"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 350); };
   monBindViewTabs(box);
