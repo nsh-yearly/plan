@@ -2596,6 +2596,7 @@ tr.rejected-row td{background:#FDF6F6;}
   <div class="dash-wrap">
     <div class="org-head">
       <div><h1 class="org-title">📚 مرجع الأولويات</h1><div class="note-meta" style="font-size:13.5px;">مصدر معلومات للاطلاع عند تحديد أولويات الخطط السنوية</div></div>
+      <button type="button" class="org-btn hidden" id="refExportAll" title="تصدير البيانات الكاملة للتبويبات الأربعة (الخطة الخمسية، التقرير الإحصائي، مؤشرات مستشفى إبراء، تجربة المريض) في ملف Excel واحد">📥 تصدير بيانات المرجع كاملة (Excel)</button>
     </div>
     <div class="mgr-tabs" style="margin-bottom:14px;">
       <button class="mgr-tab active" id="refTabPlan">🗂️ الخطة الخمسية الحادية عشرة</button>
@@ -15847,6 +15848,133 @@ function refYears(it){
   for(let y=Math.min(a,b); y<=Math.max(a,b) && list.length<10; y++) list.push(y);
   return list;
 }
+// ===== تصدير بيانات مرجع الأولويات كاملة (للاستخدام في مشاريع أخرى) =====
+// يحوّل أي بنية بيانات (كائنات/مصفوفات متداخلة) إلى جداول مسطّحة: ورقة لكل مجموعة بيانات، وعمود لكل حقل
+function refXlExport(){
+  const sheets = [], used = new Set();
+  const sname = n=>{ let b = String(n).replace(/^التقرير الإحصائي/,"إحصائي").replace(/^مستشفى إبراء/,"إبراء").replace(/^تجربة المريض/,"تجربة").replace(/^الخطة الخمسية/,"الخطة").replace(/ - /g,"-").replace(/ › /g,"›").replace(/\((قيم|\d+ أعمدة)\)/,"($1)").replace(/[\[\]:*?\/\\]/g," ").replace(/\s+/g," ").trim().slice(0,28) || "ورقة", x = b, i = 2; while(used.has(x)) x = b.slice(0,25) + " " + (i++); used.add(x); return x; };
+  const isPrim = v=> v==null || typeof v!=="object";
+  const add = (title, src, cols, rows)=>{ if(rows.length) sheets.push({ name: sname(title), title, src, cols, rows }); };
+  const flatObj = (o, periods, pre, out)=>{
+    Object.entries(o||{}).forEach(([k,v])=>{
+      const key = pre ? pre + "." + k : k;
+      if(isPrim(v)) out[key] = v;
+      else if(Array.isArray(v)){
+        if(v.every(isPrim)){ if(periods && v.length===periods.length) v.forEach((x,i)=> out[`${key} (${periods[i]})`] = x); else if(v.length <= 24) v.forEach((x,i)=> out[`${key} [${i+1}]`] = x); else out[key] = v.join(" | "); }
+        else out[key] = JSON.stringify(v);
+      } else flatObj(v, periods, key, out);
+    });
+    return out;
+  };
+  const table = (objs)=>{ const cols = []; objs.forEach(o=> Object.keys(o).forEach(k=>{ if(!cols.includes(k)) cols.push(k); })); return { cols, rows: objs.map(o=> cols.map(c=> o[c] ?? "")) }; };
+  // مجموعة بيانات عامة (التقرير الإحصائي / إبراء / تجربة المريض)
+  const dataset = (label, rep)=>{
+    if(!rep) return;
+    const strArrs = Object.entries(rep).filter(([k,v])=> Array.isArray(v) && v.length > 1 && v.every(x=> typeof x==="string" && x.length < 60));
+    const labelsFor = n=>{ const a = strArrs.find(([k,v])=> v.length===n); if(a) return a[1];
+      if(n===2 && rep.year) return [String(rep.year-1), String(rep.year)]; if(n===3 && rep.year) return [String(rep.year-2), String(rep.year-1), String(rep.year)];
+      return Array.from({length:n}, (_,i)=> `[${i+1}]`); };
+    const isLabelArr = (k,v)=> strArrs.some(([kk])=> kk===k);
+    const info = [];
+    // مصفوفة كائنات → جدول (والمصفوفات الداخلية من الكائنات → جدول فرعي مرتبط بالأصل)
+    const objTable = (title, arr)=>{
+      const kids = {};
+      const rows = arr.map((x,ri)=>{
+        if(isPrim(x)) return { "القيمة": x };
+        const o = {}; const ref = Object.values(x).find(v=> typeof v==="string") || `#${ri+1}`;
+        Object.entries(x).forEach(([k,v])=>{
+          if(Array.isArray(v) && v.length && v.every(y=> y && typeof y==="object" && !Array.isArray(y))){ (kids[k] = kids[k] || []).push(...v.map(y=> ({ "الأصل": ref, ...y }))); o[k + " (عدد)"] = v.length; }
+          else if(Array.isArray(v) && v.every(isPrim)){ const L = labelsFor(v.length); if(v.length <= 24) v.forEach((y,yi)=> o[`${k} (${L[yi]})`] = y); else o[k] = v.join(" | "); }
+          else if(isPrim(v)) o[k] = v; else Object.assign(o, flatObj({ [k]: v }, null, "", {}));
+        });
+        return o;
+      });
+      const t = table(rows); add(title, label, t.cols, t.rows);
+      Object.entries(kids).forEach(([k,list])=> objTable(`${title} › ${k}`, list));
+    };
+    const pairs = (title, arr)=>{ const w = Math.max(...arr.map(x=> x.length)); const txtCols = arr[0].findIndex(x=> typeof x!=="string"); const nt = txtCols < 0 ? w : txtCols;
+      const cols = Array.from({length:w}, (_,i)=> i < nt ? (nt===1 ? "البند" : `البند ${i+1}`) : (w - nt===1 ? "القيمة" : `القيمة ${i-nt+1}`));
+      add(title, label, cols, arr.map(x=> cols.map((_,i)=> x[i]==null ? "" : (isPrim(x[i]) ? x[i] : JSON.stringify(x[i]))))); };
+    // كائن → صفوف مؤشرات (مجمّعة حسب طول السلسلة لتكون رؤوس الأعمدة صحيحة) + جداول فرعية
+    const objSheet = (title, obj)=>{
+      const groups = {}; // n -> rows
+      const walkO = (o, pre)=> Object.entries(o).forEach(([k,v])=>{
+        const key = pre ? pre + " › " + k : k;
+        if(isPrim(v)) (groups[1] = groups[1] || []).push([key, v]);
+        else if(Array.isArray(v)){
+          if(!v.length) return;
+          if(v.every(isPrim)){ if(v.every(x=> typeof x==="string")) (groups[1] = groups[1] || []).push([key, v.join(" | ")]); else (groups[v.length] = groups[v.length] || []).push([key, ...v]); }
+          else if(v.every(x=> Array.isArray(x))) pairs(`${title} › ${key}`, v);
+          else objTable(`${title} › ${key}`, v);
+        } else {
+          const ks = Object.keys(v);
+          if(ks.length && ks.every(x=> /^\d{4}$/.test(x)) && Object.values(v).every(isPrim)){ (groups["y:" + ks.join(",")] = groups["y:" + ks.join(",")] || []).push([key, ...Object.values(v)]); }
+          else walkO(v, key);
+        }
+      });
+      walkO(obj, "");
+      const gk = Object.keys(groups);
+      gk.forEach(g=>{
+        const n = g.startsWith("y:") ? g.slice(2).split(",").length : Number(g);
+        const cols = ["المؤشر", ...(g.startsWith("y:") ? g.slice(2).split(",") : n===1 ? ["القيمة"] : labelsFor(n))];
+        add(gk.length > 1 ? `${title} (${n===1 ? "قيم" : n + " أعمدة"})` : title, label, cols, groups[g].map(r=> cols.map((_,i)=> r[i] ?? "")));
+      });
+    };
+    Object.entries(rep).forEach(([k,v])=>{
+      if(isPrim(v)){ info.push([k, v]); return; }
+      if(Array.isArray(v)){
+        if(!v.length) return;
+        if(v.every(x=> typeof x==="string")){ info.push([k, v.join(" | ")]); return; }
+        if(v.every(isPrim)){ const L = labelsFor(v.length); add(`${label} - ${k}`, label, L, [v]); return; }
+        if(v.every(x=> Array.isArray(x))) return pairs(`${label} - ${k}`, v);
+        return objTable(`${label} - ${k}`, v);
+      }
+      objSheet(`${label} - ${k}`, v);
+    });
+    if(info.length){ const at = sheets.findIndex(x=> x.src===label); sheets.splice(at < 0 ? sheets.length : at, 0, { name: sname(`${label} - معلومات`), title: `${label} — معلومات عامة ومصادر`, src: label, cols:["الحقل","القيمة"], rows: info }); }
+  };
+  // 1) الخطة الخمسية الحادية عشرة (نسخة مسار من المرجع)
+  if(RASD_REF.length){
+    const t = table(RASD_REF.map(x=> ({ "رمز البرنامج": x.code || "", "اسم المشروع": x.name || "", ...flatObj(x.fields || {}, null, "", {}) })));
+    add("الخطة الخمسية - المشاريع", "الخطة الخمسية الحادية عشرة", t.cols, t.rows);
+    const steps = []; RASD_REF.forEach(x=> (x.phases||[]).forEach((ph,pi)=> (ph.steps||[]).forEach((st,si)=> steps.push([x.code||"", x.name||"", pi+1, ph.name||"", si+1, st.name||"", st.start||"", st.end||""]))));
+    add("الخطة الخمسية - خطوات العمل", "الخطة الخمسية الحادية عشرة", ["رمز البرنامج","اسم المشروع","رقم المرحلة","المرحلة","رقم الخطوة","الخطوة","البداية","النهاية"], steps);
+  }
+  (typeof HEALTH_IND_REPORTS!=="undefined" ? HEALTH_IND_REPORTS : []).forEach((rep,i)=> dataset(HEALTH_IND_REPORTS.length > 1 ? `الإحصائي ${rep.dataYear || rep.year || i+1}` : "التقرير الإحصائي", rep));
+  (typeof IBRA_IND_REPORTS!=="undefined" ? IBRA_IND_REPORTS : []).forEach((rep,i)=> dataset(IBRA_IND_REPORTS.length > 1 ? `إبراء ${rep.year || i+1}` : "مستشفى إبراء", rep));
+  if(typeof PX_IND!=="undefined" && PX_IND) dataset("تجربة المريض", PX_IND);
+  return sheets;
+}
+async function exportRefExcel(btn){
+  const old = btn ? btn.textContent : "";
+  try{
+    if(btn){ btn.disabled = true; btn.textContent = "⏳ جارٍ التجهيز…"; }
+    const sheets = refXlExport();
+    if(!sheets.length) return alert("لا توجد بيانات في المرجع للتصدير.");
+    const wb = new ExcelJS.Workbook(); wb.creator = "مسار"; wb.created = new Date();
+    const HB = { type:"pattern", pattern:"solid", fgColor:{ argb:"FF133D64" } }, BR = { style:"thin", color:{ argb:"FFD3DFEA" } };
+    const idx = wb.addWorksheet("الفهرس", { views:[{ rightToLeft:true }] });
+    idx.columns = [{ width:6 },{ width:42 },{ width:30 },{ width:12 },{ width:12 }];
+    idx.addRow(["مسار — بيانات مرجع الأولويات كاملة"]).font = { bold:true, size:15, color:{ argb:"FF133D64" } };
+    idx.addRow([`تاريخ التصدير: ${new Date().toLocaleString("ar-OM")} — ${RASD_REF_META && RASD_REF_META.fileName ? "ملف الخطة الخمسية: " + RASD_REF_META.fileName : ""}`]).font = { color:{ argb:"FF566476" } };
+    idx.addRow([]);
+    const hr = idx.addRow(["#","الورقة","المصدر","الصفوف","الأعمدة"]); hr.eachCell(c=>{ c.fill = HB; c.font = { bold:true, color:{ argb:"FFFFFFFF" } }; });
+    sheets.forEach((sh,i)=>{
+      const row = idx.addRow([i+1, { text: sh.title, hyperlink: `#'${sh.name}'!A1` }, sh.src, sh.rows.length, sh.cols.length]);
+      row.getCell(2).font = { color:{ argb:"FF237EC2" }, underline:true };
+      const ws = wb.addWorksheet(sh.name, { views:[{ rightToLeft:true, state:"frozen", ySplit:1 }] });
+      const h = ws.addRow(sh.cols); h.height = 30;
+      h.eachCell(c=>{ c.fill = HB; c.font = { bold:true, color:{ argb:"FFFFFFFF" } }; c.alignment = { vertical:"middle", horizontal:"center", wrapText:true }; c.border = { top:BR, bottom:BR, left:BR, right:BR }; });
+      sh.rows.forEach((rv,ri)=>{ const rr = ws.addRow(rv.map(v=> typeof v==="string" && v!=="" && !isNaN(v) && !/^0\d/.test(v) && v.length < 15 ? Number(v) : v)); rr.eachCell({ includeEmpty:true }, c=>{ c.alignment = { vertical:"top", wrapText:true }; c.border = { bottom:BR }; if(ri % 2) c.fill = { type:"pattern", pattern:"solid", fgColor:{ argb:"FFF5F8FB" } }; }); });
+      sh.cols.forEach((c,ci)=>{ const mx = Math.max(String(c).length, ...sh.rows.slice(0,200).map(rv=> String(rv[ci] ?? "").length)); ws.getColumn(ci+1).width = Math.min(60, Math.max(10, mx * 1.1)); });
+      ws.autoFilter = { from:{ row:1, column:1 }, to:{ row:1, column: sh.cols.length } };
+      ws.getCell("A1").note = "↩ الفهرس: الورقة الأولى";
+    });
+    await downloadWorkbook(wb, `مرجع-الأولويات-كامل-${todayLocalStr()}.xlsx`);
+    logActivity(getActorName(), "ref_export", `${sheets.length} ورقة`);
+  }catch(err){ console.error(err); alert("تعذّر التصدير: " + err.message); }
+  finally{ if(btn){ btn.disabled = false; btn.textContent = old; } }
+}
 function openRefScreen(){
   startRasdRefListener();
   showScreen("refScreen");
@@ -15855,6 +15983,7 @@ function openRefScreen(){
 function renderRefScreen(){
   const isAdmin = currentRole()==="admin";
   document.getElementById("refAdminBox").classList.toggle("hidden", !isAdmin);
+  { const xb = document.getElementById("refExportAll"); xb.classList.toggle("hidden", !isAdmin); xb.onclick = ()=> exportRefExcel(xb); }
   const meta = RASD_REF_META;
   document.getElementById("refMeta").textContent = meta ? `آخر تحديث: ${String(meta.updatedAt||"").slice(0,10)} — ${meta.count||RASD_REF.length} مشروعًا (${meta.fileName||""})` : "لم يُرفع المرجع بعد.";
   const gsel = document.getElementById("refGoal"), ysel = document.getElementById("refYear");
