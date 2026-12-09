@@ -19795,7 +19795,22 @@ function dashAttention(rows, extra){
 }
 function dashKpis(m, list){
   return `<div class="dv-kpi-row"><div class="dv-rings">${dvRing(m.noData ? null : m.actual, { size:150, label:"نسبة الإنجاز" })}${dvRing(m.eligible ? m.cov : null, { size:150, label:"اكتمال الإدخال", color: DV_COL.teal })}</div>
-    <div class="dv-kpis">${list.map(k=> `<div class="dv-kpi"><b class="dv-num" data-to="${typeof k.v==="number" ? k.v : ""}" style="${k.c ? "color:" + k.c : ""}">${k.v}</b><span>${k.l}</span>${k.s ? `<small>${k.s}</small>` : ""}</div>`).join("")}</div></div>`;
+    <div class="dv-kpis">${list.map(k=> `<div class="dv-kpi${k.cls ? " " + k.cls : ""}"><b class="dv-num" data-to="${typeof k.v==="number" ? k.v : ""}" style="${k.c ? "color:" + k.c : ""}">${k.v}</b><span>${k.l}</span>${k.s ? `<small>${k.s}</small>` : ""}</div>`).join("")}</div></div>`;
+}
+// مراحل اعتماد الأهداف (لتوضيح سبب عدم احتسابها)
+function dashGoalPipe(list){
+  const o = { all: list.length, ok:0, draft:0, pend:0, ret:0, dg:0 };
+  list.forEach(p=>{ if(okrCountable(p)) o.ok++; else { const st = okrStatus(p); if(st==="approved") o.dg++; else if(st==="pending") o.pend++; else if(st==="returned") o.ret++; else o.draft++; } });
+  return o;
+}
+function dashPipeTxt(o, sec){
+  if(!o.all) return "لا توجد أهداف مُدخلة";
+  const parts = [`من ${o.all} مُدخلة`];
+  if(o.dg) parts.push(`⏳ ${o.dg} بانتظار المدير العام`);
+  if(o.pend) parts.push(`⏳ ${o.pend} بانتظار ${sec ? "مدير الدائرة" : "اعتماد التخطيط"}`);
+  if(o.ret) parts.push(`↩️ ${o.ret} مُعاد`);
+  if(o.draft) parts.push(`✏️ ${o.draft} مسودة`);
+  return parts.join(" • ");
 }
 function dashCard(title, sub, body, cls){ return `<div class="dv-card ${cls||""}"><div class="dv-ch"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</div>${body}</div>`; }
 function dashTabs(tabs, cur){ return `<div class="dv-tabs">${tabs.map(([k,l,n])=> `<button type="button" class="${cur===k ? "on" : ""}" data-dvtab="${k}">${l}${n!=null ? ` <i>${n}</i>` : ""}</button>`).join("")}</div>`; }
@@ -19923,17 +19938,28 @@ function renderPerfBoard(){
   const fltHTML = (deptSelB || secSelB || viewSeg) ? `<div class="dv-flt">${deptSelB}${secSelB}${viewSeg}${level==="dept" && view!=="dept" ? `<span class="note-meta">نسبة إنجاز الدائرة تُحسب من أهدافها فقط</span>` : ""}</div>` : "";
   const ach = dashAchievements(scope.filter(okrCountable), rows, m, rank, delta);
   const kr = rows.length, late = rows.filter(x=> x.st==="late").length;
+  const krAll = scope.reduce((t,p)=> t + okrKRs(p).length, 0);
+  const pipeD = dashGoalPipe(level==="dept" && view!=="sec" ? goals : []), pipeS = dashGoalPipe(level==="dept" ? secGoals.length ? secGoals : dashDeptSecGoals(id, y) : []);
   const badgeOwn = level==="dept" ? badgeChipsFor(y, id, null) : level==="sec" ? badgeChipsFor(y, null, id) : "";
   const kpis = dashKpis(m, [
     ...(level==="org" ? [{ v: DEPARTMENTS.length, l:"دائرة" }] : []),
-    { v: scope.filter(okrCountable).length, l: level==="dept" && view!=="dept" ? (view==="sec" ? "أهداف أقسام معتمدة" : "أهداف معتمدة (دائرة + أقسام)") : "أهداف معتمدة", s: scope.length > scope.filter(okrCountable).length ? `من ${scope.length} مُدخلة` : "" },
-    { v: kr, l:"نتيجة رئيسية" },
+    ...(level==="dept" ? [
+      ...(view!=="sec" ? [{ v: pipeD.ok, l:"🏢 أهداف الدائرة المعتمدة", s: dashPipeTxt(pipeD, false), cls:"kd" }] : []),
+      ...(view!=="dept" ? [{ v: pipeS.ok, l:"🏷️ أهداف الأقسام المعتمدة", s: dashPipeTxt(pipeS, true), cls:"ks" }] : [])
+    ] : [{ v: scope.filter(okrCountable).length, l:"أهداف معتمدة", s: dashPipeTxt(dashGoalPipe(scope), level==="sec") }]),
+    { v: kr, l:"نتيجة رئيسية", s: [level==="dept" && view==="all" ? `الدائرة ${rows.filter(x=> !x.p._sec).length} • الأقسام ${rows.filter(x=> x.p._sec).length}` : "", krAll > kr ? `من ${krAll} مُدخلة` : ""].filter(Boolean).join(" • ") },
     { v: rows.filter(x=> (krAch(x.k).pct||0) >= 100).length, l:"حققت المستهدف", c:"#1E7A3D" },
     { v: late, l:"متأخرة", c: late ? "#B3202E" : "" },
     ...(delta!=null ? [{ v: (delta>0 ? "▲ " : delta<0 ? "▼ " : "") + Math.abs(delta) + "%", l:"منذ آخر ربع", c: delta>0 ? "#1E7A3D" : delta<0 ? "#B3202E" : "" }] : [])
   ]);
   const extra = [];
   if(level==="org"){ const noIn = DEPARTMENTS.filter(d=>{ const dm = okrAggregate(okrDeptGoals(d.id, y).map(okrGoalMetrics)); return dm.eligible && dm.cov===0 && qvCurIdx(y) >= 0; }).length; if(noIn) extra.push(`<span class="dv-att mid">🏢 <b>${noIn}</b> ${noIn===1 ? "دائرة لم تُدخل" : "دوائر لم تُدخل"} أي قيمة</span>`); }
+  { const pp = level==="dept" ? null : dashGoalPipe(scope);
+    const dgW = level==="dept" ? (view!=="sec" ? pipeD.dg : 0) : pp.dg, pnD = level==="dept" ? (view!=="sec" ? pipeD.pend : 0) : (level==="sec" ? 0 : pp.pend), pnS = level==="dept" ? (view!=="dept" ? pipeS.pend : 0) : (level==="sec" ? pp.pend : 0);
+    if(dgW) extra.push(`<span class="dv-att mid">🏛️ <b>${dgW}</b> ${dgW===1 ? "هدف بانتظار" : "أهداف بانتظار"} اعتماد المدير العام</span>`);
+    if(pnD) extra.push(`<span class="dv-att mid">📋 <b>${pnD}</b> ${pnD===1 ? "هدف بانتظار" : "أهداف بانتظار"} اعتماد التخطيط</span>`);
+    if(pnS) extra.push(`<span class="dv-att mid">🏷️ <b>${pnS}</b> ${pnS===1 ? "هدف قسم بانتظار" : "أهداف أقسام بانتظار"} اعتماد مدير الدائرة</span>`);
+    if(scope.length && !scope.some(okrCountable)) extra.unshift(`<span class="dv-att warn">⏳ لم يُعتمد أي هدف نهائيًا بعد — تظهر المؤشرات والرسوم بعد الاعتماد</span>`); }
   const issues = scope.filter(okrCountable).flatMap(p=> okrKRs(p).flatMap(k=> krOpenIssues(k))).length;
   if(issues) extra.push(`<span class="dv-att mid">⚠️ <b>${issues}</b> ${issues===1 ? "معوّق مفتوح" : "معوقات مفتوحة"}</span>`);
   const attnN = rows.filter(x=> ["late","overdue","due"].includes(x.st)).length;
@@ -20021,6 +20047,8 @@ const DV_CSS = `
 .dv-rv b{font-weight:900;line-height:1.05;} .dv-rv span{font-size:11.5px;color:#8593A3;font-weight:700;}
 .dv-kpis{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;}
 .dv-kpi{background:#fff;border:1px solid #E1EAF1;border-radius:14px;padding:10px 12px;}
+.dv-kpi.kd{border-top:4px solid #133D64;} .dv-kpi.ks{border-top:4px solid #2F7F86;}
+.dv-kpi.kd,.dv-kpi.ks{grid-column:span 2;}
 .dv-kpi b{display:block;font-size:26px;font-weight:900;color:#133D64;line-height:1.2;} .dv-kpi span{font-size:12px;color:#7A8796;font-weight:700;} .dv-kpi small{display:block;font-size:11px;color:#9AA7B4;}
 .dv-attn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#FFFBF2;border:1px solid #F1DDB0;border-radius:14px;padding:10px 12px;margin-bottom:12px;}
 .dv-attn.ok{background:#F0F9F3;border-color:#BFE3CB;}
