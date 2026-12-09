@@ -15148,7 +15148,7 @@ function renderOrgHome(){
   document.getElementById("orgYears").innerHTML = orgYearsHTML();
   wireYearButtons("orgYears", renderOrgHome);
   const progsAll = PROGRAMS.filter(p=> !y || !p.year || Number(p.year)===y);
-  // المؤشرات والأعداد: أهداف الدوائر المعتمدة نهائيًا من المدير العام فقط
+  // المؤشرات والأعداد: أهداف الدوائر المعتمدة من التخطيط
   const progs = progsAll.filter(p=> typeof OKR_MODE==="undefined" || !OKR_MODE || okrCountable(p));
   const goals = STRATEGIC_GOALS.filter(g=> !y || !g.year || Number(g.year)===y);
   const projs = ALL_PROJECTS.filter(p=> !y || Number(p.year)===y);
@@ -15177,7 +15177,7 @@ function renderOrgHome(){
     // الرئيسية = حالة إعداد الخطة؛ مؤشرات الأداء في «لوحة الأداء»
     { const head = document.querySelector("#orgSummary .org-summary > div"); const apPct = progsAll.length ? Math.round(progs.length / progsAll.length * 100) : null;
       if(head) head.innerHTML = `${dvRing(apPct, { size:118, sw:11, label:"اعتماد الخطة", color: DV_COL.teal })}<div><div style="font-weight:800;font-size:16.5px;color:#0D2B47;">حالة إعداد الخطة السنوية</div>
-        <div class="note-meta" style="margin:4px 0 8px;">${progs.length} من ${progsAll.length} هدفًا للدوائر معتمدة نهائيًا من المدير العام</div>
+        <div class="note-meta" style="margin:4px 0 8px;">${progs.length} من ${progsAll.length} هدفًا للدوائر معتمدة من التخطيط</div>
         <button type="button" class="pr-btn pri" id="orgToBoard">📊 افتح لوحة الأداء</button></div>`;
       const ob = document.getElementById("orgToBoard"); if(ob) ob.onclick = ()=>{ BOARD_UI.dept = ""; BOARD_UI.sec = ""; OKR_UI.year = y || OKR_UI.year; openPerfBoard(); };
       if(!document.getElementById("dvCssHome")){ const st0 = document.createElement("style"); st0.id = "dvCssHome"; st0.textContent = DV_CSS; document.head.appendChild(st0); } }
@@ -17765,8 +17765,8 @@ function okrGoalCardHTML(p, ctx){
 /* ==================== اعتماد المدير العام (يُسجّله قسم التخطيط في اجتماع الاعتماد) ==================== */
 // dg = { status:"approved"|"returned", at, by, note, krNotes:{ krId:{ note, ret } } } — على أهداف الدوائر فقط
 // الأهداف المحتسبة في كل الحسابات والمؤشرات:
-//  أهداف الدوائر = المعتمدة نهائيًا من المدير العام • أهداف الأقسام = المعتمدة من مدير الدائرة (المدير العام لا يعتمد أهداف الأقسام)
-function okrCountable(p){ if(!p) return false; if(p._sec || (typeof SEC_GOALS!=="undefined" && p.sectionId)) return okrStatus(p)==="approved"; return okrDgState(p)==="approved"; }
+//  أهداف الدوائر = المعتمدة من التخطيط (اعتماد المدير العام لا يؤثر على الحساب) • أهداف الأقسام = المعتمدة من مدير الدائرة (المدير العام لا يعتمد أهداف الأقسام)
+function okrCountable(p){ return !!p && okrStatus(p)==="approved"; }
 function okrDgState(p){
   if(!p || p._sec || p._shared) return null;
   const d = p.dg || null, st = okrStatus(p);
@@ -19800,13 +19800,13 @@ function dashKpis(m, list){
 // مراحل اعتماد الأهداف (لتوضيح سبب عدم احتسابها)
 function dashGoalPipe(list){
   const o = { all: list.length, ok:0, draft:0, pend:0, ret:0, dg:0 };
-  list.forEach(p=>{ if(okrCountable(p)) o.ok++; else { const st = okrStatus(p); if(st==="approved") o.dg++; else if(st==="pending") o.pend++; else if(st==="returned") o.ret++; else o.draft++; } });
+  list.forEach(p=>{ if(okrCountable(p)){ o.ok++; if(okrDgState(p)==="pending") o.dg++; } else { const st = okrStatus(p); if(st==="pending") o.pend++; else if(st==="returned") o.ret++; else o.draft++; } });
   return o;
 }
 function dashPipeTxt(o, sec){
   if(!o.all) return "لا توجد أهداف مُدخلة";
   const parts = [`من ${o.all} مُدخلة`];
-  if(o.dg) parts.push(`⏳ ${o.dg} بانتظار المدير العام`);
+  if(o.dg) parts.push(`🏛️ ${o.dg} منها بانتظار المدير العام`);
   if(o.pend) parts.push(`⏳ ${o.pend} بانتظار ${sec ? "مدير الدائرة" : "اعتماد التخطيط"}`);
   if(o.ret) parts.push(`↩️ ${o.ret} مُعاد`);
   if(o.draft) parts.push(`✏️ ${o.draft} مسودة`);
@@ -19897,11 +19897,11 @@ function renderPerfBoard(){
     charts = `<div class="dv-grid g2">
       ${dashCard("🏷️ إنجاز الأقسام", "مرتبة من الأعلى — اضغط على القسم لفتح لوحته", dvBars(secElig.sort((a,b)=> (b.v??-1)-(a.v??-1)).map(s=> ({ id:s.x.id, name:s.x.name, v:s.v, sub:`${s.g.length} أهداف • الإدخال ${s.sm.cov}%` })), { attr:"data-bd-sec", rank:true }))}
       ${dashCard("🗺️ الإنجاز الربعي للأقسام", "الخريطة الحرارية", dvHeat(secElig.map(s=> ({ id:s.x.id, name:s.x.name, vals: dashQVals(y, sn=> (sn.sections||{})[s.x.id], s.v) })), DASH_QCOLS, { attr:"data-bd-sec" }))}
-      ${view==="sec" ? sgCard : `${dashCard("📈 تقدم أهداف الدائرة عبر الأرباع", "من الصور الربعية الملتقطة + الوضع الحالي", ser.length ? dvLines(ser, DASH_QCOLS) : `<div class="dv-empty">لا توجد أهداف معتمدة نهائيًا بعد</div>`)}`}
+      ${view==="sec" ? sgCard : `${dashCard("📈 تقدم أهداف الدائرة عبر الأرباع", "من الصور الربعية الملتقطة + الوضع الحالي", ser.length ? dvLines(ser, DASH_QCOLS) : `<div class="dv-empty">لا توجد أهداف معتمدة بعد</div>`)}`}
       ${dashCard(view==="sec" ? "📊 حالة نتائج الأقسام" : view==="all" ? "📊 حالة النتائج" : "📊 حالة نتائج الدائرة", `${rows.length} نتيجة — ${view==="sec" ? "أهداف الأقسام" : view==="all" ? "الدائرة والأقسام" : "أهداف الدائرة"}`, dashStatusParts(rows))}
     </div>${view==="all" ? `<div class="dv-grid">${sgCard}</div>` : ""}`;
     rankingHTML = `<h3 class="dv-sh">🏷️ الأقسام</h3>` + (secs.length ? boardCards(secs.map(s=>({ title:s.x.name, sub:`${s.g.length} أهداف`, pct:s.v, medals: badgeChipsFor(y, null, s.x.id), delta: deltaVsLast(y, sn=> (sn.sections||{})[s.x.id], s.v), sec: s.x.id }))) : `<div class="empty-note">لا توجد أقسام.</div>`)
-      + (view!=="sec" ? `<h3 class="dv-sh">🏅 أهداف الدائرة</h3>` + (goals.length ? boardCards(goals.map(p=>({ title:p.name, sub:`${okrGoalLabel(p)} • الوزن ${Number(p.weight)||0}%${okrCountable(p) ? "" : " • لم يُعتمد نهائيًا"}`, pct: okrCountable(p) ? (g=> g.noData ? null : g.actual)(okrGoalMetrics(p)) : null }))) : `<div class="empty-note">لا توجد أهداف.</div>`) : "")
+      + (view!=="sec" ? `<h3 class="dv-sh">🏅 أهداف الدائرة</h3>` + (goals.length ? boardCards(goals.map(p=>({ title:p.name, sub:`${okrGoalLabel(p)} • الوزن ${Number(p.weight)||0}%${okrCountable(p) ? "" : " • لم يُعتمد بعد"}`, pct: okrCountable(p) ? (g=> g.noData ? null : g.actual)(okrGoalMetrics(p)) : null }))) : `<div class="empty-note">لا توجد أهداف.</div>`) : "")
       + (view!=="dept" ? `<h3 class="dv-sh">🎯 أهداف الأقسام</h3>` + dashSecGoalCards(id, secGoals) : "");
     krsHTML = scope.some(p=> okrKRs(p).length) ? boardKrCards(scope.filter(okrCountable)) : `<div class="empty-note">لا توجد نتائج رئيسية بعد.</div>`;
   }else{
@@ -19959,7 +19959,7 @@ function renderPerfBoard(){
     if(dgW) extra.push(`<span class="dv-att mid">🏛️ <b>${dgW}</b> ${dgW===1 ? "هدف بانتظار" : "أهداف بانتظار"} اعتماد المدير العام</span>`);
     if(pnD) extra.push(`<span class="dv-att mid">📋 <b>${pnD}</b> ${pnD===1 ? "هدف بانتظار" : "أهداف بانتظار"} اعتماد التخطيط</span>`);
     if(pnS) extra.push(`<span class="dv-att mid">🏷️ <b>${pnS}</b> ${pnS===1 ? "هدف قسم بانتظار" : "أهداف أقسام بانتظار"} اعتماد مدير الدائرة</span>`);
-    if(scope.length && !scope.some(okrCountable)) extra.unshift(`<span class="dv-att warn">⏳ لم يُعتمد أي هدف نهائيًا بعد — تظهر المؤشرات والرسوم بعد الاعتماد</span>`); }
+    if(scope.length && !scope.some(okrCountable)) extra.unshift(`<span class="dv-att warn">⏳ لم يُعتمد أي هدف بعد — تظهر المؤشرات والرسوم بعد اعتماد ${level==="sec" || (level==="dept" && view==="sec") ? "مدير الدائرة" : "التخطيط"}</span>`); }
   const issues = scope.filter(okrCountable).flatMap(p=> okrKRs(p).flatMap(k=> krOpenIssues(k))).length;
   if(issues) extra.push(`<span class="dv-att mid">⚠️ <b>${issues}</b> ${issues===1 ? "معوّق مفتوح" : "معوقات مفتوحة"}</span>`);
   const attnN = rows.filter(x=> ["late","overdue","due"].includes(x.st)).length;
@@ -19973,7 +19973,7 @@ function renderPerfBoard(){
     ${level==="org" ? quarterBadgesBannerHTML(y) : ""}
     ${charts}
     <div class="dv-card">${tabs}<div class="dv-tabbody">${body}</div></div>
-    <div class="bd-legend" style="margin-top:12px;"><span><i style="background:#1E7A3D"></i>80% فأكثر</span><span><i style="background:#C9971C"></i>60–79%</span><span><i style="background:#B3202E"></i>أقل من 60%</span><span>تُحتسب أهداف الدوائر المعتمدة نهائيًا من المدير العام، وأهداف الأقسام المعتمدة من مدير الدائرة.</span></div>`;
+    <div class="bd-legend" style="margin-top:12px;"><span><i style="background:#1E7A3D"></i>80% فأكثر</span><span><i style="background:#C9971C"></i>60–79%</span><span><i style="background:#B3202E"></i>أقل من 60%</span><span>تُحتسب أهداف الدوائر المعتمدة من التخطيط، وأهداف الأقسام المعتمدة من مدير الدائرة.</span></div>`;
   // التفاعل
   box.querySelectorAll("[data-bd-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.bdYear) || y; renderPerfBoard(); });
   box.querySelectorAll("[data-bd-dept]").forEach(b=> b.onclick = ()=>{ BOARD_UI.dept = b.getAttribute("data-bd-dept"); BOARD_UI.sec = ""; BOARD_UI.view = "all"; renderPerfBoard(); window.scrollTo(0,0); document.body.scrollTop = 0; });
@@ -20453,7 +20453,7 @@ function renderInputMonitor(){
         const strip = x.k.type==="date" ? `<span class="mn-dv">المتوقع ${escapeHtml(okrFmtVal(x.k, x.k.expected))}${x.k.actual ? " • المتحقق " + escapeHtml(okrFmtVal(x.k, x.k.actual)) : ""}</span>`
           : `<span class="mn-qv">${QV_PERIODS.map((qq,i)=>{ const miss = i<=cur && v[i]==null, over = miss && new Date() > qvReportDate(y, i); return `<i class="${v[i]!=null ? "has" : over ? "over" : miss ? "miss" : ""}" title="${qq.label}"><em>${qq.short}</em>${v[i]==null ? "—" : escapeHtml(okrFmtVal(x.k, v[i]))}</i>`; }).join("")}</span>`;
         return `<tr><td><span class="mn-st" style="background:${S.bg};color:${S.c}">${S.s}</span></td><td class="mn-k"><span class="okr-code">${okrKrNo(x.p, x.ki)}</span> ${escapeHtml(x.k.name)}</td><td class="mn-w">${where}</td><td>${escapeHtml(x.k.owner || "—")}</td><td>${strip}</td><td><b style="color:${boardColor(a.pct)}">${a.pct==null ? "—" : a.pct + "%"}</b></td><td><button type="button" class="pr-tag-btn" data-monv="${x.p.code}|${x.ki}|${x.p._sec ? 1 : 0}">👁️ عرض</button></td></tr>`; }).join("")}</tbody></table>` : `<div class="empty-note" style="padding:24px;">لا توجد نتائج مطابقة 👌</div>`}</div>
-    <div class="note-meta" style="margin-top:8px;">تُحتسب أهداف الدوائر المعتمدة نهائيًا من المدير العام، وأهداف الأقسام المعتمدة من مدير الدائرة. النتائج المسحوبة تلقائيًا من الأقسام تُتابَع في أقسامها. موعد تقرير كل فترة: نهاية الشهر التالي لها (أبريل، يوليو، أكتوبر، يناير).</div>`;
+    <div class="note-meta" style="margin-top:8px;">تُحتسب أهداف الدوائر المعتمدة من التخطيط، وأهداف الأقسام المعتمدة من مدير الدائرة. النتائج المسحوبة تلقائيًا من الأقسام تُتابَع في أقسامها. موعد تقرير كل فترة: نهاية الشهر التالي لها (أبريل، يوليو، أكتوبر، يناير).</div>`;
   box.querySelectorAll("[data-mon-year]").forEach(b=> b.onclick = ()=>{ const v = Number(b.dataset.monYear); if(v){ MON_UI.y = v; renderInputMonitor(); } });
   box.querySelectorAll("[data-monst]").forEach(b=> b.onclick = ()=>{ MON_UI.st = MON_UI.st===b.dataset.monst ? "" : b.dataset.monst; renderInputMonitor(); });
   box.querySelectorAll("[data-monu]").forEach(b=> b.onclick = ()=>{ MON_UI.unit = MON_UI.unit===b.dataset.monu ? "" : b.dataset.monu; renderInputMonitor(); });
