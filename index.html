@@ -835,6 +835,17 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 /* ===== الإسناد و«مهامي» ===== */
 .own-tag{display:inline-block;font-size:11px;color:#1D4E89;background:#EEF4FA;border-radius:999px;padding:0 8px;margin-inline-start:6px;font-weight:700;vertical-align:1px;}
 .ow-kr{border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:8px;}
+.opk{position:relative;min-width:200px;max-width:340px;flex:0 1 300px;}
+.ka-f .opk{max-width:none;min-width:160px;}
+.opk-b{width:100%;display:flex;align-items:center;gap:6px;font-family:inherit;font-size:12.5px;text-align:start;padding:7px 10px;border:1px solid #C9D6E3;border-radius:9px;background:#fff;color:#1B2733;cursor:pointer;}
+.opk-b span{flex:1;white-space:normal;line-height:1.5;}
+.opk-b i{font-style:normal;color:#7A8796;}
+.opk-m{display:none;position:absolute;z-index:5000;top:calc(100% + 4px);inset-inline-start:0;min-width:100%;width:max-content;max-width:360px;max-height:280px;overflow:auto;background:#fff;border:1px solid #C9D6E3;border-radius:10px;box-shadow:0 10px 28px rgba(19,61,100,.18);padding:6px;}
+.opk.on .opk-m{display:block;}
+.opk-o{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer;font-size:13px;}
+.opk-o:hover{background:#EEF6F7;}
+.opk-g{font-size:11px;font-weight:800;color:#2F7F86;padding:6px 8px 2px;}
+.opk-f{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #EEF2F6;margin-top:4px;padding-top:6px;position:sticky;bottom:-6px;background:#fff;}
 .ow-kh{display:flex;align-items:center;gap:8px;} .ow-kh b{flex:1;font-size:13.5px;}
 .ow-a{display:flex;align-items:center;gap:8px;padding:5px 0 0 0;margin-inline-start:24px;font-size:12.5px;} .ow-a span{flex:1;color:#33475B;}
 .ow-kr select{min-width:200px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-family:inherit;}
@@ -3995,6 +4006,11 @@ tr.rejected-row td{background:#FDF6F6;}
       </div>
     </div>
     <div id="pmeRoleNote" class="note-meta" style="margin-top:4px;"></div>
+    <div id="pmeExtraBox" style="margin-top:10px;border:1px dashed #C9D6E3;border-radius:10px;padding:8px 10px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><b style="font-size:12.5px;color:var(--navy);">🔁 يظهر أيضًا في:</b><span class="note-meta">لمن يداوم في أكثر من دائرة/قسم — يظهر اسمه في قوائم الإسناد وفريق هذه الأقسام (بصفة موظف)</span></div>
+      <div id="pmeExtraList" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;"><select id="pmeExDept" style="flex:1 1 160px;padding:7px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;"></select><select id="pmeExSec" style="flex:1 1 160px;padding:7px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;"></select><button type="button" class="pr-btn" id="pmeExAdd" style="font-size:12.5px;">＋ إضافة</button></div>
+    </div>
     <label style="display:block;font-size:12px;font-weight:700;color:var(--navy);margin:10px 0 4px;">الجنس (لتخصيص تحية رسائل التذكير)</label>
     <select id="pmeGender" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:8px;font-size:13px;">
       <option value="">غير محدد</option>
@@ -8643,7 +8659,7 @@ function corrRecipientsList(){
   const mgrs = (typeof ALL_MANAGERS_FULL!=="undefined" ? ALL_MANAGERS_FULL : []).filter(m=> !sc.deptId || m.deptId===sc.deptId);
   const execs = mgrs.map(m=>{ const a = ALL_MANAGER_AUTH.find(x=>x.id===m.name) || {};
     return { key:"exec:"+m.name, type:"exec", id:m.name, name:m.name, phone:a.phone||m.phone||"", email:a.email||m.email||"", gender:a.gender||"", label:`👤 مدير ${deptName(m.deptId) || "دائرة"} — ${m.name}` }; });
-  const pms = ALL_PROJECT_MANAGERS.filter(pm=> !sc.deptId || (pm.deptId===sc.deptId && (sc.unit==="dept" || !sc.unit || pm.sectionId===sc.unit)))
+  const pms = ALL_PROJECT_MANAGERS.filter(pm=> !sc.deptId || (pmInDept(pm, sc.deptId) && (sc.unit==="dept" || !sc.unit || pmInSection(pm, sc.unit))))
     .map(pm=>({ key:"pm:"+pm.employeeId, type:"pm", id:pm.employeeId, name:pm.name, phone:pm.phone||"", email:pm.email||"", gender:pm.gender||"", label:`${pm.role==="head" ? "رئيس " + (sectionName(pm.sectionId) || "قسم") : "موظف" + (pm.sectionId ? " — " + sectionName(pm.sectionId) : "")} — ${pm.name}` }));
   return [...execs, ...pms];
 }
@@ -9351,7 +9367,7 @@ function renderProjectManagersAdminList(){
   if(!list) return;
   const goalFilter = document.getElementById("pgaGoalFilter").value;
   const deptFilterP = document.getElementById("pgaDeptFilter").value;
-  const filteredPMs = ALL_PROJECT_MANAGERS.filter(pm=> (!goalFilter || getPMGoalIds(pm.employeeId).has(Number(goalFilter))) && (!deptFilterP || pm.deptId===deptFilterP));
+  const filteredPMs = ALL_PROJECT_MANAGERS.filter(pm=> (!goalFilter || getPMGoalIds(pm.employeeId).has(Number(goalFilter))) && (!deptFilterP || pmInDept(pm, deptFilterP)));
   if(filteredPMs.length===0){
     list.innerHTML = `<div class="empty-note">لا توجد حسابات مطابقة لهذا الاختيار.</div>`;
     return;
@@ -9362,7 +9378,7 @@ function renderProjectManagersAdminList(){
       <div class="program-admin-row">
         <div>
           <div class="pa-name">👤 ${escapeHtml(pm.name)} <span style="background:${pm.role==="head"?"#E2F1F2":"#EEF2F7"};color:${pm.role==="head"?"#1E5A60":"#3A4656"};border-radius:999px;padding:1px 8px;font-size:11px;">${ROLE_LABELS[pm.role]||"موظف"}</span>${pm.actFor && pm.actFor.deptId ? ` <span style="background:${mgrProxyActive(pm)?"#FFF4D6":"#F2F2F2"};color:${mgrProxyActive(pm)?"#7A5A00":"#777"};border-radius:999px;padding:1px 8px;font-size:11px;" title="مخوَّل بالإنابة عن مدير الدائرة">🤝 بالإنابة عن المدير${pm.actFor.until ? " حتى " + escapeHtml(pm.actFor.until) : ""}</span>` : ""}${pm.role!=="head" && pm.delegate===true ? ` <span style="background:${okrDelegActive(pm)?"#E3F2E8":"#F2F2F2"};color:${okrDelegActive(pm)?"#1E7A3D":"#777"};border-radius:999px;padding:1px 8px;font-size:11px;">✍️ مفوَّض بالإدخال${pm.delegateUntil ? " حتى " + escapeHtml(pm.delegateUntil) : ""}${okrDelegActive(pm) ? "" : " (منتهٍ)"}</span>` : ""} <span style="font-weight:400;color:var(--text-muted);">— رقم وظيفي: ${escapeHtml(pm.employeeId)}${pm.jobTitle?" — "+escapeHtml(pm.jobTitle):""}${pm.phone ? ` — 📱 <span dir="ltr">${escapeHtml(pm.phone)}</span>` : ` — <span style="color:#A24A08;">📱 بلا هاتف</span>`}</span></div>
-          <div class="pa-meta">${pm.deptId ? `🏢 ${escapeHtml(deptName(pm.deptId))}${pm.sectionId ? " › "+escapeHtml(sectionName(pm.sectionId)) : ""}` : `<span style="color:#B3261E;font-weight:700;">⚠️ غير مرتبط بدائرة</span>`} | ${pm.role==="head" ? "رئيس قسم" : "موظف"}</div>
+          <div class="pa-meta">${pm.deptId ? `🏢 ${pmUnits(pm).map(u=> escapeHtml(deptName(u.deptId)) + (u.sectionId ? " › " + escapeHtml(sectionName(u.sectionId)) : "")).join(" • ")}` : `<span style="color:#B3261E;font-weight:700;">⚠️ غير مرتبط بدائرة</span>`} | ${pm.role==="head" ? "رئيس قسم" : "موظف"}</div>
         </div>
         <div class="pa-actions">
           <button class="pa-edit-btn" data-id="${escapeAttr(pm.employeeId)}" data-action="editpm">✎ تعديل</button>
@@ -9417,6 +9433,23 @@ function renderPMProjectsChecklist(searchTerm){
   });
 }
 
+let PME_EXTRA = [];
+function pmeExtraInit(list){
+  PME_EXTRA = (list||[]).map(u=> ({ deptId:u.deptId, sectionId:u.sectionId||"" }));
+  const dS = document.getElementById("pmeExDept"), sS = document.getElementById("pmeExSec");
+  dS.innerHTML = `<option value="">— الدائرة —</option>` + DEPARTMENTS.map(d=> `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("");
+  const fillS = ()=>{ sS.innerHTML = `<option value="">تابع للدائرة مباشرة</option>` + sectionsOfDept(dS.value).map(x=> `<option value="${x.id}">${escapeHtml(x.name)}</option>`).join(""); };
+  dS.onchange = fillS; fillS();
+  const draw = ()=>{ document.getElementById("pmeExtraList").innerHTML = PME_EXTRA.length ? PME_EXTRA.map((u,i)=> `<span class="org-chip" style="background:#E2F1F2;color:#1E5A60;display:inline-flex;gap:6px;align-items:center;">${escapeHtml(deptName(u.deptId))}${u.sectionId ? " › " + escapeHtml(sectionName(u.sectionId)) : ""}<button type="button" data-pmex="${i}" style="border:0;background:none;cursor:pointer;color:#8E1825;font-weight:800;" aria-label="إزالة">✕</button></span>`).join("") : `<span class="note-meta">لا يوجد — يظهر في قسمه الأساسي فقط</span>`;
+    document.querySelectorAll("[data-pmex]").forEach(b=> b.onclick = ()=>{ PME_EXTRA.splice(Number(b.dataset.pmex),1); draw(); }); };
+  document.getElementById("pmeExAdd").onclick = ()=>{ const u = { deptId: dS.value, sectionId: sS.value };
+    if(!u.deptId) return alert("اختر الدائرة.");
+    const pd = document.getElementById("pmeDept").value, ps = document.getElementById("pmeSection").value;
+    if(u.deptId===pd && u.sectionId===ps) return alert("هذا هو قسمه الأساسي.");
+    if(PME_EXTRA.some(x=> x.deptId===u.deptId && x.sectionId===u.sectionId)) return;
+    PME_EXTRA.push(u); draw(); };
+  draw();
+}
 function fillPMOrgFields(role, deptId, sectionId){
   const roleSel = document.getElementById("pmeRole"), deptSel = document.getElementById("pmeDept"), secSel = document.getElementById("pmeSection");
   roleSel.value = role==="head" ? "head" : "employee";
@@ -9439,6 +9472,7 @@ function openProjectManagerEditModal(employeeId){
   const pm = employeeId ? ALL_PROJECT_MANAGERS.find(m=>m.employeeId===employeeId) : null;
   document.getElementById("pmEditTitle").textContent = pm ? "تعديل حساب رئيس قسم / موظف" : "إضافة رئيس قسم أو موظف";
   fillPMOrgFields(pm ? pm.role : "employee", pm ? pm.deptId : (document.getElementById("pgaDeptFilter").value || ""), pm ? pm.sectionId : "");
+  pmeExtraInit(pm ? (pm.extraUnits||[]) : []);
   document.getElementById("pmeName").value = pm ? pm.name : "";
   document.getElementById("pmeEmployeeId").value = pm ? pm.employeeId : "";
   document.getElementById("pmeEmployeeId").disabled = !!pm;
@@ -9508,11 +9542,11 @@ document.getElementById("pmEditSave").onclick = async ()=>{
   let ok;
   if(mode==="add"){
     ok = await addProjectManager(name, employeeId, password, selectedProjectIds, jobTitle, gender, org);
-    if(ok) await db.collection(PROJECT_MANAGERS_COLLECTION).doc(employeeId).set({ phone, email }, { merge:true });
+    if(ok) await db.collection(PROJECT_MANAGERS_COLLECTION).doc(employeeId).set({ phone, email, extraUnits: PME_EXTRA.filter(u=> !(u.deptId===org.deptId && u.sectionId===org.sectionId)) }, { merge:true });
   }else{
     const oldEmployeeId = modal.dataset.employeeId;
     const prevRec = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===oldEmployeeId) || {};
-    const upd = { name, jobTitle, password, gender: gender||null, phone, email, role: org.role, deptId: org.deptId, sectionId: org.sectionId };
+    const upd = { name, jobTitle, password, gender: gender||null, phone, email, role: org.role, deptId: org.deptId, sectionId: org.sectionId, extraUnits: PME_EXTRA.filter(u=> !(u.deptId===org.deptId && u.sectionId===org.sectionId)) };
     if(prevRec.delegate && (org.role==="head" || org.sectionId!==prevRec.sectionId)) upd.delegate = false; // التفويض مرتبط بالقسم: يسقط عند النقل أو الترقية لرئيس قسم
     await db.collection(PROJECT_MANAGERS_COLLECTION).doc(oldEmployeeId).update(upd);
     await updateProjectManagerAssignments(oldEmployeeId, selectedProjectIds);
@@ -17868,6 +17902,12 @@ Object.assign(PERF_STATUS, {
 function okrDeptGoals(deptId, year){ return PROGRAMS.filter(p=> p.deptId===deptId && (!year || !p.year || Number(p.year)===Number(year))).sort((a,b)=> (year ? 0 : (Number(a.year)||0)-(Number(b.year)||0)) || dirCodeCmp(a.code,b.code)); }
 const SECTION_GOALS_COLLECTION = "nsh_yearly_section_goals"; // أهداف أقسام الدوائر ونتائجها الرئيسية
 let SEC_GOALS = [];
+// الموظف في أكثر من قسم/دائرة: قسمه الأساسي + extraUnits [{deptId, sectionId}] يحددها قسم التخطيط (وفي الإضافية يكون «موظفًا»)
+function pmUnits(m){ if(!m) return []; const out = [{ deptId: m.deptId||"", sectionId: m.sectionId||"", primary:true }]; (m.extraUnits||[]).forEach(u=>{ if(u && u.deptId && !out.some(x=> x.deptId===u.deptId && x.sectionId===(u.sectionId||""))) out.push({ deptId:u.deptId, sectionId:u.sectionId||"" }); }); return out; }
+function pmInSection(m, sid){ return !!(m && sid && pmUnits(m).some(u=> u.sectionId===sid)); }
+function pmInDept(m, did){ return !!(m && did && pmUnits(m).some(u=> u.deptId===did)); }
+function pmSectionInDept(m, did){ const u = pmUnits(m).find(x=> x.deptId===did); return u ? u.sectionId : ""; }
+function pmUnitsLabel(m){ return pmUnits(m).map(u=> [deptName(u.deptId), u.sectionId ? sectionName(u.sectionId) : ""].filter(Boolean).join(" › ")).join(" • "); }
 function okrMyHeadRec(){ if(currentRole()!=="pm") return null; const me = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===currentProjectManagerId); return me || null; }
 function okrIsHeadOf(sectionId){ const me = okrMyHeadRec(); return !!(me && me.role==="head" && me.sectionId===sectionId); }
 // المفوَّض بالإدخال: موظف (ليس رئيس قسم) يمنحه رئيس القسم أو مدير الدائرة أو قسم التخطيط صلاحيات الإدخال نفسها لرئيس القسم في قسمه
@@ -18399,7 +18439,7 @@ function openOkrGoalModal(deptId, year, p, rerender, so){
         <div class="pr-fld"><label for="ogCat">تصنيف الهدف</label><select id="ogCat">${OKR_CATEGORIES.map(c=>`<option ${p&&p.category===c?"selected":""}>${c}</option>`).join("")}</select></div>
         <div class="pr-fld"><label for="ogWeight">وزن الهدف (%)</label><input type="text" inputmode="decimal" id="ogWeight" value="${escapeAttr(p&&p.weight!=null?String(p.weight):"")}" placeholder="مثل: 45"><div class="hint" id="ogWHint"></div></div>
       </div>
-      <div class="pr-fld"><label for="ogOwner">المسؤول عن الهدف <span class="note-meta">(اختياري — يظهر الهدف في «مهامي» للموظف ويُفتح له تحديث إنجازه)</span></label><select id="ogOwner">${okrStaffOptions(SEC ? { sectionId: (p && p.sectionId) || (so && so.sectionId) } : { deptId }, p||{})}</select></div>
+      <div class="pr-fld"><label for="ogOwner">المسؤول عن الهدف <span class="note-meta">(اختياري — يظهر الهدف في «مهامي» للموظف ويُفتح له تحديث إنجازه)</span></label>${okrOwnerPicker(SEC ? { sectionId: (p && p.sectionId) || (so && so.sectionId) } : { deptId }, p||{}, 'id="ogOwner"')}</div>
       <div class="pr-fld"><label for="ogYear">سنة الخطة</label><select id="ogYear">${YEARS.map(y=>`<option value="${y}" ${y===year?"selected":""}>${y}</option>`).join("")}</select></div>
       ${SEC ? "" : `<div class="pr-fld"><div class="okr-flab">🧭 الاتجاهات الاستراتيجية للمديرية التي ينعكس عليها الهدف <span style="color:#B3202E;" title="إلزامي">*</span> <span class="note-meta">(اختر اتجاهًا واحدًا على الأقل)</span></div><div class="pr-chips" id="ogGoals"></div></div>
       <div class="pr-fld"><div class="okr-flab">🎯 الأولويات التي يعالجها الهدف <span>(اختياري)</span></div><div class="pr-chips" id="ogPrios"></div></div>`}
@@ -18413,6 +18453,7 @@ function openOkrGoalModal(deptId, year, p, rerender, so){
     </div>`;
   const foot = `<span class="pr-err" id="ogErr" style="flex:1;"></span>${freeMode ? `<span class="note-meta" style="color:#14743A;font-weight:700;">🔓 التعديل مفتوح — يبقى الهدف معتمدًا</span><button class="pr-btn dgok" id="ogFree">💾 حفظ التعديلات</button>` : submitterMode ? `<button class="pr-btn" id="ogDraft">حفظ كمسودة</button><button class="pr-btn pri" id="ogSubmit">حفظ وإرسال للاعتماد</button>` : `<button class="pr-btn pri" id="ogSave">حفظ</button>`}`;
   const ov = prioModalShell((isNew ? "إضافة هدف" : "تعديل هدف") + (SEC ? " القسم" : "") + " ونتائجه الرئيسية", body, foot);
+  okrBindOwnerPickers(ov);
   const $ = s=> ov.querySelector(s);
   const curDept = ()=> $("#ogDept") ? $("#ogDept").value : deptId;
   const curSec = ()=> $("#ogSec") ? $("#ogSec").value : "";
@@ -18456,7 +18497,7 @@ function openOkrGoalModal(deptId, year, p, rerender, so){
         <label>نوع المؤشر<select data-kf="type" data-ki="${i}">${Object.entries(KR_TYPES).map(([v,l])=>`<option value="${v}" ${k.type===v?"selected":""}>${l}</option>`).join("")}</select></label>
         <label>وزن النتيجة من الخطة (%)${`<input type="text" inputmode="decimal" data-kf="weight" data-ki="${i}" value="${escapeAttr(k.weight==null?"":String(k.weight))}">`}</label>
         <label>منخفض${krInput(k,"low",i)}</label><label>متوقع${krInput(k,"expected",i)}</label><label>عالي${krInput(k,"high",i)}</label>
-        <label>المسؤول عن النتيجة<select data-kown="${i}">${okrStaffOptions(SEC ? { sectionId: curSec() || (p && p.sectionId) || (so && so.sectionId) || "" } : { deptId }, k)}</select></label>
+        <label>المسؤولون عن النتيجة${okrOwnerPicker(SEC ? { sectionId: curSec() || (p && p.sectionId) || (so && so.sectionId) || "" } : { deptId }, k, `data-kown="${i}"`)}</label>
       </div>${!SEC && k.src ? (()=>{ const r = krSrcOf(k); return `<div class="okr-kr-src">🔗 ${r && r.g ? `مسحوبة من <b>${escapeHtml(sectionName(r.g.sectionId))}</b> — ${okrGoalLabel(r.g)}: ${escapeHtml(r.g.name)}` : "مصدرها غير موجود"}
         <label><input type="checkbox" data-ksrc="${i}" ${k.srcAuto?"checked":""} ${r && r.sk ? "" : "disabled"}> سحب المتحقق تلقائيًا من القسم</label><button type="button" class="pr-tag-btn" data-kunlink="${i}">فك الربط</button></div>`; })() : ""}${ownerOpts.length>1 ? `<label class="okr-kr-owner">القسم المسؤول عن تحديث النتيجة<select data-kf="ownerSection" data-ki="${i}">${ownerOpts.map(o=>`<option value="${o[0]}" ${(k.ownerSection||p.sectionId)===o[0]?"selected":""}>${escapeHtml(o[1])}</option>`).join("")}</select></label>` : ""}<div class="smart" data-smart="${i}"></div></div>`).join("") || `<div class="empty-note">أضف نتيجة رئيسية واحدة على الأقل.</div>`;
     krSumHint();
@@ -18470,6 +18511,7 @@ function openOkrGoalModal(deptId, year, p, rerender, so){
         $("#ogErr").textContent = "";
       });
     });
+    okrBindOwnerPickers($("#ogKrs"));
     $("#ogKrs").querySelectorAll("[data-kown]").forEach(sel=> sel.onchange = ()=> okrApplyOwner(st.krs[Number(sel.dataset.kown)], sel.value));
     $("#ogKrs").querySelectorAll("[data-kdel]").forEach(b=> b.onclick = ()=>{ st.krs.splice(Number(b.dataset.kdel),1); renderKrs(); });
     $("#ogKrs").querySelectorAll("[data-ksrc]").forEach(c=> c.onchange = ()=>{ const k = st.krs[Number(c.dataset.ksrc)]; k.srcAuto = c.checked; if(c.checked){ const r = krSrcOf(k); if(r && r.sk && k.type!==r.sk.type){ k.type = r.sk.type; renderKrs(); } } });
@@ -18589,7 +18631,7 @@ function openOkrGoalModal(deptId, year, p, rerender, so){
       weight: Number(String($("#ogWeight").value).replace(/[^\d.]/g,"")) || 0, wMode:"abs",
       ...(SEC ? { _sec:true, sectionId: curSec(), parentCode: $("#ogParent").value==="__none" ? "" : $("#ogParent").value, ...(st.prios && st.prios.length ? { priorityIds: st.prios } : {}) } : { directionIds: st.dirs, goalIds: st.goals, goalId: st.goals[0] || null, priorityIds: st.prios,
       govManager: (p && p.govManager) || managerOfDept(dId) || currentManager || "" }),
-      keyResults: krs.map(k=>{ const o = old.find(x=>x.id===k.id) || {}; return { id:k.id || ("k"+Math.random().toString(36).slice(2,8)), name:String(k.name).trim(), nameEn:String(k.nameEn||"").trim(), type:k.type||"percent", weight:Number(k.weight)||0, low:k.low??"", expected:k.expected??"", high:k.high??"", actual: k.src && k.srcAuto ? null : (k.actual!==undefined && !o.id ? (k.actual??null) : (k.type===o.type ? (o._live ? (k.actual??null) : (o.actual??null)) : null)), comments: k.src && k.srcAuto ? [] : (o._live ? (k.comments||[]) : (o.comments||k.comments||[])), activities:o.activities||[], qv: k.src && k.srcAuto ? null : (k.type===o.type || !o.id ? (o._live ? (k.qv||null) : (o.qv||k.qv||null)) : null), qOpen: o.qOpen||null, ownerId: k.ownerId||"", owner: k.owner||"", calc: k.type===o.type ? (o.calc||null) : null, nd: k.type===o.type ? (o.nd||null) : null, ownerSection: k.ownerSection || o.ownerSection || "", src: k.src || null, srcAuto: !!(k.src && k.srcAuto) }; })
+      keyResults: krs.map(k=>{ const o = old.find(x=>x.id===k.id) || {}; return { id:k.id || ("k"+Math.random().toString(36).slice(2,8)), name:String(k.name).trim(), nameEn:String(k.nameEn||"").trim(), type:k.type||"percent", weight:Number(k.weight)||0, low:k.low??"", expected:k.expected??"", high:k.high??"", actual: k.src && k.srcAuto ? null : (k.actual!==undefined && !o.id ? (k.actual??null) : (k.type===o.type ? (o._live ? (k.actual??null) : (o.actual??null)) : null)), comments: k.src && k.srcAuto ? [] : (o._live ? (k.comments||[]) : (o.comments||k.comments||[])), activities:o.activities||[], qv: k.src && k.srcAuto ? null : (k.type===o.type || !o.id ? (o._live ? (k.qv||null) : (o.qv||k.qv||null)) : null), qOpen: o.qOpen||null, ownerId: k.ownerId||"", ownerIds: okrOwnerIds(k), owner: k.owner||"", calc: k.type===o.type ? (o.calc||null) : null, nd: k.type===o.type ? (o.nd||null) : null, ownerSection: k.ownerSection || o.ownerSection || "", src: k.src || null, srcAuto: !!(k.src && k.srcAuto) }; })
     };
     if(submitterMode) fields.okrStatus = mode==="submit" ? "pending" : "draft";
     else if(!p){ fields.okrStatus = "approved"; fields.approvedBy = currentRole()==="admin" ? ADMIN_NAME : getActorName(); fields.approvedAt = new Date().toISOString(); }
@@ -18904,7 +18946,7 @@ function openKrActivitiesModal(p, idx, rerender, focusJ){
       return `<div class="ka-row${late?" late":""}" data-ai="${i}">
         <div class="ka-seq">${can ? `<span class="step-drag-handle ka-h" title="اسحب لإعادة الترتيب">⠿⠿</span>` : ""}${okrNoTag(okrActNo(p, idx, i))}</div>
         <div class="ka-f ka-name"><span>النشاط</span>${can ? `<textarea rows="2" data-af="name" data-ai="${i}" placeholder="اسم النشاط">${escapeHtml(a.name||"")}</textarea>` : `<b>${escapeHtml(a.name||"")}</b>`}</div>
-        <div class="ka-f"><span>المسؤول</span>${can ? `<select data-af="owner" data-ai="${i}">${okrStaffOptions(sctx, a)}</select>` : escapeHtml(a.owner||"—")}</div>
+        <div class="ka-f"><span>المسؤولون</span>${can ? okrOwnerPicker(sctx, a, `data-af="owner" data-ai="${i}"`) : escapeHtml(a.owner||"—")}</div>
         <div class="ka-f"><span>تاريخ البدء</span>${can ? `<input type="date" data-af="start" data-ai="${i}" value="${escapeAttr(a.start||"")}">` : (okrFmtDate(a.start)||"—")}</div>
         <div class="ka-f"><span>تاريخ الانتهاء</span>${can ? `<input type="date" data-af="end" data-ai="${i}" value="${escapeAttr(a.end||"")}">` : (okrFmtDate(a.end)||"—")}</div>
         <div class="ka-f ka-w"><span>المدة</span><b>${w ? w + " أسبوع" : "—"}</b></div>
@@ -18918,7 +18960,8 @@ function openKrActivitiesModal(p, idx, rerender, focusJ){
     const ov = prioModalShell("أنشطة النتيجة الرئيسية", body, can || acts.some(mineOnly) ? `<span class="note-meta" style="flex:1">${actSummary(acts)}</span><button class="pr-btn pri" id="kaSave">حفظ الأنشطة</button>` : `<span class="note-meta" style="flex:1">${actSummary(acts)}</span>`);
     ov.querySelector(".pr-modal").classList.add("ka-modal");
     const gantt = ()=>{ const g = { ...p, keyResults: krs.map((x,j)=> j===idx ? x : { ...x, activities:[] }) }; ov.querySelector("#kaGantt").innerHTML = `<style>${OKRGANTT_CSS}</style>` + okrGanttHTML([{ ...g, _sec:true }], y); };
-    ov.querySelectorAll("[data-af]").forEach(el=> el.addEventListener(el.tagName==="SELECT" ? "change" : "input", ()=>{
+    okrBindOwnerPickers(ov);
+    ov.querySelectorAll("[data-af]").forEach(el=> el.addEventListener(el.tagName==="SELECT" || el.type==="hidden" ? "change" : "input", ()=>{
       const a = k.activities[Number(el.dataset.ai)]; const f = el.dataset.af;
       if(f==="owner"){ okrApplyOwner(a, el.value); gantt(); return; }
       a[f] = el.value;
@@ -18928,7 +18971,7 @@ function openKrActivitiesModal(p, idx, rerender, focusJ){
     }));
     ov.querySelectorAll("[data-adel]").forEach(b=> b.onclick = ()=>{ if(String(k.activities[Number(b.dataset.adel)].name||"").trim() && !confirm("حذف هذا النشاط؟")) return; k.activities.splice(Number(b.dataset.adel),1); draw(); ov.dataset && (document.getElementById("prioModal").dataset.dirty = "1"); });
     if(can) wireDragList(ov.querySelector("#kaList"), ".ka-row", ".ka-h", order=>{ k.activities = order.map(i=> k.activities[i]); document.getElementById("prioModal").dataset.dirty = "1"; draw(); document.getElementById("prioModal").dataset.dirty = "1"; });
-    const add = ov.querySelector("#kaAdd"); if(add) add.onclick = ()=>{ const last = k.activities[k.activities.length-1]; k.activities.push({ id:"a"+Date.now().toString(36), name:"", owner: last ? (last.owner||"") : "", start: last && last.end ? last.end : "", end:"", status:"todo", done:false, progress:0 }); draw(); document.getElementById("prioModal").dataset.dirty = "1"; const t = document.querySelectorAll("#kaList textarea"); if(t.length) t[t.length-1].focus(); };
+    const add = ov.querySelector("#kaAdd"); if(add) add.onclick = ()=>{ const last = k.activities[k.activities.length-1]; k.activities.push({ id:"a"+Date.now().toString(36), name:"", owner: last ? (last.owner||"") : "", ownerIds: last ? okrOwnerIds(last) : [], ownerId: last ? (last.ownerId||"") : "", start: last && last.end ? last.end : "", end:"", status:"todo", done:false, progress:0 }); draw(); document.getElementById("prioModal").dataset.dirty = "1"; const t = document.querySelectorAll("#kaList textarea"); if(t.length) t[t.length-1].focus(); };
     const sv = ov.querySelector("#kaSave"); if(sv) sv.onclick = async ()=>{
       k.activities = k.activities.filter(a=> String(a.name||"").trim()).map(a=>({ ...a, status: actStatus(a), done: actStatus(a)==="done", progress: actStatus(a)==="done" ? 100 : 0 }));
       if(await okrSaveGoal(p.code, { keyResults: krs }, "okr_activities")){ prioCloseModal(); rerender(); }
@@ -19587,10 +19630,13 @@ function escapeXlHF(s){ return String(s||"").replace(/&/g, "&&"); }
 
 /* ---------- أهداف أقسام الدائرة ---------- */
 const SECG_UI = { dept:"" };
+// الموظف المرتبط بأكثر من قسم يختار القسم المعروض في «أهداف القسم»
+let PM_UNIT_IDX = 0;
+function pmCurUnit(me){ const us = pmUnits(me); return us[PM_UNIT_IDX] || us[0] || null; }
 function secGoalsDeptForRole(){
   const r = currentRole();
   if(r==="manager") return deptOfManager(currentManager);
-  if(r==="pm"){ const me = okrMyHeadRec(); return me ? me.deptId : ""; }
+  if(r==="pm"){ const me = okrMyHeadRec(); const u = pmCurUnit(me); return u ? u.deptId : (me ? me.deptId : ""); }
   return SECG_UI.dept || (DEPARTMENTS.find(d=> sectionsOfDept(d.id).length) || {}).id || "";
 }
 function openSecGoals(deptId){ if(deptId) SECG_UI.dept = deptId; showScreen("secGoalsScreen"); renderSecGoals(); }
@@ -19611,7 +19657,7 @@ function okrDelegStripHTML(secs){
 }
 function openOkrDelegModal(sectionId, after){
   if(!okrCanManageDelegates(sectionId)) return;
-  const emps = ALL_PROJECT_MANAGERS.filter(x=> x.sectionId===sectionId && x.role!=="head").sort((a,b)=> String(a.name).localeCompare(String(b.name),"ar"));
+  const emps = ALL_PROJECT_MANAGERS.filter(x=> pmInSection(x, sectionId) && x.role!=="head").sort((a,b)=> String(a.name).localeCompare(String(b.name),"ar"));
   const body = `<p class="note-meta" style="margin:0 0 10px;line-height:1.8;">المفوَّض يملك صلاحيات رئيس القسم في الإدخال: إضافة أهداف القسم ونتائجها وتعديلها، وإرسالها للاعتماد، وتحديث المتحقق والأنشطة. يبقى الاعتماد لمدير الدائرة، والرد على طلبات الشراكة لرئيس القسم.</p>
     ${emps.length ? `<div class="okr-deleg-list">${emps.map(e=>{ const exp = e.delegate===true && e.delegateUntil && e.delegateUntil < followLocalDateStr(new Date());
       return `<div class="okr-deleg-row mp-row ${e.delegate===true?"on":""}"><label class="mp-chk"><input type="checkbox" value="${escapeAttr(e.employeeId)}" ${e.delegate===true?"checked":""}><span><b>${escapeHtml(e.name)}</b><small>${escapeHtml(e.jobTitle||"")} ${e.employeeId ? "• " + escapeHtml(e.employeeId) : ""}${exp ? ` • <em style="color:#B3202E;font-style:normal;">انتهى التفويض</em>` : ""}</small></span></label>
@@ -19804,7 +19850,8 @@ function renderSecGoals(){
   const deptId = secGoalsDeptForRole();
   const me = okrMyHeadRec();
   let secs = sectionsOfDept(deptId);
-  if(r==="pm" && me && me.sectionId) secs = secs.filter(x=> x.id===me.sectionId);
+  const pmU = r==="pm" ? pmCurUnit(me) : null;
+  if(r==="pm" && pmU && pmU.sectionId) secs = secs.filter(x=> x.id===pmU.sectionId);
   const allSecs = secs;
   if(r!=="pm" && SECG_UI.sec && secs.some(x=>x.id===SECG_UI.sec)) secs = secs.filter(x=> x.id===SECG_UI.sec);
   const all = secs.flatMap(x=> okrSecGoals(x.id, y));
@@ -19814,7 +19861,7 @@ function renderSecGoals(){
   box.innerHTML = `
     <div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🏷️ ${r==="pm" && secs.length===1 ? "أهداف القسم" : "أهداف أقسام الدائرة"}</h1>
       <div class="note-meta" style="font-size:13.5px;">${escapeHtml(deptName(deptId)||"—")} — يضيف رئيس القسم (أو الموظف المفوَّض) أهداف القسم ونتائجها ويربطها بأهداف الدائرة، ويعتمدها مدير الدائرة</div></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button>` : ""}<button type="button" class="org-btn" id="secgExcel" ${all.length ? "" : "disabled"} title="${all.length ? "تصدير أهداف القسم ونتائجها وأنشطتها إلى ملف Excel" : "لا توجد أهداف في هذه السنة للتصدير"}">📥 تصدير Excel</button>${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${okrYearTabsHTML(y, "data-secg-year")}</div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r==="pm" && pmUnits(me).length > 1 ? `<select id="secgUnit" class="org-select" aria-label="القسم">${pmUnits(me).map((u,i)=> `<option value="${i}" ${i===PM_UNIT_IDX ? "selected" : ""}>${escapeHtml(u.sectionId ? sectionName(u.sectionId) : deptName(u.deptId))}${u.sectionId ? " — " + escapeHtml(deptName(u.deptId)) : ""}</option>`).join("")}</select>` : ""}${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button>` : ""}<button type="button" class="org-btn" id="secgExcel" ${all.length ? "" : "disabled"} title="${all.length ? "تصدير أهداف القسم ونتائجها وأنشطتها إلى ملف Excel" : "لا توجد أهداف في هذه السنة للتصدير"}">📥 تصدير Excel</button>${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${okrYearTabsHTML(y, "data-secg-year")}</div></div>
     ${spPendingBoxHTML()}
     ${okrGoalsLocked(y) || okrEditLocked(y) || (r!=="admin" && okrDeptEditState(y, myDeptIdForPrio())!=="normal") ? `<div class="okr-addlock">${okrAddLockChip(y)} <span class="note-meta">${r==="admin" ? "متاح لك فقط، ويمكن فتحه من «إقفال الأرباع والأهداف»." : (okrEditLocked(y) ? "يمكنك تحديث الإنجاز والأنشطة والمعوقات فقط." : "يمكنك تعديل الأهداف الحالية وتحديث إنجازها، ولا يمكن إضافة أهداف جديدة.")}</span></div>` : ""}
     <div class="pr-kpis">
@@ -19844,6 +19891,7 @@ function renderSecGoals(){
   box.querySelectorAll("[data-secg-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.secgYear); renderSecGoals(); });
   const ds = document.getElementById("secgDept"); if(ds) ds.onchange = e=>{ SECG_UI.dept = e.target.value; SECG_UI.sec = ""; renderSecGoals(); };
   const ss = document.getElementById("secgSec"); if(ss) ss.onchange = e=>{ SECG_UI.sec = e.target.value; renderSecGoals(); };
+  const su = document.getElementById("secgUnit"); if(su) su.onchange = e=>{ PM_UNIT_IDX = Number(e.target.value)||0; renderSecGoals(); };
   box.querySelectorAll("[data-ichsec]").forEach(b=> b.onclick = ()=>{ SECG_UI.sec = b.dataset.ichsec; renderSecGoals(); });
   box.querySelectorAll("[data-secg-add]").forEach(b=> b.onclick = ()=>{
     openOkrGoalModal(deptId, y, null, renderSecGoals, { sec:true, sectionId: b.dataset.secgAdd });
@@ -20183,8 +20231,8 @@ function renderPerfBoard(){
     delta = deltaVal(y, sn=> (sn.sections||{})[id], m.noData ? null : m.actual);
     // عبء العمل حسب المسؤول (الأنشطة)
     const acts = goals.filter(okrCountable).flatMap(p=> okrKRs(p).flatMap(k=> (k.activities||[]).map(a=> ({ a, st: monActState(a) }))));
-    const owners = [...new Set(acts.map(x=> x.a.owner || "غير مُسنَد"))];
-    const wl = owners.map(o=>{ const xs = acts.filter(x=> (x.a.owner || "غير مُسنَد")===o), c = s=> xs.filter(x=> x.st===s).length;
+    const owners = [...new Set(acts.flatMap(x=> okrOwnersOr(x.a)))];
+    const wl = owners.map(o=>{ const xs = acts.filter(x=> okrOwnersOr(x.a).includes(o)), c = s=> xs.filter(x=> x.st===s).length;
       return { name:o, parts:[{ n:c("done"), c:"#1E7A3D", l:"مكتمل" },{ n:c("doing") + c("soon"), c:"#237EC2", l:"جارٍ" },{ n:c("late"), c:"#B3202E", l:"متأخر" },{ n:c("todo") + c("nodate") + c("hold"), c:"#C9D3DE", l:"لم يبدأ/متوقف" }] }; })
       .sort((a,b)=> b.parts.reduce((t,p)=> t+p.n,0) - a.parts.reduce((t,p)=> t+p.n,0));
     // أنشطة هذا الشهر
@@ -20685,7 +20733,7 @@ function renderInputMonitor(){
   if(MON_UI.view==="act") return renderActMonitor(box);
   const r = currentRole(), y = MON_UI.y, all = monRows();
   if(r==="manager") MON_UI.dept = deptOfManager(currentManager) || "";
-  const inScope = all.filter(x=> (r==="pm" || !MON_UI.dept || x.dept===MON_UI.dept) && (!MON_UI.unit || (MON_UI.unit.startsWith("o:") ? (x.k.owner || "غير مُسنَد")===MON_UI.unit.slice(2) : x.unit===MON_UI.unit)));
+  const inScope = all.filter(x=> (r==="pm" || !MON_UI.dept || x.dept===MON_UI.dept) && (!MON_UI.unit || (MON_UI.unit.startsWith("o:") ? okrOwnersOr(x.k).includes(MON_UI.unit.slice(2)) : x.unit===MON_UI.unit)));
   const q = MON_UI.q.trim();
   const rows = inScope.filter(x=> (!MON_UI.st || x.st===MON_UI.st) && (!q || [x.k.name, x.p.name, x.k.owner||"", deptName(x.dept), x.unit!=="dept" ? sectionName(x.unit) : ""].join(" ").includes(q)));
   const cnt = s=> inScope.filter(x=> x.st===s).length;
@@ -20697,7 +20745,7 @@ function renderInputMonitor(){
   const mUnits = byUnit
     ? [{ id:"dept", name:"🏢 أهداف الدائرة", xs: all.filter(x=> x.dept===MON_UI.dept && x.unit==="dept") }, ...sectionsOfDept(MON_UI.dept).map(z=> ({ id:z.id, name:"🏷️ " + z.name, xs: all.filter(x=> x.unit===z.id) }))].filter(u=> u.xs.length)
     : (r==="admin" || r==="dg" ? DEPARTMENTS.map(d=> ({ id:d.id, name:d.name, xs: all.filter(x=> x.dept===d.id) })).filter(u=> u.xs.length) : []);
-  if(r==="pm"){ const owners = [...new Set(all.map(x=> x.k.owner || "غير مُسنَد"))]; mUnits.splice(0, mUnits.length, ...owners.map(o=> ({ id:"o:" + o, name:"👤 " + o, xs: all.filter(x=> (x.k.owner || "غير مُسنَد")===o) }))); }
+  if(r==="pm"){ const owners = [...new Set(all.flatMap(x=> okrOwnersOr(x.k)))]; mUnits.splice(0, mUnits.length, ...owners.map(o=> ({ id:"o:" + o, name:"👤 " + o, xs: all.filter(x=> okrOwnersOr(x.k).includes(o)) }))); }
   // مصفوفة الدوائر / الأقسام
   const matrix = mUnits.length ? mUnits.map(u=>{ const xs = u.xs, c = s=> xs.filter(x=> x.st===s).length, ok = c("ok"), act = xs.filter(x=> x.st!=="notyet").length;
     const pct = act ? Math.round(ok/act*100) : null;
@@ -20739,13 +20787,13 @@ function monBindViewTabs(box){ box.querySelectorAll("[data-monview]").forEach(b=
 function renderActMonitor(box){
   const y = MON_UI.y, all = monActRows(), q = MON_UI.q.trim();
   const ow = x=> x.a.owner || "غير مُسنَد";
-  const inScope = all.filter(x=> !MON_UI.owner || ow(x)===MON_UI.owner);
+  const inScope = all.filter(x=> !MON_UI.owner || okrOwnersOr(x.a).includes(MON_UI.owner));
   const rows = inScope.filter(x=> (!MON_UI.ast || x.st===MON_UI.ast) && (!q || [x.a.name, x.k.name, x.p.name, x.a.owner||""].join(" ").includes(q)));
   const cnt = s=> inScope.filter(x=> x.st===s).length;
   const srt = { st:(a,b)=> MON_AST[a.st].o - MON_AST[b.st].o || String(a.a.end||"9").localeCompare(String(b.a.end||"9")), owner:(a,b)=> ow(a).localeCompare(ow(b),"ar") || MON_AST[a.st].o - MON_AST[b.st].o, dept:(a,b)=> String(a.a.end||"9").localeCompare(String(b.a.end||"9")) };
   rows.sort(srt[MON_UI.sort] || srt.st);
-  const owners = [...new Set(all.map(ow))].sort((a,b)=> a.localeCompare(b,"ar"));
-  const matrix = owners.map(o=>{ const xs = all.filter(x=> ow(x)===o), c = s=> xs.filter(x=> x.st===s).length, dn = c("done");
+  const owners = [...new Set(all.flatMap(x=> okrOwnersOr(x.a)))].sort((a,b)=> a.localeCompare(b,"ar"));
+  const matrix = owners.map(o=>{ const xs = all.filter(x=> okrOwnersOr(x.a).includes(o)), c = s=> xs.filter(x=> x.st===s).length, dn = c("done");
     const pct = xs.length ? Math.round(dn/xs.length*100) : null;
     return `<tr class="${MON_UI.owner===o ? "on" : ""}" data-monow="${escapeAttr(o)}"><td class="mn-d">👤 ${escapeHtml(o)}</td><td>${xs.length}</td>${["late","soon","doing","todo"].map(s=> `<td>${c(s) ? `<span class="mn-n" style="background:${MON_AST[s].bg};color:${MON_AST[s].c}">${c(s)}</span>` : `<span class="mn-z">0</span>`}</td>`).join("")}
       <td><div class="mn-pb"><i style="width:${pct||0}%;background:#1E7A3D"></i></div><b>${pct==null ? "—" : pct + "%"}</b></td></tr>`; }).join("");
@@ -20864,7 +20912,7 @@ function calScopeName(){
 function calRows(a, b){
   const rows = [], F = CAL_UI, byStatus = F.status, byOwner = F.owner;
   const inRange = x=>{ const s = okrDate(x.start) || okrDate(x.end), e = okrDate(x.end) || okrDate(x.start); if(!s) return null; return !(e < a || s > b); };
-  const actOk = x=>{ if(byOwner && (x.owner||"")!==byOwner) return false;
+  const actOk = x=>{ if(byOwner && !okrOwnerNames(x).includes(byOwner)) return false;
     if(byStatus){ const late = actLate(x), st = actStatus(x); if(byStatus==="late" ? !late : (st!==byStatus || (byStatus!=="done" && late))) return false; }
     if(F.mineOnly && !okrIsMine(x)) return false;
     if(F.hideOut && inRange(x)===false) return false; return true; };
@@ -20873,7 +20921,7 @@ function calRows(a, b){
     const gRows = [];
     okrKRs(p).forEach((k,ki)=>{
       const acts = (k.activities||[]).map((x,j)=> ({ x, j })).filter(o=> actOk(o.x));
-      const krSelf = (!byOwner || (k.owner||"")===byOwner) && (!F.mineOnly || okrIsMine(k) || okrIsMine(p));
+      const krSelf = (!byOwner || okrOwnerNames(k).includes(byOwner)) && (!F.mineOnly || okrIsMine(k) || okrIsMine(p));
       if(!acts.length && (filt ? !(krSelf && !byStatus) : !F.emptyKr)) return;
       if(!acts.length && F.hideOut && !(k.type==="date" && okrDate(k.expected) && okrDate(k.expected)>=a && okrDate(k.expected)<=b) && !F.emptyKr) return;
       gRows.push({ t:"kr", p, k, ki });
@@ -20883,7 +20931,7 @@ function calRows(a, b){
   });
   return rows;
 }
-function calOwners(){ const s = new Set(); calGoals().forEach(p=> okrKRs(p).forEach(k=>{ if(k.owner) s.add(k.owner); (k.activities||[]).forEach(x=>{ if(x.owner) s.add(x.owner); }); })); return [...s].sort((a,b)=> a.localeCompare(b,"ar")); }
+function calOwners(){ const s = new Set(); calGoals().forEach(p=> okrKRs(p).forEach(k=>{ okrOwnerNames(k).forEach(n=> s.add(n)); (k.activities||[]).forEach(x=> okrOwnerNames(x).forEach(n=> s.add(n))); })); return [...s].sort((a,b)=> a.localeCompare(b,"ar")); }
 
 function calChartHTML(forPrint){
   const [a, b] = calRange(), unit = calUnit(a, b), cols = calCols(a, b, unit), span = calDays(a, b) + 1;
@@ -21182,8 +21230,8 @@ function notifScope(){
   if(r==="dg") return PROGRAMS.slice();
   if(r==="manager"){ const d = deptOfManager(currentManager); return all.filter(p=> p.deptId===d); }
   const me = okrMyHeadRec(); if(!me) return [];
-  const mySecStaff = me.role==="head" ? new Set(ALL_PROJECT_MANAGERS.filter(m=> m.sectionId===me.sectionId).map(m=> m.employeeId)) : new Set();
-  return all.filter(p=> (p._sec && p.sectionId===me.sectionId && okrIsEntrantOf(me.sectionId)) || okrIsMine(p) || (p.keyResults||[]).some(k=> okrIsMine(k) || (k.ownerId && mySecStaff.has(k.ownerId)) || (k.activities||[]).some(a=> okrIsMine(a))));
+  const mySecStaff = me.role==="head" ? new Set(ALL_PROJECT_MANAGERS.filter(m=> pmInSection(m, me.sectionId)).map(m=> m.employeeId)) : new Set();
+  return all.filter(p=> (p._sec && p.sectionId===me.sectionId && okrIsEntrantOf(me.sectionId)) || okrIsMine(p) || (p.keyResults||[]).some(k=> okrIsMine(k) || okrOwnerIds(k).some(id=> mySecStaff.has(id)) || (k.activities||[]).some(a=> okrIsMine(a))));
 }
 /* مسارات التنبيهات (لكل نوع جمهوره — ولا يُنبَّه أحد بما فعله بنفسه):
    ↩️ إعادة للتعديل: لمن أرسل الهدف (مدير الدائرة لأهداف الدائرة • رئيس القسم لأهداف القسم)
@@ -21199,7 +21247,7 @@ function notifItems(){
   const hr = r==="pm" ? okrMyHeadRec() : null;
   const isHeadOf = p=> !!(hr && p._sec && p.sectionId===hr.sectionId && okrIsEntrantOf(hr.sectionId));
   // رئيس القسم يتابع أيضًا نتائج أهداف الدائرة المُسندة لموظفي قسمه
-  const headCovers = (p, k)=> isHeadOf(p) || !!(hr && hr.role==="head" && k && k.ownerId && ((ALL_PROJECT_MANAGERS.find(m=> m.employeeId===k.ownerId)||{}).sectionId===hr.sectionId));
+  const headCovers = (p, k)=> isHeadOf(p) || !!(hr && hr.role==="head" && k && okrOwnerIds(k).some(id=> pmInSection(ALL_PROJECT_MANAGERS.find(m=> m.employeeId===id), hr.sectionId)));
   notifScope().forEach(p=>{
     if(!p || !p.code) return;
     const gl = okrGoalLabel(p).replace(/<[^>]+>/g,"");
@@ -21312,15 +21360,22 @@ function okrIssuesBannerHTML(goals){
 function okrHeadLabel(m, p){ if(!m || m.role!=="head") return null; return p && p._sec && p.sectionId===m.sectionId ? "رئيس القسم" : ("رئيس " + (sectionName(m.sectionId) || "القسم")); }
 function okrHeadLabelize(p){
   if(!p || typeof ALL_PROJECT_MANAGERS==="undefined" || !ALL_PROJECT_MANAGERS.length) return;
-  const fix = o=>{ if(!o || !o.ownerId) return; const m = ALL_PROJECT_MANAGERS.find(x=> x.employeeId===o.ownerId); const l = okrHeadLabel(m, p); if(l) o.owner = l; };
+  const fix = o=>{ const ids = okrOwnerIds(o); if(!ids.length) return;
+    if(ids.length===1){ const m = ALL_PROJECT_MANAGERS.find(x=> x.employeeId===ids[0]); const l = okrHeadLabel(m, p); if(l) o.owner = l; return; }
+    const names = ids.map(id=>{ const m = ALL_PROJECT_MANAGERS.find(x=> x.employeeId===id); return m ? (okrHeadLabel(m, p) || m.name) : null; });
+    if(names.every(Boolean)) o.owner = names.join("، "); };
   fix(p); (p.keyResults||[]).forEach(k=>{ fix(k); (k.activities||[]).forEach(fix); });
 }
 function okrHeadLabelizeAll(){ (typeof PROGRAMS!=="undefined" ? PROGRAMS : []).forEach(okrHeadLabelize); (typeof SEC_GOALS!=="undefined" ? SEC_GOALS : []).forEach(okrHeadLabelize); }
-function okrIsMine(o){ const me = okrMyHeadRec(); if(!me || !o) return false; return o.ownerId ? o.ownerId===me.employeeId : !!(o.owner && o.owner===me.name); }
+// الإسناد لأكثر من موظف: ownerIds [أرقام وظيفية] + owner (الأسماء كاملة مفصولة بـ «، ») — ownerId = الأول (للتوافق)
+function okrOwnerIds(o){ if(!o) return []; if(Array.isArray(o.ownerIds) && o.ownerIds.length) return o.ownerIds.filter(Boolean); return o.ownerId ? [o.ownerId] : []; }
+function okrOwnersOr(o){ const n = okrOwnerNames(o); return n.length ? n : ["غير مُسنَد"]; }
+function okrOwnerNames(o){ return o && o.owner ? String(o.owner).split("، ").map(x=> x.trim()).filter(Boolean) : []; }
+function okrIsMine(o){ const me = okrMyHeadRec(); if(!me || !o) return false; const ids = okrOwnerIds(o); return ids.length ? ids.includes(me.employeeId) : okrOwnerNames(o).includes(me.name); }
 function okrIsAssigneeKr(p, k){ return okrIsMine(p) || okrIsMine(k); }
 function okrStaffOf(ctx){ // ctx: { sectionId } أو { deptId }
-  const list = ALL_PROJECT_MANAGERS.filter(m=> ctx.sectionId ? m.sectionId===ctx.sectionId : m.deptId===ctx.deptId);
-  const groups = {}; list.forEach(m=>{ const g = ctx.sectionId ? "" : (m.sectionId ? sectionName(m.sectionId) : "تابعون للدائرة مباشرة"); (groups[g] = groups[g] || []).push(m); });
+  const list = ALL_PROJECT_MANAGERS.filter(m=> ctx.sectionId ? pmInSection(m, ctx.sectionId) : pmInDept(m, ctx.deptId));
+  const groups = {}; list.forEach(m=>{ const sid = ctx.sectionId ? "" : (m.deptId===ctx.deptId ? m.sectionId : pmSectionInDept(m, ctx.deptId)); const g = ctx.sectionId ? "" : (sid ? sectionName(sid) : "تابعون للدائرة مباشرة"); (groups[g] = groups[g] || []).push(m); });
   Object.values(groups).forEach(a=> a.sort((x,y)=> x.name.localeCompare(y.name,"ar")));
   return groups;
 }
@@ -21332,26 +21387,59 @@ function okrStaffOptions(ctx, o){
   return `<option value="">— غير مُسنَد —</option>${legacy}${Object.entries(groups).map(([g,ms])=>{ const o2 = ms.map(m=>`<option value="${escapeAttr(m.employeeId)}" ${m.employeeId===curId?"selected":""}>${m.role==="head" ? "رئيس القسم (" + escapeHtml(m.name) + ")" : escapeHtml(m.name)}</option>`).join(""); return g ? `<optgroup label="${escapeAttr(g)}">${o2}</optgroup>` : o2; }).join("")}${mgr ? `<optgroup label="مدير الدائرة"><option value="name:${escapeAttr(mgr)}" ${o && !o.ownerId && o.owner===mgr ? "selected" : ""}>${escapeHtml(mgr)}</option></optgroup>` : ""}`;
 }
 function okrApplyOwner(o, val){
-  if(!val){ o.ownerId = ""; o.owner = ""; return; }
-  if(val.startsWith("name:")){ o.ownerId = ""; o.owner = val.slice(5); return; }
-  const m = ALL_PROJECT_MANAGERS.find(x=> x.employeeId===val); o.ownerId = val; o.owner = m ? (m.role==="head" ? "رئيس القسم" : m.name) : "";
+  const toks = String(val||"").split(",").map(x=> x.trim()).filter(Boolean);
+  const ids = [], names = [];
+  toks.forEach(t=>{ if(t.startsWith("name:")){ names.push(t.slice(5)); return; } const m = ALL_PROJECT_MANAGERS.find(x=> x.employeeId===t); ids.push(t); names.push(m ? (m.role==="head" ? "رئيس القسم" : m.name) : t); });
+  o.ownerIds = ids; o.ownerId = ids[0] || ""; o.owner = names.join("، ");
+}
+// منتقي متعدد للمسؤولين (قائمة اختيار بمربعات) — يحفظ القيمة في حقل مخفي يحمل نفس سمات data-* ويطلق change/input
+function okrOwnerPicker(ctx, o, attrs){
+  const groups = okrStaffOf(ctx), all = Object.values(groups).flat();
+  const ids = okrOwnerIds(o);
+  const legacy = !ids.length ? okrOwnerNames(o).filter(n=> !all.some(m=> m.name===n)) : [];
+  const cur = [...ids, ...legacy.map(n=> "name:" + n), ...(!ids.length ? okrOwnerNames(o).map(n=> (all.find(m=> m.name===n)||{}).employeeId).filter(Boolean) : [])];
+  const lab = m=> m.role==="head" ? "رئيس القسم (" + m.name + ")" : m.name;
+  const opt = (v, l)=> `<label class="opk-o"><input type="checkbox" value="${escapeAttr(v)}" ${cur.includes(v) ? "checked" : ""}><span>${escapeHtml(l)}</span></label>`;
+  const summary = cur.length ? cur.map(v=> v.startsWith("name:") ? v.slice(5) : lab(all.find(m=> m.employeeId===v) || { name: v })).join("، ") : "— غير مُسنَد —";
+  return `<div class="opk"><input type="hidden" ${attrs} value="${escapeAttr(cur.join(","))}"><button type="button" class="opk-b" title="${escapeAttr(summary)}"><span>${escapeHtml(summary)}</span><i>▾</i></button>
+    <div class="opk-m">${legacy.map(n=> opt("name:" + n, n)).join("")}${Object.entries(groups).map(([g,ms])=> (g ? `<div class="opk-g">${escapeHtml(g)}</div>` : "") + ms.map(m=> opt(m.employeeId, lab(m))).join("")).join("")}${all.length ? "" : `<div class="note-meta" style="padding:6px;">لا يوجد موظفون</div>`}<div class="opk-f"><button type="button" class="pr-tag-btn opk-clr">مسح</button><button type="button" class="pr-tag-btn opk-ok">تم</button></div></div></div>`;
+}
+function okrBindOwnerPickers(root){
+  root.querySelectorAll(".opk").forEach(w=>{
+    if(w.dataset.bound) return; w.dataset.bound = "1";
+    const b = w.querySelector(".opk-b"), m = w.querySelector(".opk-m"), h = w.querySelector("input[type=hidden]");
+    const sync = ()=>{ const vals = [...m.querySelectorAll("input:checked")].map(x=> x.value); h.value = vals.join(",");
+      const names = [...m.querySelectorAll("input:checked")].map(x=> x.nextElementSibling.textContent); b.querySelector("span").textContent = names.length ? names.join("، ") : "— غير مُسنَد —"; b.title = b.querySelector("span").textContent;
+      h.dispatchEvent(new Event("input", { bubbles:true })); h.dispatchEvent(new Event("change", { bubbles:true })); };
+    b.onclick = e=>{ e.stopPropagation(); const open = !w.classList.contains("on"); root.querySelectorAll(".opk.on").forEach(x=> x.classList.remove("on")); if(!open) return;
+      w.classList.add("on"); const rc = b.getBoundingClientRect(), vh = window.innerHeight, mh = Math.min(280, m.scrollHeight + 4);
+      m.style.position = "fixed"; m.style.insetInlineStart = "auto"; m.style.right = "auto"; m.style.minWidth = rc.width + "px"; m.style.left = Math.max(8, Math.min(rc.left, window.innerWidth - Math.max(rc.width, m.offsetWidth) - 8)) + "px";
+      m.style.top = (rc.bottom + 4 + mh > vh && rc.top - mh - 4 > 0 ? rc.top - mh - 4 : rc.bottom + 4) + "px"; };
+    m.addEventListener("click", e=> e.stopPropagation());
+    m.querySelectorAll("input").forEach(c=> c.onchange = sync);
+    w.querySelector(".opk-clr").onclick = ()=>{ m.querySelectorAll("input").forEach(c=> c.checked = false); sync(); };
+    w.querySelector(".opk-ok").onclick = ()=> w.classList.remove("on");
+  });
+  if(!root.dataset.opkDoc){ root.dataset.opkDoc = "1"; root.addEventListener("click", ()=> root.querySelectorAll(".opk.on").forEach(x=> x.classList.remove("on")));
+    root.addEventListener("scroll", e=>{ if(!(e.target.closest && e.target.closest(".opk-m"))) root.querySelectorAll(".opk.on").forEach(x=> x.classList.remove("on")); }, true); }
 }
 // نافذة الإسناد: المسؤول عن الهدف وكل نتيجة وكل نشاط — تُحفظ دون المساس بحالة الاعتماد
 function okrCanAssign(p){ if(p._shared) return false; const r = currentRole(); if(r==="admin") return true; if(p._sec) return okrIsDeptMgr(p.deptId) || okrIsEntrantOf(p.sectionId); return okrIsDeptMgr(p.deptId); }
 function openOkrOwnersModal(p, rerender){
   const raw = (p.keyResults||[]).map(k=>({ ...k, activities:(k.activities||[]).map(a=>({ ...a })) }));
-  const g = { ownerId: p.ownerId||"", owner: p.owner||"" };
+  const g = { ownerId: p.ownerId||"", ownerIds: okrOwnerIds(p), owner: p.owner||"" };
   const ctx = p._sec ? { sectionId: p.sectionId } : { deptId: p.deptId };
   const body = `<div class="pr-ev" style="margin:0 0 10px;"><span class="okr-code">${okrGoalLabel(p)}</span> <b>${escapeHtml(p.name)}</b><br><span class="note-meta">يظهر ما تُسنده للموظف في صفحة «📋 مهامي» ويُفتح له تحديث الإنجاز وحالة الأنشطة. الإسناد لا يغيّر حالة اعتماد الهدف.</span></div>
-    <div class="pr-fld"><label>👤 المسؤول عن الهدف كاملًا</label><select data-ow="g">${okrStaffOptions(ctx, g)}</select></div>
-    ${raw.map((k,i)=>`<div class="ow-kr"><div class="ow-kh">${okrNoTag(okrKrNo(p,i))}<b>${escapeHtml(k.name)}</b><select data-ow="k|${i}">${okrStaffOptions(ctx, k)}</select></div>
-      ${(k.activities||[]).map((a,j)=>`<div class="ow-a">${okrNoTag(okrActNo(p,i,j))}<span>${escapeHtml(a.name||"")}</span><select data-ow="a|${i}|${j}">${okrStaffOptions(ctx, a)}</select></div>`).join("")}</div>`).join("")}`;
+    <div class="pr-fld"><label>👤 المسؤولون عن الهدف كاملًا <span class="note-meta">(يمكن اختيار أكثر من موظف)</span></label>${okrOwnerPicker(ctx, g, 'data-ow="g"')}</div>
+    ${raw.map((k,i)=>`<div class="ow-kr"><div class="ow-kh">${okrNoTag(okrKrNo(p,i))}<b>${escapeHtml(k.name)}</b>${okrOwnerPicker(ctx, k, `data-ow="k|${i}"`)}</div>
+      ${(k.activities||[]).map((a,j)=>`<div class="ow-a">${okrNoTag(okrActNo(p,i,j))}<span>${escapeHtml(a.name||"")}</span>${okrOwnerPicker(ctx, a, `data-ow="a|${i}|${j}"`)}</div>`).join("")}</div>`).join("")}`;
   const ov = prioModalShell("👤 إسناد الهدف ونتائجه وأنشطته", body, `<span class="pr-err" id="owErr" style="flex:1;"></span><button type="button" class="pr-btn pri" id="owSave">حفظ الإسناد</button>`);
   ov.querySelector(".pr-modal").classList.add("ka-modal");
+  okrBindOwnerPickers(ov);
   ov.querySelectorAll("[data-ow]").forEach(sel=> sel.onchange = ()=>{ const [t,i,j] = sel.dataset.ow.split("|");
     if(t==="g") okrApplyOwner(g, sel.value); else if(t==="k") okrApplyOwner(raw[Number(i)], sel.value); else okrApplyOwner(raw[Number(i)].activities[Number(j)], sel.value); });
   ov.querySelector("#owSave").onclick = async ()=>{
-    if(await okrSaveGoal(p.code, { ownerId: g.ownerId, owner: g.owner, keyResults: raw }, "okr_assign_owner")){ prioCloseModal(); rerender(); }
+    if(await okrSaveGoal(p.code, { ownerId: g.ownerId, ownerIds: g.ownerIds || [], owner: g.owner, keyResults: raw }, "okr_assign_owner")){ prioCloseModal(); rerender(); }
   };
 }
 function okrOwnerTag(o){ return o && o.owner ? `<span class="own-tag" title="المسؤول">👤 ${escapeHtml(o.owner)}</span>` : ""; }
