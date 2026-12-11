@@ -753,7 +753,7 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 /* ===== أنشطة النتائج (نمط رصد) ===== */
 .ka-modal{width:min(1100px,96vw) !important;max-width:96vw !important;}
 .ka-list{display:flex;flex-direction:column;gap:8px;}
-.ka-row{display:grid;grid-template-columns:70px minmax(0,2.2fr) minmax(0,1fr) 140px 140px 70px 130px 30px;gap:8px;align-items:end;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:#fff;}
+.ka-row{display:grid;grid-template-columns:70px minmax(0,2fr) minmax(0,1.3fr) 140px 140px 70px 130px 30px;gap:8px;align-items:end;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:#fff;}
 .ka-row.late{border-color:#F0B5BB;background:#FFF7F8;}
 .ka-row.dragging-step{opacity:.55;box-shadow:0 8px 20px rgba(16,42,67,.18);}
 .ka-seq{display:flex;align-items:center;gap:6px;align-self:center;}
@@ -840,7 +840,8 @@ label .opk,.pr-fld .opk{width:100%;max-width:none;}
 .okr-kr-top .opk{width:280px;max-width:40%;}
 .okr-kr-own{display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:800;color:#33475B;}
 @media (max-width:760px){ .okr-kr-top{flex-wrap:wrap;} .okr-kr-top .opk{width:100%;max-width:none;order:3;} }
-.ka-f .opk{max-width:none;min-width:160px;}
+.ka-f .opk{width:100%;max-width:none;min-width:0;}
+.ka-f .opk-b{padding:7px 8px;min-height:38px;font-size:12.5px;}
 .opk-b{width:100%;display:flex;align-items:center;gap:6px;font-family:inherit;font-size:12.5px;text-align:start;padding:7px 10px;border:1px solid #C9D6E3;border-radius:9px;background:#fff;color:#1B2733;cursor:pointer;}
 .opk-b span{flex:1;white-space:normal;line-height:1.5;}
 .opk-b i{font-style:normal;color:#7A8796;}
