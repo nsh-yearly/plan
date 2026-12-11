@@ -19978,7 +19978,21 @@ function dvScatter(pts, o={}){
   const X = v=> L + v/100*w, Y = v=> T + (1 - v/100)*h; // الأعلى يمينًا = الأفضل
   const q = (x1,y1,x2,y2,c,t,tx,ty,an)=> `<rect x="${Math.min(X(x1),X(x2))}" y="${Y(y2)}" width="${Math.abs(X(x2)-X(x1))}" height="${Y(y1)-Y(y2)}" fill="${c}" opacity=".07"/><text x="${tx}" y="${ty}" class="dv-ql" text-anchor="${an}">${dvRtl(t)}</text>`;
   const grid = [0,25,50,75,100].map(v=> `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${DV_COL.grid}"/><text x="${L-6}" y="${Y(v)+4}" class="dv-ax" text-anchor="end">${v}%</text><text x="${X(v)}" y="${H-B+16}" class="dv-ax" text-anchor="middle">${v}%</text>`).join("");
-  const dots = pts.filter(p=> p.x!=null).map(p=>{ const yv = p.y==null ? 0 : p.y; return `<g class="${o.attr ? "dv-click" : ""}" ${o.attr ? `${o.attr}="${dvEsc(p.id)}"` : ""}><circle cx="${X(p.x)}" cy="${Y(yv)}" r="9" fill="${dvC(p.y)}" stroke="#fff" stroke-width="2.5"><title>${dvEsc(p.name)} — الإنجاز ${p.y==null ? "—" : p.y + "%"} • الإدخال ${p.x}%</title></circle><text x="${p.x > 82 ? X(p.x) + 8 : p.x < 18 ? X(p.x) - 8 : X(p.x)}" y="${Y(yv)-13}" class="dv-pl" text-anchor="${p.x > 82 ? "end" : p.x < 18 ? "start" : "middle"}">${dvRtl(dvEsc(p.short || p.name))}</text></g>`; }).join("");
+  // تجميع النقاط المتطابقة/المتقاربة (مثلًا كل الدوائر عند 0%) في دائرة واحدة بعددها — بدل تراكب الأسماء
+  const clusters = [];
+  pts.filter(p=> p.x!=null).forEach(p=>{ const yv = p.y==null ? 0 : p.y; const c = clusters.find(c=> Math.abs(c.x - p.x) <= 4 && Math.abs(c.y - yv) <= 4); if(c) c.ps.push(p); else clusters.push({ x:p.x, y:yv, ps:[p] }); });
+  const usedLbl = [];
+  const dots = clusters.map(c=>{
+    const cx = X(c.x), cy = Y(c.y), an = c.x > 82 ? "end" : c.x < 18 ? "start" : "middle", lx = c.x > 82 ? cx + 8 : c.x < 18 ? cx - 8 : cx;
+    // تجنّب تراكب العناوين: إن كان قريبًا من عنوان سابق ضعه أسفل النقطة
+    let ly = cy - 15; if(usedLbl.some(u=> Math.abs(u.x - lx) < 70 && Math.abs(u.y - ly) < 13) || ly < T + 18) ly = cy + 24; usedLbl.push({ x:lx, y:ly });
+    if(c.ps.length === 1){ const p = c.ps[0];
+      return `<g class="${o.attr ? "dv-click" : ""}" ${o.attr ? `${o.attr}="${dvEsc(p.id)}"` : ""}><circle cx="${cx}" cy="${cy}" r="9" fill="${dvC(p.y)}" stroke="#fff" stroke-width="2.5"><title>${dvEsc(p.name)} — الإنجاز ${p.y==null ? "—" : p.y + "%"} • الإدخال ${p.x}%</title></circle><text x="${lx}" y="${ly}" class="dv-pl" text-anchor="${an}">${dvRtl(dvEsc(p.short || p.name))}</text></g>`; }
+    const n = c.ps.length, r = Math.min(22, 11 + n * 0.8), allNull = c.ps.every(p=> p.y==null);
+    const list = c.ps.map(p=> `${p.name} — الإنجاز ${p.y==null ? "—" : p.y + "%"} • الإدخال ${p.x}%`).join("\n");
+    const lbl = allNull && c.x === 0 ? `${n} لم تبدأ الإدخال` : `${n} ${o.unit || "جهات"}`;
+    return `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="${dvC(allNull ? null : c.y)}" fill-opacity=".9" stroke="#fff" stroke-width="2.5"><title>${dvEsc(list)}</title></circle><text x="${cx}" y="${cy + 4.5}" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#fff;">${n}</text><text x="${c.x < 18 ? cx + r + 4 : c.x > 82 ? cx - r - 4 : cx}" y="${c.x < 18 || c.x > 82 ? (cy - r - 8 < T + 14 ? cy + r + 16 : cy - r - 8) : ly}" class="dv-pl" text-anchor="${c.x < 18 ? "start" : c.x > 82 ? "end" : "middle"}">${dvRtl(dvEsc(lbl))}</text></g>`;
+  }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" class="dv-svg">${q(50,50,100,100,DV_COL.good,"✓ منجز وملتزم بالإدخال",X(98),Y(100)+14,"end")}${q(0,50,50,100,DV_COL.mid,"منجز ويحتاج إدخالًا",X(2),Y(100)+14,"start")}${q(50,0,100,50,DV_COL.mid,"ملتزم ويحتاج دعمًا",X(98),Y(0)-6,"end")}${q(0,0,50,50,DV_COL.bad,"يحتاج متابعة",X(2),Y(0)-6,"start")}
     ${grid}<text x="${L + w/2}" y="${H-2}" class="dv-at" text-anchor="middle">${dvRtl("اكتمال الإدخال")} →</text><text x="12" y="${T + h/2}" class="dv-at" transform="rotate(-90 12 ${T+h/2})" text-anchor="middle">${dvRtl("نسبة الإنجاز")}</text>${dots}</svg>`;
 }
@@ -20201,7 +20215,7 @@ function renderPerfBoard(){
     const dirs = typeof DIRECTIONS!=="undefined" ? DIRECTIONS : [];
     charts = `<div class="dv-grid g2">
       ${dashCard("🗺️ الإنجاز الربعي للدوائر", "الخريطة الحرارية — اضغط على الدائرة لفتح لوحتها", dvHeat(elig.sort((a,b)=> (b.v??-1)-(a.v??-1)).map(u=> ({ id:u.d.id, name:u.d.name, vals: dashQVals(y, sn=> (sn.depts||{})[u.d.id], u.v) })), DASH_QCOLS, { attr:"data-bd-dept" }))}
-      ${dashCard("🎯 الإنجاز مقابل الالتزام بالإدخال", "كل نقطة دائرة — الأعلى يمينًا هو الأفضل", dvScatter(elig.map(u=> ({ id:u.d.id, name:u.d.name, short: u.d.name.replace(/^دائرة\s+/,"").split(" ").slice(0,2).join(" "), x:u.cov, y:u.v })), { attr:"data-bd-dept" }))}
+      ${dashCard("🎯 الإنجاز مقابل الالتزام بالإدخال", "كل نقطة دائرة — الأعلى يمينًا هو الأفضل", dvScatter(elig.map(u=> ({ id:u.d.id, name:u.d.name, short: u.d.name.replace(/^دائرة\s+/,"").split(" ").slice(0,2).join(" "), x:u.cov, y:u.v })), { attr:"data-bd-dept", unit:"دوائر" }))}
       ${dashCard("🧭 الاتجاهات الاستراتيجية", "نسبة إنجاز أهداف الدوائر في كل اتجاه", dvRadar(dirs.map(d=>{ const am = okrAggregate(okrDirGoals(d.id, y).map(okrGoalMetrics)); return { label:d.name, v: am.noData ? null : am.actual }; })))}
       ${dashCard("📊 حالة النتائج الرئيسية", `${rows.length} نتيجة في الأهداف المعتمدة`, dashStatusParts(rows))}
     </div>`;
