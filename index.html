@@ -774,6 +774,10 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .pr-btn.dg,.pr-btn.dgok{background:linear-gradient(135deg,#1E9A4E,#14743A);color:#fff;border-color:#14743A;box-shadow:0 3px 10px rgba(20,116,58,.28);}
 .pr-btn.dg:hover,.pr-btn.dgok:hover{background:linear-gradient(135deg,#22AD58,#178241);color:#fff;}
 .pr-btn.dgok:disabled{background:#9DBFA8;border-color:#9DBFA8;box-shadow:none;}
+.sp-pop-i{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:start;background:#F6FAFD;border:1px solid #D7E4EF;border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;font-family:inherit;position:relative;transition:.15s;}
+.sp-pop-i:hover{background:#EAF3FB;border-color:#2F9AA3;transform:translateY(-1px);} .sp-pop-t{font-size:12px;font-weight:800;color:#2F7F86;} .sp-pop-i b{color:#133D64;font-size:15px;} .sp-pop-i small{color:#5D6E80;}
+.sp-pop-i i{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;color:#2F9AA3;font-size:13px;}
+.sp-prev{background:#fff;border:1px dashed #BFD3E3;border-radius:10px;padding:8px 12px;margin-top:6px;} .sp-prev-k{margin:6px 0 0;padding-inline-start:20px;font-size:13.5px;line-height:1.9;}
 .fpw-ov{position:fixed;inset:0;z-index:4500;background:rgba(11,37,64,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;}
 .fpw-box{background:#fff;border-radius:18px;padding:26px 26px 18px;width:min(440px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center;direction:rtl;}
 .fpw-ic{font-size:40px;} .fpw-box h3{margin:6px 0 8px;color:#133D64;} .fpw-box p{color:#4A5C70;font-size:13.5px;line-height:1.8;margin:0 0 12px;}
@@ -787,6 +791,52 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .sec-opt{display:block;margin:6px 0;font-size:13.5px;}
 .sec-toast{position:fixed;bottom:22px;left:22px;z-index:3500;background:#FFF4DC;border:1px solid #F0D48A;color:#5A3D00;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;gap:10px;align-items:center;font-size:14px;direction:rtl;max-width:92vw;}
 .sec-toast button{font-family:inherit;border:0;border-radius:9px;padding:6px 12px;font-weight:800;cursor:pointer;background:#133D64;color:#fff;} .sec-toast button.x{background:transparent;color:#7A5200;padding:4px 6px;}
+.mh-new{display:inline-block;background:#D9342B;color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;margin-inline-start:4px;vertical-align:middle;animation:mhPulse 1.8s ease-in-out infinite;}
+@keyframes mhPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,52,43,.45);}50%{box-shadow:0 0 0 5px rgba(217,52,43,0);}}
+.mh-hero{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;background:linear-gradient(120deg,#0F3B5F 0%,#165A7E 55%,#1F7F86 100%);color:#fff;border-radius:18px;padding:22px 26px;margin-bottom:14px;box-shadow:0 10px 28px rgba(15,59,95,.18);position:relative;overflow:hidden;}
+.mh-hero:after{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07);}
+.mh-ht{flex:1 1 340px;position:relative;z-index:1;} .mh-kick{font-size:12.5px;font-weight:700;opacity:.85;letter-spacing:.3px;} .mh-hero h2{margin:4px 0 6px;font-size:28px;color:#fff;} .mh-hero p{margin:0;opacity:.92;line-height:1.8;font-size:14px;}
+.mh-stats{display:grid;grid-template-columns:repeat(5,minmax(86px,1fr));gap:8px;position:relative;z-index:1;flex:1 1 460px;}
+.mh-stats div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 8px;text-align:center;} .mh-stats b{display:block;font-size:26px;line-height:1.1;} .mh-stats span{font-size:11.5px;opacity:.9;}
+.mh-pris{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.mh-pc{font-family:inherit;border:1.5px solid color-mix(in srgb,var(--pc) 35%,transparent);background:var(--pb);color:var(--pc);border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px;cursor:pointer;transition:.15s;}
+.mh-pc b{background:#fff;border-radius:999px;padding:0 7px;margin-inline-start:4px;font-size:12px;} .mh-pc:hover{transform:translateY(-1px);} .mh-pc.on{background:var(--pc);color:#fff;border-color:var(--pc);} .mh-pc.on b{color:var(--pc);}
+.mh-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;}
+.mh-pri{background:#fff;border:1px solid #E3EAF1;border-top:5px solid var(--pc);border-radius:16px;padding:14px 16px;margin-bottom:16px;box-shadow:0 4px 14px rgba(13,43,71,.05);}
+.mh-pri h3{margin:0 0 12px;color:var(--pc);font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;} .mh-pri h3 small{color:#6A7A8C;font-weight:600;font-size:12.5px;}
+.mh-pi{width:34px;height:34px;border-radius:10px;background:var(--pb);display:inline-flex;align-items:center;justify-content:center;font-size:18px;}
+.mh-prog{background:var(--pb);border-radius:12px;padding:10px;margin-bottom:10px;} .mh-ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 4px 8px;} .mh-ph b{color:#1B2B3C;font-size:15px;} .mh-ph small{color:#6A7A8C;}
+.mh-pno{background:var(--pc);color:#fff;border-radius:8px;padding:2px 9px;font-weight:800;font-size:12.5px;direction:ltr;}
+.mh-ind{display:grid;grid-template-columns:62px minmax(0,1fr) auto 112px;gap:10px 14px;align-items:center;background:#fff;border:1px solid #E6EDF4;border-inline-start:4px solid var(--pc);border-radius:11px;padding:10px 12px;margin-bottom:7px;}
+.mh-code{display:inline-block;background:#F1F5F9;color:#33475B;border-radius:7px;padding:3px 7px;font-weight:800;font-size:12.5px;direction:ltr;}
+.mh-in b{display:block;color:#1B2B3C;font-size:14px;line-height:1.65;font-weight:700;}
+.mh-pchip{font-family:inherit;margin-top:5px;background:#F6F9FC;border:1px dashed #C7D5E3;color:#2F5D86;border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer;text-align:start;} .mh-pchip:hover{background:#EAF3FB;} .mh-pchip i{font-style:normal;}
+.mh-flag{margin-top:4px;color:#A24A08;font-size:12px;font-weight:700;}
+.mh-vals{display:flex;align-items:center;gap:8px;} .mh-v{min-width:78px;text-align:center;background:#F6F8FB;border-radius:9px;padding:5px 8px;} .mh-v small{display:block;color:#7A8899;font-size:10.5px;} .mh-v b{font-size:16px;color:#33475B;direction:ltr;display:inline-block;}
+.mh-v.tg{background:color-mix(in srgb,var(--pc) 12%,#fff);} .mh-v.tg b{color:var(--pc);} .mh-arr{color:#9AA7B4;font-weight:800;}
+.mh-meta{display:flex;flex-direction:column;align-items:flex-start;gap:4px;} .mh-unit{background:#EEF2F7;color:#566476;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700;}
+.mh-dl{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;} .mh-dl.up{background:#E3F2E8;color:#1E6B35;} .mh-dl.dn{background:#E4EEFA;color:#1D5A8E;} .mh-dl.eq{background:#F1F5F9;color:#6A7A8C;}
+.mh-prjbox{grid-column:1/-1;background:#FBFCFE;border:1px dashed #CFDCE8;border-radius:10px;padding:10px 14px;} .mh-prjbox p,.mh-card p{margin:0 0 6px;line-height:1.9;color:#3B4D60;font-size:13.5px;} .mh-prjbox ul,.mh-card ul{margin:0 0 6px;padding-inline-start:20px;line-height:1.9;font-size:13.5px;color:#3B4D60;}
+.mh-tags{display:flex;flex-wrap:wrap;gap:6px;} .mh-tags span{background:#EEF3F8;color:#40546A;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;}
+.mh-prjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px;}
+.mh-card{background:#fff;border:1px solid #E3EAF1;border-top:5px solid var(--pc);border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px rgba(13,43,71,.05);display:flex;flex-direction:column;gap:6px;}
+.mh-ch{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;} .mh-cp{background:var(--pb);color:var(--pc);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;} .mh-cl{color:#566476;font-size:12.5px;font-weight:700;}
+.mh-card h4{margin:2px 0 0;color:#133D64;font-size:16.5px;line-height:1.6;} .mh-cprog{color:#6A7A8C;font-size:12.5px;font-weight:700;}
+.mh-cinds{background:var(--pb);border-radius:12px;padding:8px;margin-top:4px;} .mh-cih{font-weight:800;color:var(--pc);font-size:13px;margin:0 4px 6px;}
+.mh-cinds .mh-ind{grid-template-columns:58px minmax(0,1fr) auto;} .mh-cinds .mh-meta{grid-column:2/-1;flex-direction:row;}
+.mh-src{margin-top:6px;line-height:1.8;}
+.mh-notice{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:3800;display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#0F3B5F,#1F7F86);color:#fff;border-radius:16px;padding:12px 14px 12px 12px;box-shadow:0 14px 36px rgba(15,59,95,.35);cursor:pointer;direction:rtl;max-width:min(640px,94vw);animation:mhIn .5s cubic-bezier(.2,.9,.3,1.2);}
+@keyframes mhIn{from{opacity:0;transform:translate(-50%,-30px);}to{opacity:1;transform:translate(-50%,0);}}
+.mh-notice:hover{filter:brightness(1.08);} .mh-nic{font-size:26px;background:rgba(255,255,255,.15);border-radius:12px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex:none;}
+.mh-nt{display:flex;flex-direction:column;font-size:14px;line-height:1.6;} .mh-nt b{font-size:12px;color:#BFE9EC;font-weight:800;}
+.mh-ngo{background:#fff;color:#0F3B5F;border-radius:10px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap;} .mh-nx{background:transparent;border:0;color:#fff;opacity:.75;font-size:16px;cursor:pointer;padding:4px;} .mh-nx:hover{opacity:1;}
+@media (max-width:760px){ .mh-ind{grid-template-columns:52px 1fr;} .mh-vals,.mh-meta{grid-column:2/-1;} .mh-meta{flex-direction:row;} .mh-stats{grid-template-columns:repeat(3,1fr);} .mh-prjs{grid-template-columns:1fr;} .mh-hero h2{font-size:23px;} }
+.spc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;}
+.spc-card{background:#fff;border:1px solid #E3EAF1;border-inline-start:4px solid #2F9AA3;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+.spc-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;} .spc-from{background:#E3F4F4;color:#1E6E74;border-radius:999px;padding:2px 10px;font-weight:800;} .spc-arrow{color:#8593A3;} .spc-to{background:#EEF2F7;color:#33475B;border-radius:999px;padding:2px 10px;font-weight:700;}
+.spc-g{color:#133D64;font-size:14.5px;line-height:1.6;} .spc-vals{display:flex;align-items:center;gap:12px;} .spc-vals div{display:flex;flex-direction:column;gap:2px;} .spc-vals small{color:#6A7A8C;font-size:12px;} .spc-vals span{font-weight:700;color:#33475B;font-size:13px;}
+.spc-krs{background:#F6F9FC;border-radius:10px;padding:6px 10px;} .spc-krs div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px dashed #E1E8EF;} .spc-krs div:last-child{border-bottom:0;}
+.orx-pc{display:flex;align-items:center;gap:6px;justify-content:center;}
 .dgfx{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,154,78,.28),rgba(10,30,20,.7) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:dgfxBg .35s ease-out both;cursor:pointer;}
 .dgfx.out{animation:dgfxOut .5s ease-in forwards;}
 .dgfx-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;}
@@ -2631,6 +2681,7 @@ tr.rejected-row td{background:#FDF6F6;}
       <button type="button" class="org-btn hidden" id="refExportAll" title="تصدير البيانات الكاملة للتبويبات الأربعة (الخطة الخمسية، التقرير الإحصائي، مؤشرات مستشفى إبراء، تجربة المريض) في ملف Excel واحد">📥 تصدير بيانات المرجع كاملة (Excel)</button>
     </div>
     <div class="mgr-tabs" style="margin-bottom:14px;">
+      <button class="mgr-tab mh-tab" id="refTabMoh">🏛️ الخطة السنوية 2027 — وزارة الصحة <span class="mh-new">جديد</span></button>
       <button class="mgr-tab active" id="refTabPlan">🗂️ الخطة الخمسية الحادية عشرة</button>
       <button class="mgr-tab" id="refTabInd">📊 التقرير الإحصائي للمؤسسات الصحية لعام 2025م</button>
       <button class="mgr-tab" id="refTabIbra">🏥 مؤشرات مستشفى إبراء</button>
@@ -2675,6 +2726,7 @@ tr.rejected-row td{background:#FDF6F6;}
     </div>
     <div id="refIbraView" class="hidden"></div>
     <div id="refPxView" class="hidden"></div>
+    <div id="refMohView" class="hidden"></div>
     <div id="refPrioView" class="hidden"></div>
   </div>
 </div>
@@ -6667,7 +6719,7 @@ function toggleCountdownCustomFields(){
 /* ---------------- Screens ---------------- */
 const ADMIN_CLUSTER_SCREENS = ["adminScreen","goalsScreen","yearEndScreen","meetingScreen","passwordsScreen","activityScreen","backupScreen","execSummaryScreen","decisionLogScreen","requestsScreen","weeklyReportScreen","programsAdminScreen","competitionReportScreen","fullMatrixScreen","spiScreen","analyticsScreen","planDocScreen"];
 function showScreen(id){
-  if(id === "loginScreen") masarAuthSignOut(); else if(typeof idleTouch === "function"){ IDLE_SAVED = 0; idleTouch(); }
+  if(id === "loginScreen"){ masarAuthSignOut(); MOH27_NOTICE_SESSION = false; const mn = document.getElementById("mhNotice"); if(mn) mn.remove(); } else if(typeof moh27Notice === "function" && !MOH27_NOTICE_SESSION) setTimeout(moh27Notice, 1800); else if(typeof idleTouch === "function"){ IDLE_SAVED = 0; idleTouch(); }
   ["loginScreen","managerScreen","projectManagerScreen","dgScreen","orgHomeScreen","deptScreen","timelineScreen","yearEndMgrScreen","refScreen","okrAdminScreen","dgMeetScreen","myTasksScreen","calScreen","monScreen","okrReportScreen","secGoalsScreen","perfBoardScreen",...ADMIN_CLUSTER_SCREENS].forEach(s=>{
     document.getElementById(s).classList.toggle("hidden", s!==id);
   });
@@ -18244,7 +18296,7 @@ function okrSecGoals(sectionId, year){
   const yr = p=> !year || Number(p.year)===Number(year);
   const own = SEC_GOALS.filter(p=> p.sectionId===sectionId && yr(p)).sort((a,b)=> (year ? 0 : (Number(a.year)||0)-(Number(b.year)||0)) || dirCodeCmp(a.code,b.code));
   const shared = SEC_GOALS.filter(p=> p.sectionId!==sectionId && yr(p) && Array.isArray(p.partners) && p.partners.some(x=> x.sectionId===sectionId && x.status==="active"))
-    .sort((a,b)=> dirCodeCmp(a.code,b.code)).map(p=>{ const x = p.partners.find(z=> z.sectionId===sectionId); return { ...p, _origWeight: Number(p.weight)||0, weight: Number(x.weight)||0, _shared:true, _for:sectionId }; });
+    .sort((a,b)=> dirCodeCmp(a.code,b.code)).map(p=>{ const x = p.partners.find(z=> z.sectionId===sectionId); return { ...p, _origWeight: Number(p.weight)||0, weight: 0, _shared:true, _contrib:true, _for:sectionId }; });
   return own.concat(shared);
 }
 function okrSecGoalsOfParent(code){ return SEC_GOALS.filter(p=> p.parentCode===code); }
@@ -18331,9 +18383,9 @@ function okrGoalCardHTML(p, ctx){
       <div class="ij-val ij-togc"><span class="okr-tog">${open ? "−" : "+"}</span></div>
       <div class="ij-val ij-name"><span class="okr-code">${okrGoalLabel(p)}${!OKR_UI.year && p.year ? " • " + p.year : ""}</span>${escapeHtml(p.name)}${p.nameEn ? `<span class="ij-en" dir="ltr">${escapeHtml(p.nameEn)}</span>` : ""}${p.assigned ? `<span class="ij-tag lnk" style="margin-inline-start:6px;" title="أسنده ${escapeAttr(p.assignedBy||"مدير الدائرة")} — يحدّث القسم الإنجاز والأنشطة فقط">📌 مُسنَد من مدير الدائرة</span>` : ""}${p._shared ? `<span class="ij-tag ex" style="margin-inline-start:6px;">🤝 مشترك مع ${escapeHtml(sectionName(p.sectionId))}</span>` : (p._sec && secPartners(p).some(x=>x.status==="active") ? `<span class="ij-tag ex" style="margin-inline-start:6px;">🤝 هدف مشترك</span>` : "")}${ctx.showDept || (p._sec && ctx.showSection) ? `<div class="okr-sub">${ctx.showDept ? `🏢 ${escapeHtml(deptName(p.deptId)||"—")}` : ""}${p._sec && ctx.showSection ? ` 🏷️ ${escapeHtml(sectionName(p.sectionId)||"—")}` : ""}</div>` : ""}</div>
       <div class="ij-val">${escapeHtml(p.category||OKR_CATEGORIES[0])}</div>
-      <div class="ij-val">${indNum(Number(p.weight)||0,2)} %</div>
+      <div class="ij-val">${p._contrib ? `<span class="perf-chip" style="background:#E3F4F4;color:#1E6E74;" title="الهدف المشترك مساهمة تعاونية لا تدخل في أوزان أهداف القسم ولا في نسبة إنجازه">🤝 مساهمة</span>` : indNum(Number(p.weight)||0,2) + " %"}</div>
       <div class="ij-val">${okrStatusChip(p)}${okrDgChip(p)}${p.lastFreeEdit && p.lastFreeEdit.at ? ` <span class="perf-chip" style="background:#FFF4DC;color:#7A5200;" title="عُدّل خلال فترة التعديل المفتوح دون إعادة اعتماد — ${escapeAttr(p.lastFreeEdit.by||"")}">✏️ عُدّل في فترة التعديل ${okrFmtDay(String(p.lastFreeEdit.at).slice(0,10))}</span>` : ""}</div>
-      <div class="ij-val ij-ach">${okrPctBar(m.noData ? null : m.actual, st.color)}</div>
+      <div class="ij-val ij-ach">${p._contrib ? (c=> `<div title="إنجاز النتائج المسندة لقسمك — وإنجاز الهدف كاملًا ${m.noData ? "—" : m.actual + "%"}">${okrPctBar(c.m.noData ? null : c.m.actual, "#2F9AA3")}<small class="note-meta">مساهمة قسمك • الهدف كاملًا ${m.noData ? "—" : m.actual + "%"}</small></div>`)(spContribMetrics(p, p._for)) : okrPctBar(m.noData ? null : m.actual, st.color)}</div>
     </div>
     ${open ? `<div class="okr-body">
       ${p.okrStatus==="returned" && p.reviewNote ? `<div class="okr-note">↩️ ملاحظة ${p._sec ? "مدير الدائرة" : (p.dg && p.dg.status==="returned" ? "المدير العام" : "قسم التخطيط")}: ${escapeHtml(p.reviewNote)}</div>` : ""}
@@ -19409,7 +19461,7 @@ function okrDirectionsHTML(year, deptId, showKRs){
 }
 
 /* ---------- تقرير الخطة (الأهداف والنتائج الرئيسية) ---------- */
-const OKRREP = { period:null, year:null, depts:null, onlyApproved:false, opts:{ cover:true, visual:true, summary:true, quarters:true, dirs:true, details:true, targets:true, actual:true, comments:true, calc:true, activities:false, gantt:false } };
+const OKRREP = { period:null, year:null, depts:null, onlyApproved:false, opts:{ cover:true, visual:true, summary:true, quarters:true, dirs:true, details:true, contrib:true, targets:true, actual:true, comments:true, calc:true, activities:false, gantt:false } };
 function okrRepIsSec(){ return currentRole()==="pm"; }
 // وحدات التقرير: الدوائر، أو قسم المستخدم لرئيس القسم والمفوَّض
 function okrRepUnits(){
@@ -19512,6 +19564,16 @@ function okrRepHTMLInner(){
     h += `<section class="orp-sec orp-dept"><div class="orx-dh"><div><h2>${escapeHtml(x.d.name)}</h2><span>${SECR ? "رئيس القسم: " + escapeHtml(ALL_PROJECT_MANAGERS.filter(m=> m.sectionId===x.d.id && m.role==="head").map(m=>m.name).join("، ")||"—") : "مدير الدائرة: " + escapeHtml(managerOfDept(x.d.id)||"—")} • ${x.goals.length} أهداف • ${x.goals.reduce((t,p)=> t + okrKRs(p).length, 0)} نتيجة رئيسية${dm.eligible ? " • اكتمال الإدخال " + dm.cov + "%" : ""}</span></div><div class="orx-dpct"><b style="color:${col(dv)}">${dv==null ? "—" : dv + "%"}</b><span>نسبة الإنجاز</span></div></div>
       ${x.goals.length ? x.goals.map((p,gi)=> okrRepGoalHTML(p, o, y, col, bar, gi)).join("") : `<div class="orp-gm">لا توجد أهداف لهذا ${SECR ? "القسم" : "الدائرة"} في ${y}.</div>`}</section>`;
   });
+  if(o.contrib){
+    const cl = SECR ? data.flatMap(x=> spContribList("sec", x.d.id, y)) : data.flatMap(x=> spContribList("dept", x.d.id, y));
+    if(cl.length){
+      const pv = m=> m.noData ? null : m.actual;
+      h += `<section class="orp-sec"><h2>🤝 المساهمات المشتركة في أهداف أقسام أخرى</h2><div class="orp-gm" style="margin-bottom:8px;">تُعرض للمتابعة ولا تدخل في نسبة إنجاز ${UL} المساهم؛ ويُحتسب الهدف كاملًا للقسم صاحبه.</div>
+        <table class="orp-t orx-t"><thead><tr><th style="text-align:start;width:18%">القسم المساهم</th><th style="text-align:start;">الهدف المشترك</th><th style="width:16%">القسم صاحب الهدف</th><th style="width:9%">النتائج المسندة</th><th style="width:14%">إنجاز المساهمة</th><th style="width:11%">إنجاز الهدف</th></tr></thead><tbody>
+        ${cl.map(c=>{ const cv = c.approved ? pv(c.m) : null, gv = c.approved ? pv(c.gm) : null; return `<tr><td style="text-align:start;font-weight:700;">${escapeHtml(sectionName(c.x.sectionId))}</td><td style="text-align:start;">${okrGoalLabel(c.p)} — ${escapeHtml(c.p.name)}${c.krs.length ? `<div class="orp-gm" style="margin:2px 0 0;">${c.krs.map(k=> escapeHtml(k.name)).join(" • ")}</div>` : ""}</td><td>${escapeHtml(sectionName(c.p.sectionId))}</td><td>${c.krs.length || "—"}</td><td><div class="orx-pc">${bar(cv)}<b style="color:${col(cv)}">${cv==null ? "—" : cv + "%"}</b></div></td><td>${gv==null ? "—" : gv + "%"}</td></tr>`; }).join("")}
+        </tbody></table></section>`;
+    }
+  }
   return `<div class="orp" style="--orp-f:${(document.getElementById("orFont")||{}).value||1};">${h || `<div class="orp-gm">اختر محتوى التقرير.</div>`}</div>`;
 }
 // كتلة هدف في «تقرير الخطة» بنفس هوية صفحات الملخص (كحلي/فيروزي، جداول هادئة)
@@ -19701,7 +19763,7 @@ function renderOkrReportScreen(){
         <label class="or-opt" style="margin-top:6px;"><input type="checkbox" id="orApproved"> الأهداف المعتمدة فقط</label></div>
       <div class="pd-opt-card" id="orDeptCard"><div class="pd-opt-title">الدوائر <button type="button" class="export-btn" id="orAll" style="font-size:11px;padding:2px 8px;">الكل</button> <button type="button" class="export-btn" id="orNone" style="font-size:11px;padding:2px 8px;">لا شيء</button></div><div id="orDepts"></div></div>
       <div class="pd-opt-card"><div class="pd-opt-title">محتوى التقرير</div>
-        ${optRow("cover","صفحة الغلاف")}${optRow("visual","الملخص التنفيذي المرئي (رسومات)")}${optRow("summary", okrRepIsSec() ? "ملخص إنجاز القسم" : "ملخص الإنجاز حسب الدائرة")}${okrRepIsSec() ? "" : optRow("quarters","الإنجاز الربعي والأوسمة") + optRow("dirs","الإنجاز حسب الاتجاهات الاستراتيجية")}${optRow("details","تفاصيل الأهداف والنتائج")}${optRow("targets","المستهدفات (منخفض/متوقع/عالي)")}${optRow("actual","المتحقق ونسبة الإنجاز")}${optRow("comments","آخر تعليق لكل نتيجة")}${optRow("calc","بيانات البسط والمقام (للتدقيق)")}${optRow("activities","الأنشطة (جدول تحت كل نتيجة)")}${optRow("gantt","المخطط الزمني للأنشطة (Time table)")}</div>
+        ${optRow("cover","صفحة الغلاف")}${optRow("visual","الملخص التنفيذي المرئي (رسومات)")}${optRow("summary", okrRepIsSec() ? "ملخص إنجاز القسم" : "ملخص الإنجاز حسب الدائرة")}${okrRepIsSec() ? "" : optRow("quarters","الإنجاز الربعي والأوسمة") + optRow("dirs","الإنجاز حسب الاتجاهات الاستراتيجية")}${optRow("details","تفاصيل الأهداف والنتائج")}${optRow("contrib","المساهمات المشتركة في أهداف أقسام أخرى")}${optRow("targets","المستهدفات (منخفض/متوقع/عالي)")}${optRow("actual","المتحقق ونسبة الإنجاز")}${optRow("comments","آخر تعليق لكل نتيجة")}${optRow("calc","بيانات البسط والمقام (للتدقيق)")}${optRow("activities","الأنشطة (جدول تحت كل نتيجة)")}${optRow("gantt","المخطط الزمني للأنشطة (Time table)")}</div>
       <div class="pd-opt-card"><div class="pd-opt-title">بيانات الإصدار</div>
         <div class="pd-field"><label>عنوان التقرير</label><input id="orTitle" placeholder="${escapeHtml(okrRepIsSec() ? "خطة " + ((okrRepUnits()[0]||{}).name||"القسم") : okrRepDeptsAllowed().length===1 ? "خطة " + deptName(okrRepDeptsAllowed()[0]) : "الخطط السنوية لدوائر المديرية")}"></div>
         <div class="pd-field"><label>إعداد</label><input id="orIssuer" placeholder="قسم التخطيط والدراسات"></div>
@@ -19937,7 +19999,7 @@ function secGoalsDeptForRole(){
 }
 function openSecGoals(deptId){ if(deptId) SECG_UI.dept = deptId; showScreen("secGoalsScreen"); renderSecGoals(); }
 function okrSecWeightWarn(sectionId, year){
-  const g = okrSecGoals(sectionId, year); if(!g.length) return "";
+  const g = okrSecGoals(sectionId, year).filter(p=> !p._shared); if(!g.length) return "";
   const s = g.reduce((a,p)=>a+(Number(p.weight)||0),0);
   return (s===100 ? `<span class="perf-chip" style="background:#E3F2E8;color:#1E7A3D;">مجموع أوزان الأهداف 100%</span>` : `<span class="perf-chip" style="background:#FCE9D6;color:#A24A08;">⚠️ مجموع أوزان الأهداف ${indNum(s,1)}%</span>`) + okrKrTotalChip(g.filter(p=> !p._shared));
 }
@@ -20476,6 +20538,32 @@ function dashSecGoalCards(deptId, secGoals){
   return html || `<div class="empty-note">لا توجد أهداف للأقسام في هذه السنة.</div>`;
 }
 
+
+/* ---------- 🤝 المساهمات المشتركة: تُعرض منفصلة ولا تدخل في أي حساب لإنجاز القسم/الدائرة الشريكة ---------- */
+function spContribMetrics(p, sid){ const krs = okrKRs(p).filter(k=> k.ownerSection===sid); return { krs, m: okrGoalMetrics({ ...p, keyResults: krs }) }; }
+function spContribList(level, id, y){
+  const out = [];
+  SEC_GOALS.forEach(p=>{
+    if(y && p.year && Number(p.year)!==Number(y)) return;
+    secPartners(p).filter(x=> x.status==="active").forEach(x=>{
+      if(level==="sec" && x.sectionId!==id) return;
+      if(level==="dept" && x.deptId!==id && (getSection(x.sectionId)||{}).deptId!==id) return;
+      const c = spContribMetrics(p, x.sectionId);
+      out.push({ p, x, krs: c.krs, m: c.m, gm: okrGoalMetrics(p), approved: okrCountable(p) });
+    });
+  });
+  return out.sort((a,b)=> String(sectionName(a.x.sectionId)).localeCompare(String(sectionName(b.x.sectionId)), "ar") || dirCodeCmp(a.p.code, b.p.code));
+}
+function spContribBoardHTML(list){
+  if(!list.length) return `<div class="empty-note">لا توجد مساهمات مشتركة في أهداف أقسام أخرى لهذا النطاق.</div>`;
+  const v = m=> m.noData ? null : m.actual;
+  return `<div class="note-meta" style="margin-bottom:10px;line-height:1.8;">🤝 مساهمات الأقسام في أهداف أقسام أخرى — تُعرض للمتابعة وتقدير روح التعاون، و<b>لا تدخل في نسبة إنجاز القسم المساهم</b>. الهدف يُحتسب كاملًا للقسم صاحبه.</div>
+  <div class="spc-grid">${list.map(c=>{ const cv = v(c.m), gv = v(c.gm);
+    return `<div class="spc-card"><div class="spc-h"><span class="spc-from">🏷️ ${escapeHtml(sectionName(c.x.sectionId))}</span><span class="spc-arrow">يساهم في</span><span class="spc-to">${escapeHtml(sectionName(c.p.sectionId))}</span></div>
+      <b class="spc-g"><span class="okr-code">${okrGoalLabel(c.p)}</span> ${escapeHtml(c.p.name)}</b>
+      <div class="spc-vals">${dvRing(c.approved ? cv : null, { size:64, sw:7 })}<div><small>إنجاز المساهمة</small><span>${c.krs.length ? c.krs.length + " " + (c.krs.length===1 ? "نتيجة مسندة" : "نتائج مسندة") : "⚠️ لم تُسند نتائج للقسم بعد"}</span><small>إنجاز الهدف كاملًا: <b>${c.approved && gv!=null ? gv + "%" : "—"}</b>${c.approved ? "" : " • لم يُعتمد بعد"}</small></div></div>
+      ${c.krs.length ? `<div class="spc-krs">${c.krs.map(k=>{ const a = krAch(k); return `<div><span>${escapeHtml(k.name)}</span><b style="color:${boardColor(a.pct)}">${a.pct==null ? "—" : a.pct + "%"}</b></div>`; }).join("")}</div>` : ""}</div>`; }).join("")}</div>`;
+}
 function renderPerfBoard(){
   const box = document.getElementById("perfBoardBox"); if(!box) return;
   if(OKR_UI.year==null) OKR_UI.year = defaultPlanYear();
@@ -20591,8 +20679,10 @@ function renderPerfBoard(){
   if(issues) extra.push(`<span class="dv-att mid">⚠️ <b>${issues}</b> ${issues===1 ? "معوّق مفتوح" : "معوقات مفتوحة"}</span>`);
   const attnN = rows.filter(x=> ["late","overdue","due"].includes(x.st)).length;
   if(!DASH_UI.tab || DASH_UI._lvl !== level + id + view){ DASH_UI.tab = attnN ? "attn" : "rank"; DASH_UI._lvl = level + id + view; }
-  const tabs = dashTabs([["attn","⚠️ يحتاج انتباهك", attnN],["rank","🏅 الترتيب"],["krs","🎯 النتائج الرئيسية", kr]], DASH_UI.tab);
-  const body = DASH_UI.tab==="attn" ? dashAttnList(rows, y) : DASH_UI.tab==="krs" ? krsHTML : rankingHTML;
+  const contrib = spContribList(level, id, y);
+  if(DASH_UI.tab==="contrib" && !contrib.length) DASH_UI.tab = "rank";
+  const tabs = dashTabs([["attn","⚠️ يحتاج انتباهك", attnN],["rank","🏅 الترتيب"],["krs","🎯 النتائج الرئيسية", kr], ...(contrib.length ? [["contrib","🤝 المساهمات المشتركة", contrib.length]] : [])], DASH_UI.tab);
+  const body = DASH_UI.tab==="attn" ? dashAttnList(rows, y) : DASH_UI.tab==="krs" ? krsHTML : DASH_UI.tab==="contrib" ? spContribBoardHTML(contrib) : rankingHTML;
   box.innerHTML = `<style>${DV_CSS}</style><div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">📊 لوحة الأداء</h1><div class="note-meta" style="font-size:13.5px;">${dvEsc(title)} ${badgeOwn}</div></div><div>${yearTabs}</div></div>
     ${fltHTML}
     <div class="dv-hero">${dashHeader(y, crumbs, rankTxt, ach)}${dashKpis ? kpis : ""}</div>
@@ -21779,7 +21869,7 @@ function secPartnersHTML(p, ctx){
     if(x.status==="pending_mgr" && (okrIsDeptMgr(x.deptId) || currentRole()==="admin")) btns.push(`<button type="button" class="pr-tag-btn" data-sp-app="${p.code}|${x.sectionId}">✅ اعتماد الشراكة</button><button type="button" class="pr-tag-btn" style="background:#FBE3E5;color:#8E1825;" data-sp-rej="${p.code}|${x.sectionId}">رفض</button>`);
     if((x.status==="active" || x.status==="invited" || x.status==="pending_mgr") && (canAdd || (me && me.sectionId===x.sectionId) || okrIsDeptMgr(x.deptId))) btns.push(`<button type="button" class="pr-tag-btn" style="background:#F1F5F9;color:#566476;" data-sp-end="${p.code}|${x.sectionId}">إنهاء</button>`);
     const krs = okrKRs(p).filter(k=> k.ownerSection===x.sectionId).length;
-    return `<span class="okr-sp-chip" title="${escapeAttr(deptName(x.deptId) + (x.weight!=null && x.status!=="invited" ? " • وزن الهدف لديه " + x.weight + "%" : "") + (x.status==="active" ? " • " + krs + " نتائج مسندة إليه" : "") + (x.note ? " • " + x.note : ""))}"><b>${escapeHtml(sectionName(x.sectionId))}</b>${x.status==="active" && krs ? `<small>${krs} نتائج</small>` : ""}${x.note ? `<small>💬</small>` : ""}<span class="pr-chip ${x.status==="active"?"out":x.status==="declined"||x.status==="rejected"?"warn":"draft"}">${SP_STATUS[x.status]||x.status}</span>${btns.join("")}</span>`;
+    return `<span class="okr-sp-chip" title="${escapeAttr(deptName(x.deptId) + "" + (x.status==="active" ? " • " + krs + " نتائج مسندة إليه" : "") + (x.note ? " • " + x.note : ""))}"><b>${escapeHtml(sectionName(x.sectionId))}</b>${x.status==="active" && krs ? `<small>${krs} نتائج</small>` : ""}${x.note ? `<small>💬</small>` : ""}<span class="pr-chip ${x.status==="active"?"out":x.status==="declined"||x.status==="rejected"?"warn":"draft"}">${SP_STATUS[x.status]||x.status}</span>${btns.join("")}</span>`;
   };
   if(!parts.length && !canAdd) return "";
   // سطر واحد بجانب «ينعكس على هدف الدائرة» (في الجهة اليسرى)
@@ -21811,9 +21901,8 @@ function bindSecPartners(root, rerender){
   root.querySelectorAll("[data-sp-add]").forEach(b=> b.onclick = ()=>{ const p = SEC_GOALS.find(x=>x.code===b.dataset.spAdd); if(p) openSpAddModal(p, rerender); });
   root.querySelectorAll("[data-sp-acc]").forEach(b=> b.onclick = async ()=>{
     const { p, sid } = pick(b.dataset.spAcc); if(!p) return;
-    const w = prompt(`وزن هذا الهدف المشترك ضمن أهداف قسمك (%):`, "10"); if(w===null) return;
-    const wn = Number(String(w).replace(/[^\d.]/g,"")); if(!wn){ alert("أدخل وزنًا صحيحًا."); return; }
-    if(await spSetStatus(p, sid, { status:"pending_mgr", weight:wn, acceptedAt:new Date().toISOString(), acceptedBy:getActorName() }, "shared_goal_accept")) rerender();
+    if(!confirm(`قبول المشاركة في الهدف «${p.name}»؟\n\nالهدف المشترك مساهمة تعاونية: يحدّث قسمك النتائج المسندة إليه، وتظهر مساهمته في لوحة الأداء والتقارير، ولا يدخل في أوزان أهداف قسمك ولا في نسبة إنجازه.\n\nبعد القبول يعتمد مدير دائرتك المشاركة.`)) return;
+    if(await spSetStatus(p, sid, { status:"pending_mgr", acceptedAt:new Date().toISOString(), acceptedBy:getActorName() }, "shared_goal_accept")) rerender();
   });
   root.querySelectorAll("[data-sp-dec]").forEach(b=> b.onclick = async ()=>{ const { p, sid } = pick(b.dataset.spDec); if(p && confirm("الاعتذار عن المشاركة في هذا الهدف؟") && await spSetStatus(p, sid, { status:"declined", respondedAt:new Date().toISOString() }, "shared_goal_decline")) rerender(); });
   root.querySelectorAll("[data-sp-app]").forEach(b=> b.onclick = async ()=>{ const { p, sid } = pick(b.dataset.spApp); if(p && await spSetStatus(p, sid, { status:"active", approvedBy:getActorName(), approvedAt:new Date().toISOString() }, "shared_goal_approve")) rerender(); });
@@ -21827,19 +21916,38 @@ function bindSecPartners(root, rerender){
 function spPendingBoxHTML(){
   const inv = spInvitesForMe(), app = spApprovalsForMe();
   if(!inv.length && !app.length) return "";
-  return `<div class="okr-sp okr-sp-pend">${inv.length ? `<div class="okr-sp-h">📨 دعوات أهداف مشتركة لقسمك</div>${inv.map(({p,x})=>`<div class="pr-proj" style="flex-wrap:wrap;"><span style="flex:1 1 240px;"><b>«${escapeHtml(p.name)}»</b> <span class="note-meta">— من ${escapeHtml(sectionName(p.sectionId))} (${escapeHtml(deptName(p.deptId))})</span>${x.note ? `<div class="note-meta">💬 ${escapeHtml(x.note)}</div>` : ""}</span><button type="button" class="pr-tag-btn" data-sp-acc="${p.code}|${x.sectionId}">✔️ قبول</button><button type="button" class="pr-tag-btn" style="background:#FBE3E5;color:#8E1825;" data-sp-dec="${p.code}|${x.sectionId}">اعتذار</button></div>`).join("")}` : ""}
-    ${app.length ? `<div class="okr-sp-h">✅ شراكات أهداف بانتظار اعتمادك</div>${app.map(({p,x})=>`<div class="pr-proj" style="flex-wrap:wrap;"><span style="flex:1 1 240px;">${escapeHtml(sectionName(x.sectionId))} ← <b>«${escapeHtml(p.name)}»</b> <span class="note-meta">— هدف ${escapeHtml(sectionName(p.sectionId))} (${escapeHtml(deptName(p.deptId))}) • الوزن ${x.weight}%</span></span><button type="button" class="pr-tag-btn" data-sp-app="${p.code}|${x.sectionId}">✅ اعتماد</button><button type="button" class="pr-tag-btn" style="background:#FBE3E5;color:#8E1825;" data-sp-rej="${p.code}|${x.sectionId}">رفض</button></div>`).join("")}` : ""}</div>`;
+  return `<div class="okr-sp okr-sp-pend">${inv.length ? `<div class="okr-sp-h">📨 دعوات أهداف مشتركة لقسمك</div>${inv.map(({p,x})=>`<div class="pr-proj" style="flex-wrap:wrap;" data-sp-row="${p.code}|${x.sectionId}"><span style="flex:1 1 240px;"><b>«${escapeHtml(p.name)}»</b> <span class="note-meta">— من ${escapeHtml(sectionName(p.sectionId))} (${escapeHtml(deptName(p.deptId))})</span>${x.note ? `<div class="note-meta">💬 ${escapeHtml(x.note)}</div>` : ""}</span><button type="button" class="pr-tag-btn" data-sp-acc="${p.code}|${x.sectionId}">✔️ قبول</button><button type="button" class="pr-tag-btn" style="background:#FBE3E5;color:#8E1825;" data-sp-dec="${p.code}|${x.sectionId}">اعتذار</button></div>`).join("")}` : ""}
+    ${app.length ? `<div class="okr-sp-h">✅ شراكات أهداف بانتظار اعتمادك</div>${app.map(({p,x})=>`<div class="pr-proj" style="flex-wrap:wrap;" data-sp-row="${p.code}|${x.sectionId}"><span style="flex:1 1 240px;">${escapeHtml(sectionName(x.sectionId))} ← <b>«${escapeHtml(p.name)}»</b> <span class="note-meta">— هدف ${escapeHtml(sectionName(p.sectionId))} (${escapeHtml(deptName(p.deptId))}) • مساهمة تعاونية</span></span><button type="button" class="pr-tag-btn" data-sp-app="${p.code}|${x.sectionId}">✅ اعتماد</button><button type="button" class="pr-tag-btn" style="background:#FBE3E5;color:#8E1825;" data-sp-rej="${p.code}|${x.sectionId}">رفض</button></div>`).join("")}` : ""}</div>`;
 }
 const SP_POPUP_SHOWN = new Set();
+function spGoalPreviewHTML(p, sid){
+  const krs = okrKRs(p);
+  return `<div class="sp-prev"><div class="sp-prev-h"><span class="okr-code">${okrGoalLabel(p)}</span> <b>${escapeHtml(p.name)}</b></div>
+    <div class="note-meta">صاحب الهدف: ${escapeHtml(sectionName(p.sectionId))} (${escapeHtml(deptName(p.deptId))}) • وزنه لديهم ${Number(p.weight)||0}%</div>
+    ${krs.length ? `<ol class="sp-prev-k">${krs.map(k=> `<li>${escapeHtml(k.name)}${k.ownerSection===sid ? ` <span class="pr-chip outcome" style="font-size:11px;">مسندة لقسمك</span>` : ""}</li>`).join("")}</ol>` : `<div class="note-meta">لا توجد نتائج رئيسية بعد.</div>`}</div>`;
+}
+// الانتقال المباشر إلى صف الدعوة/الاعتماد في صفحة أهداف القسم مع إبرازه
+function spGoTo(code, sid){
+  prioCloseModal();
+  const p = SEC_GOALS.find(x=> x.code===code); if(p) OKR_UI.year = Number(p.year) || OKR_UI.year;
+  if(currentRole()==="manager"){ const d = deptOfManager(currentManager); if(d) SECG_UI.dept = d; }
+  shellGoKey("secgoals") || openSecGoals();
+  setTimeout(()=>{ const row = document.querySelector(`#secGoalsBox [data-sp-row="${CSS.escape(code + "|" + sid)}"]`) || document.querySelector(`[data-sp-row="${CSS.escape(code + "|" + sid)}"]`);
+    if(row && p && !row.querySelector(".sp-prev")) row.insertAdjacentHTML("beforeend", `<div style="flex:1 1 100%;">${spGoalPreviewHTML(p, sid)}</div>`);
+    notifFocus(row); }, 400);
+}
 function maybeShowSharedPopup(){
   if(document.getElementById("prioModal")) return;
   const inv = spInvitesForMe(), app = spApprovalsForMe();
   const key = (currentManager||currentProjectManagerId||"") + "|" + inv.length + "|" + app.length;
   if((!inv.length && !app.length) || SP_POPUP_SHOWN.has(key)) return;
   SP_POPUP_SHOWN.add(key);
-  const ov = prioModalShell("🤝 الأهداف المشتركة", `${inv.length ? `<div class="pr-ev" style="margin-bottom:8px;">لديك ${inv.length} ${inv.length===1?"دعوة":"دعوات"} للمشاركة في أهداف أقسام أخرى.</div>` : ""}${app.length ? `<div class="pr-ev">لديك ${app.length} ${app.length===1?"شراكة":"شراكات"} أهداف بانتظار اعتمادك.</div>` : ""}`, `<span style="flex:1"></span><button class="pr-btn" id="spLater">لاحقًا</button><button class="pr-btn pri" id="spOpen">عرض</button>`);
+  const item = (p, x, kind)=> `<button type="button" class="sp-pop-i" data-sp-go="${p.code}|${x.sectionId}"><span class="sp-pop-t">${kind==="inv" ? "📨 دعوة مشاركة" : "✅ بانتظار اعتمادك"}</span><b>«${escapeHtml(p.name)}»</b>
+    <small>${kind==="inv" ? `من ${escapeHtml(sectionName(p.sectionId))} (${escapeHtml(deptName(p.deptId))})` : `${escapeHtml(sectionName(x.sectionId))} ← هدف ${escapeHtml(sectionName(p.sectionId))}`} • ${okrKRs(p).length} نتائج${x.note ? " • 💬 " + escapeHtml(x.note) : ""}</small><i>فتح ←</i></button>`;
+  const ov = prioModalShell("🤝 الأهداف المشتركة", `<div class="note-meta" style="margin-bottom:8px;">اضغط على الهدف للانتقال إليه مباشرة والاطلاع على نتائجه ثم القبول أو الاعتماد.</div>
+    ${inv.map(({p,x})=> item(p, x, "inv")).join("")}${app.map(({p,x})=> item(p, x, "app")).join("")}`, `<span style="flex:1"></span><button class="pr-btn" id="spLater">لاحقًا</button>`);
   ov.querySelector("#spLater").onclick = prioCloseModal;
-  ov.querySelector("#spOpen").onclick = ()=>{ prioCloseModal(); openSecGoals(); };
+  ov.querySelectorAll("[data-sp-go]").forEach(b=> b.onclick = ()=>{ const [c, sid] = b.dataset.spGo.split("|"); spGoTo(c, sid); });
 }
 
 /* ---------- العرض التفاعلي لأهداف الأقسام (أشرطة نسب الأداء + بطاقة تفاصيل عند المرور) ---------- */
@@ -21851,7 +21959,7 @@ function ichRowsHTML(goals){
     <div class="ich-head"><div class="ich-hn">الهدف</div><div class="ich-ht"><span class="ich-zl l1">أقل من 60%</span><span class="ich-zl l2">60–79%</span><span class="ich-zl l3">80% فأكثر</span></div><div class="ich-hs">الحالة</div></div>
     ${rows.map(({p,m},i)=>{ const pct = m.noData ? null : m.actual; const col = boardColor(pct); const st = PERF_STATUS[m.status];
       return `<div class="ich-row" data-ich="${p.code}" data-ichfor="${p._for||""}" tabindex="0" role="button" aria-label="${escapeAttr(p.name)}">
-        <div class="ich-n"><b>${escapeHtml(p.name)}</b><span>${okrGoalLabel(p)}${!OKR_UI.year && p.year ? " (" + p.year + ")" : ""} • ${escapeHtml(sectionName(p._for || p.sectionId))}${p._shared ? " • 🤝 مشترك" : ""} • الوزن ${Number(p.weight)||0}%</span></div>
+        <div class="ich-n"><b>${escapeHtml(p.name)}</b><span>${okrGoalLabel(p)}${!OKR_UI.year && p.year ? " (" + p.year + ")" : ""} • ${escapeHtml(sectionName(p._for || p.sectionId))}${p._shared ? " • 🤝 مساهمة (لا تدخل في الإنجاز)" : " • الوزن " + (Number(p.weight)||0) + "%"}</span></div>
         <div class="ich-t">${zones}<div class="ich-ticks"><i style="right:60%"></i><i style="right:80%"></i></div>
           <div class="ich-bar" style="--w:${pct==null?0:Math.min(100,pct)}%;--c:${col};--d:${i*70}ms;"></div>
           <span class="ich-pill" style="--w:${pct==null?0:Math.min(100,pct)}%;--c:${col};--d:${i*70}ms;">${pct==null ? "—" : pct + "%"}</span></div>
@@ -21911,13 +22019,180 @@ function okrRefreshVisible(){
   if(!document.getElementById("deptScreen").classList.contains("hidden") && typeof renderDeptScreen==="function") renderDeptScreen();
 }
 
-const REF_TABS = [["refTabPlan","refPlanView"],["refTabInd","refIndView"],["refTabIbra","refIbraView"],["refTabPx","refPxView"],["refTabPrio","refPrioView"]];
+
+/* ==================== 🏛️ الخطة السنوية لوزارة الصحة 2027 (مرجع ثابت — منقول من ملف الوزارة، لا يُخزَّن في قاعدة البيانات) ==================== */
+const MOH27 = (()=>{
+  const PRI = {
+    hl:{ n:"الصحة", c:"#B7791F", bg:"#FFF6DD", ico:"🩺" },
+    gv:{ n:"تنمية المحافظات والمدن المستدامة", c:"#8A7A12", bg:"#FCF9D8", ico:"🏙️" },
+    lb:{ n:"سوق العمل والتشغيل", c:"#2A6FA8", bg:"#E4EFF9", ico:"👩‍⚕️" },
+    gov:{ n:"حوكمة الجهاز الإداري للدولة والموارد والمشاريع", c:"#5A55B8", bg:"#ECEBFB", ico:"🏛️" },
+    pv:{ n:"القطاع الخاص والاستثمار والتعاون الدولي", c:"#B5473F", bg:"#FCE9E7", ico:"🤝" },
+    ec:{ n:"التنويع الاقتصادي والاستدامة المالية", c:"#B0407E", bg:"#FBE6F1", ico:"💹" },
+  };
+  const PRJ = {
+    A:{ n:"تعزيز النشاط البدني لدى مراجعي مؤسسات الرعاية الصحية الأولية", loc:"جميع المحافظات", d:"مبادرة صحية تهدف إلى تقييم الوضع الراهن للنشاط البدني لدى مراجعي مؤسسات الرعاية الصحية الأولية، من خلال مراجعة أسئلة تقييم النشاط البدني في نظام الشفاء، واستخلاص البيانات وتحليلها والتحقق من جودتها، بالتنسيق مع الجهات المعنية لتحديد فرص التحسين وإعداد مقترح خطة لدعم تعزيز النشاط البدني." },
+    B:{ n:"مشروع التحصين الموسع", loc:"جميع المحافظات", d:"يهدف المشروع إلى إنشاء وتفعيل السجل الوطني الإلكتروني للتحصينات كمنصة وطنية موحدة ومتكاملة لإدارة وتوثيق بيانات التحصين، بما يضمن توفر بيانات دقيقة وشاملة ومحدثة للحالة التطعيمية للأطفال على المستوى الوطني، وتمكين الكوادر الصحية من المتابعة الفعالة للجرعات ورصد المتخلفين واستكمال التحصينات في الوقت المناسب، ودعم المتابعة المستمرة لمستويات التغطية والحفاظ على نسبة 99% من الأطفال المستفيدين من جميع اللقاحات المدرجة في البرنامج الوطني للتحصينات. كما يسهم السجل في تعزيز التخطيط والمتابعة والتقييم واتخاذ القرارات المبنية على البيانات، وتحسين كفاءة الخدمات التحصينية واستدامة برنامج التحصين الوطني." },
+    C:{ n:"مشروع تعزيز الخدمات الصحية للأطفال", loc:"جميع المحافظات", d:"يهدف إلى خفض معدلات وفيات الأطفال من خلال توحيد الممارسات الصحية في المؤسسات الصحية على كل المستويات، واعتماد أدلة عمل وطنية موحدة، وعمل سياسة وطنية صحية للطفل مع برنامج تنفيذي، وخفض معدلات الهزال في الأطفال." },
+    D:{ n:"مشروع تعزيز رعاية مرضى السكري", loc:"جميع المحافظات", d:"يهدف إلى الارتقاء بجودة وكفاءة خدمات رعاية مرضى السكري في سلطنة عُمان، من خلال الاستثمار المنهجي في تنمية قدرات الكوادر الصحية العاملة في مختلف مستويات تقديم الخدمة. تركّز المبادرة على تطوير المعارف والمهارات السريرية والإدارية والتثقيفية للعاملين في مجال رعاية مرضى السكري، بما يضمن توحيد الممارسات المهنية وفق الأدلة الإرشادية الوطنية المعتمدة، وتحسين استمرارية الرعاية، وتعزيز الكشف المبكر والمتابعة الفعالة والوقاية من المضاعفات. وتُنفَّذ المبادرة على مدار عام واحد في جميع محافظات السلطنة من خلال برنامج تدريبي متكامل يشمل ورش عمل حضورية وافتراضية موجهة لمقدمي الرعاية الصحية، إلى جانب آليات واضحة للمتابعة والتقييم وقياس الأثر الصحي، بما يسهم في خفض معدل الوفيات الناجمة عن مرض السكري في الفئة العمرية (30–70 سنة)، ودعم أهداف التغطية الصحية الشاملة والاستدامة الصحية الوطنية." },
+    E:{ n:"الكشف المبكر لسرطان القولون والمستقيم والتدخل العلاجي المبكر", loc:"جميع المحافظات", d:"إطلاق برنامج وطني للكشف المبكر عن سرطان القولون والمستقيم للفئات العمرية المستهدفة من خلال مؤسسات الرعاية الصحية الأولية، ورفع جاهزية وبناء قدرات الكوادر الطبية والتنظيمية، وتوفير الفحص الكيميائي المناعي للبراز (FIT). ويتضمن البرنامج توسيع السعة الاستيعابية لعيادات ووحدات المناظير بالمستشفيات المرجعية لمواكبة الزيادة المتوقعة في أعداد المراجعين، مع تفعيل مسار تحويل للحالات الإيجابية لضمان التدخل العلاجي السريع؛ تعزيزًا للاكتشاف المبكر ورفع نسب الشفاء وتحقيق كفاءة الإنفاق الصحي." },
+    F:{ n:"مشروع تحسين مواعيد المستشفيات", loc:"جميع المحافظات", d:"مشروع يهدف إلى تحسين جودة الخدمات المقدمة من خلال تنفيذ أنشطة وإجراءات تعتمد على دراسة وتحليل البيانات، وتحديد الفجوات، ومعرفة مصادر البيانات، وتطبيق خطط تحسينية مبنية على الأسباب الجذرية للمشكلات. يُنفَّذ المشروع عبر مراحل متكاملة لضمان تحقق التحسين المستدام وتعزيز كفاءة العمليات التشغيلية." },
+    G:{ n:"تعزيز خدمات الأمومة الآمنة في مؤسسات الرعاية الصحية الأولية والتخصصية", loc:"جميع المحافظات", d:"مشروع صحي استراتيجي يهدف إلى تحسين وتوسيع نطاق خدمات الرعاية الصحية الشاملة المقدمة للمرأة، لضمان صحة وسلامة المرأة، كونها عنصرًا أساسيًا في بناء المجتمع." },
+    H:{ n:"مشروع متابعة البنية الأساسية للمؤسسات الصحية", loc:"جميع المحافظات", d:"يهدف المشروع إلى تقييم أعداد المؤسسات الصحية وتوزيعها الجغرافي ومدى مواءمتها مع بيانات المراضة في السلطنة، من خلال:", pts:["وضع معايير للتعامل مع طلبات التوسع في المؤسسات الصحية تراعي المؤشرات الصحية والجغرافية والديموغرافية.","توسيع مظلة المراكز الصحية وتأهيلها لتقديم خدماتها الصحية الأساسية بما يواكب متطلبات الرعاية الصحية الأولية.","تعزيز البرامج والعيادات التخصصية في مؤسسات الرعاية الصحية الأولية للتقليل من عدد الحالات المحالة للرعاية الطبية التخصصية."] },
+    I:{ n:"مرصد للتخطيط الاستراتيجي للموارد البشرية الصحية وتقدير الاحتياج السنوي (2027)", loc:"جميع المحافظات", d:"يهدف المشروع إلى تأسيس المرصد بهيكل وحوكمة معتمدة، واستقاء المعلومات من قاعدة بيانات الموارد البشرية وتحليل بيانات العرض والطلب، وتطوير النموذج التنبؤي لتقدير الاحتياج بحسب المهنة والتخصص والمحافظة ومستوى الرعاية، وربطها بلوحة مؤشرات قاعدة بيانات الموارد البشرية، وإصدار تقرير احتياجات الموارد البشرية." },
+    J:{ n:"تطبيق النظام العُماني لاعتماد المؤسسات الصحية (OHAS) في مستشفى برجيل — فرع الخوير", loc:"مركزي", d:"مشروع يهدف إلى التوسع في تطبيق النظام الوطني للاعتماد. في إطار التوجهات الاستراتيجية لوزارة الصحة نحو تعزيز جودة الخدمات الصحية وسلامة المرضى، تفتخر وزارة الصحة بتأسيس النظام العُماني لاعتماد المؤسسات الصحية ليكون الإطار الوطني المنظم لاعتماد المؤسسات الصحية الحكومية والخاصة، وبما يتوافق مع أفضل الممارسات والمعايير الدولية." },
+    K:{ n:"تطبيق إطار تمكين وإشراك المرضى", loc:"جميع المحافظات", d:"يهدف الإطار إلى دعم مقدمي الرعاية الصحية لتنفيذ منهجية تمكين المرضى طوال عملية الرعاية الصحية، لذلك يهدف المشروع إلى تطبيق الإطار المعتمد." },
+    L:{ n:"مشروع التوسعة في تطبيق نظام إدارة الجودة", loc:"مركزي", d:"يهدف المشروع إلى التوسعة في تطبيق نظام إدارة الجودة عبر تطبيق نظام يساهم في تطوير وتحسين جودة الخدمات المقدمة من المديريات العامة بديوان عام الوزارة. ويسعى المشروع إلى ضمان التوسع والتحسين المستمر من خلال تأهيل كوادر وطنية قادرة على تطبيق وتطوير النظام بفعالية، مع التركيز على استدامته ومواءمته مع أفضل الممارسات العالمية، مما يعزز ثقة المستفيد ويرفع من كفاءة وجودة الخدمات المقدمة." },
+    M:{ n:"تطوير نظام فرز آلي للحالات الصحية لعيادة الحالات العاجلة في المركز الوطني للصحة الافتراضية", loc:"جميع المحافظات", d:"مبادرة رقمية تهدف إلى تفعيل عيادة الحالات العاجلة باستخدام الفرز الطبي الإلكتروني وتوجيه المرضى للمسار الصحي المناسب لتحسين سرعة ودقة تقديم الرعاية الصحية." },
+    N:{ n:"مشروع العيادة الافتراضية للتغذية وأنماط الحياة", loc:"جميع المحافظات", d:"مبادرة صحية رقمية تهدف إلى تطوير وتفعيل خدمات استشارية افتراضية متخصصة في التغذية العلاجية وتعزيز أنماط الحياة الصحية، من خلال تقديم الاستشارات والمتابعة الصحية عن بُعد باستخدام التقنيات الرقمية والمنصات الصحية الافتراضية." },
+    O:{ n:"مشروع تبسيط ورقمنة الخدمات الصحية", loc:"مركزي", d:"مبادرة وطنية تهدف إلى حصر وتقييم الخدمات الصحية وإعادة هندسة إجراءاتها وفق منهجيات التبسيط وتحسين العمليات، وتحويلها إلى خدمات رقمية متكاملة من خلال فرق التحول الرقمي التنفيذية وبالتنسيق مع الجهة المالكة للخدمات، وبما يتوافق مع السياسات والمعايير الوطنية للتحول الرقمي، مع تنفيذ المشروع على مراحل متداخلة تشمل عدة مديريات ومراكز خلال الفترة المحددة." },
+    P:{ n:"مشروع الملف الصحي الموحد", loc:"مركزي", d:"يهدف المشروع إلى إيجاد سجل رقمي شامل يجمع بيانات المريض الصحية في واجهة موحدة ومتكاملة؛ إذ يستقطب النظام المعلومات من كافة المؤسسات الطبية المرتبطة بالرقم المدني للمريض، مما يتيح للمصرح لهم الوصول الفوري إلى التاريخ المرضي والوصفات الدوائية والمواعيد والتقارير المخبرية، لضمان دقة التشخيص وسرعة اتخاذ القرار الطبي." },
+    Q:{ n:"مشروع الاستثمار بالقطاع الصحي", loc:"مركزي", d:"يهدف المشروع إلى تحسين بيئة الاستثمار في القطاع الصحي." },
+    R:{ n:"مشروع تعزيز الشراكة مع القطاع الخاص", loc:"مركزي", d:"مشروع يهدف إلى تحسين وجذب وتوجيه رؤوس الأموال المحلية والأجنبية نحو تطوير وتوسعة مرافق وخدمات الرعاية الصحية، ويشمل ذلك بناء مستشفيات وعيادات جديدة، وتحديث التجهيزات الطبية والتقنية، والاستثمار في الصناعات الدوائية؛ بهدف رفع الطاقة الاستيعابية والنوعية للقطاع الصحي، وتوفير فرص عمل، وتحقيق نمو اقتصادي مستدام يدعم جودة الخدمات المقدمة." },
+    S:{ n:"مشروع متابعة تنفيذ المشاريع التنموية", loc:"مركزي", d:"يهدف إلى ضمان الالتزام بتنفيذ المشاريع التنموية المعتمدة ضمن الخطة السنوية للوزارة، من خلال إدارة فعالة وممنهجة لجميع مراحل المشروع بدءًا من التخطيط وحتى الإغلاق. وتعتمد المبادرة على منصة «أداء» لتحديث ومتابعة بيانات المشاريع، مما يسهم في تعزيز الشفافية وتحسين كفاءة التنفيذ وضمان تحقق الأهداف الاستراتيجية للوزارة." },
+    T:{ n:"مشروع تطوير المنظومة الرقابية بمركز سلامة الدواء (المرحلة الأولى)", loc:"مركزي", d:"يهدف المشروع إلى تطوير المنظومة الرقابية بمركز سلامة الدواء من خلال تعزيز أنظمة الجودة والتسجيل والرقابة على الأجهزة واللوازم الطبية، وتطوير المختبر المركزي لتحليل الأدوية، وتحديث التشريعات والأنظمة الصيدلانية، والعمل مع منظمة الصحة العالمية لتطبيق متطلبات الأداة المعيارية العالمية (GBT)؛ بما يسهم في رفع مستوى النضج الرقابي وتحسين كفاءة وفاعلية النظام الرقابي الوطني." },
+    U:{ n:"مشروع تنمية الإيرادات الصحية", loc:"مركزي", d:"يهدف المشروع إلى تحليل مصادر إيرادات القطاع الصحي وتكاليفها، وتقييم الأثر الاقتصادي للرسوم الحالية والمقترحة، وتطوير هيكل رسوم عادل ومستدام يحقق التوازن بين استرداد التكلفة والاستدامة المالية والعدالة والقدرة على تحمل التكلفة." },
+    V:{ n:"مشروع احتساب معدل نمو قطاع الصحة بالأسعار الثابتة", loc:"مركزي", d:"مشروع يهدف إلى قياس النمو الحقيقي لقطاع الصحة بالأسعار الثابتة، وتحديد مساهمته في الناتج المحلي الإجمالي الاسمي والحقيقي كنسبة من إجمالي الاقتصاد، بما يعكس التطور الفعلي للقطاع ودوره الاقتصادي." },
+  };
+  // [الرمز، الأولوية، رقم البرنامج، اسم البرنامج، المستهدف (المؤشر)، الوحدة، خط الأساس، المستهدف 2027، المشروع، ملاحظة]
+  const P21 = "برنامج التغطية الصحية الشاملة";
+  const R = [
+    ["2-1-1","hl","2-1",P21,"عدد سنوات الحياة الصحية المتوقعة عند الولادة","عدد","63.02","66.56","A"],
+    ["2-1-2","hl","2-1",P21,"نسبة السكان المستفيدين من جميع اللقاحات الواردة في البرنامج الوطني","نسبة","99%","99%","B"],
+    ["2-1-3","hl","2-1",P21,"معدل انتشار الهزال لدى الأطفال دون الخامسة","نسبة","9.30%","8.8%","C"],
+    ["2-1-4","hl","2-1",P21,"معدل انتشار الوزن الزائد والسمنة بالنسبة للطول عند الأطفال دون الخامسة","نسبة","4.90%","5%","C"],
+    ["2-1-5","hl","2-1",P21,"معدل انتشار مرض السكري في الفئة العمرية (أكبر من 18 سنة)","نسبة","13.40%","16%","A"],
+    ["2-1-6","hl","2-1",P21,"معدل الوفيات الناجمة عن مرض السكري في الفئة العمرية (30–70 سنة) لكل 100,000 من السكان العمانيين","عدد","7.9","4.59","D"],
+    ["2-1-7","hl","2-1",P21,"معدل الوفيات الناجمة عن مرض السرطان في الفئة العمرية (30–70 سنة) لكل 100,000 من السكان العمانيين","عدد","33.9","27.78","E"],
+    ["2-1-8","hl","2-1",P21,"معدل الوفيات الناجمة عن أمراض القلب والأوعية الدموية (وتتضمن ضغط الدم) في الفئة العمرية (30–70 سنة) لكل 100,000 من السكان العمانيين","عدد","107.1","78.53","A"],
+    ["2-1-9","hl","2-1",P21,"معدل انتشار النشاط البدني غير الكافي في الفئة العمرية (أكبر من 18 سنة)","نسبة","28.00%","37.0%","A"],
+    ["2-1-11","hl","2-1",P21,"نسبة المرضى الجدد الذين ينتظرون أربعة أسابيع وأكثر للحصول على موعد جديد بالعيادات بالمستشفيات المرجعية بالمحافظات","نسبة","5%","13%","F"],
+    ["2-1-12","hl","2-1",P21,"نسبة المرضى الجدد الذين ينتظرون أكثر من أربعة أسابيع للحصول على موعد جديد بالعيادات بالمستشفيات الوطنية","نسبة","7%","26%","F"],
+    ["2-1-13","hl","2-1",P21,"نسبة المرضى الذين ينتظرون أقل من 18 أسبوعًا لإجراء عملية جراحية غير طارئة","نسبة","78%","82.8%","F"],
+    ["2-1-14","hl","2-1",P21,"معدل وفيات الأطفال دون الخامسة لكل ألف مولود حي","عدد","9.8","9.62","C"],
+    ["2-1-15","hl","2-1",P21,"معدل وفيات الأطفال دون السنة لكل ألف مولود حي","عدد","7.8","821.00%","C","القيمة وردت هكذا في ملف الوزارة (خطأ واضح) وتحتاج تصحيحًا من المصدر"],
+    ["2-1-16","hl","2-1",P21,"معدل وفيات الأمهات لكل 100,000 مولود حي","عدد","11.5","14.5","G"],
+    ["2-1-17","hl","2-1",P21,"معدل المراكز/المجمعات الصحية لكل 30 ألف نسمة من السكان","عدد","2.2","1.64","H"],
+    ["2-1-18","gv","2-1","برنامج التغطية الصحية الشاملة اللامركزية في الخدمات","نسبة الحالات المحولة للعلاج إلى المستشفيات المرجعية بمحافظة مسقط من إجمالي العلاجات في مستشفيات المحافظة","نسبة","3%","3%","F"],
+    ["2-4-1","lb","2-4","برنامج تنمية الموارد البشرية","نسبة المشتغلين العمانيين من إجمالي المشتغلين في القطاع الصحي","نسبة","55%","57%","I"],
+    ["2-4-2","lb","2-4","برنامج تنمية الموارد البشرية","نسبة الأطباء العمانيين من إجمالي الأطباء في القطاع الصحي","نسبة","36%","37%","I"],
+    ["2-4-3","lb","2-4","برنامج تنمية الموارد البشرية","نسبة أطباء الأسنان العمانيين من إجمالي أطباء الأسنان في القطاع الصحي","نسبة","38%","45%","I"],
+    ["2-4-4","lb","2-4","برنامج تنمية الموارد البشرية","نسبة المشتغلين العمانيين (الفئات الطبية المساعدة) من إجمالي المشتغلين بهذه الوظائف في القطاع الصحي","نسبة","47%","57%","I"],
+    ["2-4-5","lb","2-4","برنامج تنمية الموارد البشرية","نسبة الصيادلة العمانيين من إجمالي الصيادلة في القطاع الصحي","نسبة","36%","39%","I"],
+    ["2-2-1","gov","2-2","برنامج حوكمة وإعادة هيكلة قطاع الصحة","نسبة المؤسسات الصحية التي تم اعتمادها من النظام الوطني للاعتماد","نسبة","6%","10.8%","J"],
+    ["2-2-2","gov","2-2","برنامج حوكمة وإعادة هيكلة قطاع الصحة","نسبة رضا المستفيدين عن الخدمات المقدمة من الوزارة","نسبة","81%","83%","K"],
+    ["2-2-3","gov","2-2","برنامج حوكمة وإعادة هيكلة قطاع الصحة","معدل رضا المجتمع عن خدمات الرعاية الصحية","نسبة","73%","80%","K"],
+    ["2-2-4","gov","2-2","برنامج حوكمة وإعادة هيكلة قطاع الصحة","نسبة التقسيمات الإدارية المطبقة لنظام إدارة الجودة","نسبة","64%","87%","L"],
+    ["2-6-1","gov","2-6","برنامج التحول الرقمي","عدد تطبيقات تقنيات الذكاء الاصطناعي المستخدمة في القطاع الصحي (تراكمي)","عدد","3","3","M"],
+    ["2-6-2","gov","2-6","برنامج التحول الرقمي","نسبة المؤسسات التي تم تفعيل العيادة الافتراضية بها","نسبة","100%","100%","N"],
+    ["2-6-3","gov","2-6","برنامج التحول الرقمي","نسبة الخدمات المرقمنة من إجمالي الخدمات المقدمة","نسبة","100%","100%","O"],
+    ["2-6-4","gov","2-6","برنامج التحول الرقمي","رفع نسبة تطبيق الملف الصحي الموحد (لمؤسسات وزارة الصحة)","نسبة","100%","100%","P"],
+    ["2-6-5","gov","2-6","برنامج التحول الرقمي","نسبة تغطية المؤسسات الصحية الحكومية بنظام وطني للمعلومات الصحية","نسبة","59%","55%","P"],
+    ["2-3-1","pv","2-3","برنامج منظومة التخطيط والتمويل","نسبة النمو في الاستثمار الخاص في القطاع الصحي","نسبة","1%","1%","Q"],
+    ["2-3-2","pv","2-3","برنامج منظومة التخطيط والتمويل","عدد المشاريع المنفذة بالتعاون مع القطاع الخاص (تراكمي)","عدد","3","3","R"],
+    ["2-3-3","pv","2-3","برنامج منظومة التخطيط والتمويل","نسبة الالتزام بتنفيذ المشاريع التنموية المعتمدة من خطة التنفيذ السنوية","نسبة","92%","91%","S"],
+    ["2-5-1","pv","2-5","برنامج استدامة توفر المنتجات والمعدات الطبية والصيدلانية","عدد الشركات ومصانع الأدوية والمستلزمات الطبية المرخصة محليًا (تراكمي)","عدد","21","25","T"],
+    ["2-3-4","ec","2-3","برنامج منظومة التخطيط والتمويل","نسبة النمو في الإيرادات في القطاع الصحي","نسبة","1%","1%","U"],
+    ["2-3-5","ec","2-3","برنامج منظومة التخطيط والتمويل","معدل نمو قطاع الصحة بالأسعار الثابتة (%)","نسبة","5%","3%","V"],
+  ];
+  const IND = R.map(r=> ({ code:r[0], pri:r[1], pcode:r[2], prog:r[3], name:r[4], unit:r[5], base:r[6], target:r[7], prj:r[8], flag:r[9]||"" }));
+  return { PRI, PRJ, IND, start:"يناير 2027", source:"الخطة السنوية 2027 — وزارة الصحة" };
+})();
+const MOH_UI = { pri:"", view:"ind", q:"", open:{} };
+function mohNum(v){ const n = parseFloat(String(v).replace(/[^\d.\-]/g,"")); return isNaN(n) ? null : n; }
+function mohDelta(i){
+  if(i.flag && /تصحيح/.test(i.flag)) return "";
+  const a = mohNum(i.base), b = mohNum(i.target); if(a==null || b==null) return "";
+  const d = Math.round((b - a) * 100) / 100, pct = String(i.target).includes("%");
+  if(d===0) return `<span class="mh-dl eq" title="المستهدف يساوي خط الأساس">＝ ثبات</span>`;
+  return `<span class="mh-dl ${d>0?"up":"dn"}" title="الفرق بين المستهدف وخط الأساس">${d>0?"▲":"▼"} ${Math.abs(d)}${pct ? " نقطة" : ""}</span>`;
+}
+function mohIndRow(i, showPrj){
+  const P = MOH27.PRI[i.pri], prj = MOH27.PRJ[i.prj], k = i.code;
+  return `<div class="mh-ind" style="--pc:${P.c};">
+    <div class="mh-ic"><span class="mh-code">${k}</span></div>
+    <div class="mh-in"><b>${escapeHtml(i.name)}</b>${showPrj ? `<button type="button" class="mh-pchip" data-mh-prj="${i.prj}|${k}">📁 ${escapeHtml(prj.n)} <i>${MOH_UI.open[i.prj + "|" + k] ? "▴" : "▾"}</i></button>` : ""}
+      ${i.flag ? `<div class="mh-flag">⚠️ ${escapeHtml(i.flag)}</div>` : ""}</div>
+    <div class="mh-vals"><div class="mh-v"><small>خط الأساس</small><b>${escapeHtml(i.base)}</b></div><div class="mh-arr">←</div><div class="mh-v tg"><small>المستهدف 2027</small><b>${escapeHtml(i.target)}${i.flag ? " ⚠️" : ""}</b></div></div>
+    <div class="mh-meta"><span class="mh-unit">${escapeHtml(i.unit)}</span>${mohDelta(i)}</div>
+    ${showPrj && MOH_UI.open[i.prj + "|" + k] ? `<div class="mh-prjbox">${mohPrjBody(i.prj)}</div>` : ""}
+  </div>`;
+}
+function mohPrjBody(id){
+  const p = MOH27.PRJ[id];
+  return `<p>${escapeHtml(p.d)}</p>${p.pts ? `<ul>${p.pts.map(x=> `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}<div class="mh-tags"><span>📍 ${escapeHtml(p.loc)}</span><span>🗓️ يبدأ ${MOH27.start}</span></div>`;
+}
+function mohMatch(i){
+  if(MOH_UI.pri && i.pri!==MOH_UI.pri) return false;
+  const q = MOH_UI.q.trim(); if(!q) return true;
+  const p = MOH27.PRJ[i.prj];
+  return [i.code, i.name, i.prog, p.n, p.d, MOH27.PRI[i.pri].n].join(" ").includes(q);
+}
+function renderMoh27(){
+  const box = document.getElementById("refMohView"); if(!box) return;
+  const { PRI, PRJ, IND } = MOH27;
+  const list = IND.filter(mohMatch);
+  const progs = new Set(IND.map(i=> i.pcode)), prjs = Object.keys(PRJ);
+  const loc = k=> prjs.filter(id=> PRJ[id].loc===k).length;
+  const cnt = k=> IND.filter(i=> i.pri===k).length;
+  let body = "";
+  if(MOH_UI.view==="ind"){
+    Object.keys(PRI).forEach(pk=>{
+      const items = list.filter(i=> i.pri===pk); if(!items.length) return;
+      const P = PRI[pk], byProg = {};
+      items.forEach(i=> (byProg[i.pcode + "|" + i.prog] = byProg[i.pcode + "|" + i.prog] || []).push(i));
+      body += `<section class="mh-pri" style="--pc:${P.c};--pb:${P.bg};"><h3><span class="mh-pi">${P.ico}</span>أولوية «${escapeHtml(P.n)}» <small>رؤية عُمان 2040 • ${items.length} مستهدفًا</small></h3>
+        ${Object.entries(byProg).map(([key, arr])=>{ const [pc, pn] = key.split("|"); return `<div class="mh-prog"><div class="mh-ph"><span class="mh-pno">${pc}</span><b>${escapeHtml(pn)}</b><small>${arr.length} مستهدفات • ${new Set(arr.map(i=> i.prj)).size} مشاريع</small></div>${arr.map(i=> mohIndRow(i, true)).join("")}</div>`; }).join("")}</section>`;
+    });
+  }else{
+    const ids = prjs.filter(id=> list.some(i=> i.prj===id));
+    body = `<div class="mh-prjs">${ids.map(id=>{ const p = PRJ[id], inds = list.filter(i=> i.prj===id), P = PRI[inds[0].pri];
+      return `<article class="mh-card" style="--pc:${P.c};--pb:${P.bg};"><div class="mh-ch"><span class="mh-cp">${P.ico} ${escapeHtml(P.n)}</span><span class="mh-cl">${p.loc==="مركزي" ? "🏢" : "🗺️"} ${escapeHtml(p.loc)}</span></div>
+        <h4>${escapeHtml(p.n)}</h4><div class="mh-cprog">${escapeHtml(inds[0].pcode)} • ${escapeHtml(inds[0].prog)}</div>
+        <p>${escapeHtml(p.d)}</p>${p.pts ? `<ul>${p.pts.map(x=> `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
+        <div class="mh-cinds"><div class="mh-cih">🎯 المستهدفات المرتبطة (${inds.length})</div>${inds.map(i=> mohIndRow(i, false)).join("")}</div>
+        <div class="mh-tags"><span>🗓️ يبدأ ${MOH27.start}</span></div></article>`; }).join("")}</div>`;
+  }
+  box.innerHTML = `<div class="mh-hero"><div class="mh-ht"><div class="mh-kick">وزارة الصحة • سلطنة عُمان</div><h2>الخطة السنوية 2027</h2><p>المشاريع والمبادرات ومستهدفات البرامج الوطنية وفق أولويات رؤية عُمان 2040 — مرجع للاطلاع عند إعداد أهداف الدوائر والأقسام ومواءمتها.</p></div>
+      <div class="mh-stats"><div><b>${Object.keys(PRI).length}</b><span>أولويات وطنية</span></div><div><b>${progs.size}</b><span>برامج</span></div><div><b>${IND.length}</b><span>مستهدفًا</span></div><div><b>${prjs.length}</b><span>مشروعًا ومبادرة</span></div><div><b>${loc("جميع المحافظات")}</b><span>تشمل جميع المحافظات</span></div></div></div>
+    <div class="mh-pris"><button type="button" class="mh-pc ${!MOH_UI.pri ? "on" : ""}" data-mh-pri="" style="--pc:#133D64;--pb:#EAF1F8;">الكل <b>${IND.length}</b></button>${Object.entries(PRI).map(([k,P])=> `<button type="button" class="mh-pc ${MOH_UI.pri===k ? "on" : ""}" data-mh-pri="${k}" style="--pc:${P.c};--pb:${P.bg};">${P.ico} ${escapeHtml(P.n)} <b>${cnt(k)}</b></button>`).join("")}</div>
+    <div class="mh-tools"><input type="search" id="mhQ" class="org-search" placeholder="🔍 ابحث في المستهدفات والمشاريع والبرامج" value="${escapeAttr(MOH_UI.q)}" style="flex:1 1 260px;">
+      <div class="ind-views" style="margin:0;"><button type="button" class="ind-view ${MOH_UI.view==="ind" ? "active" : ""}" data-mh-view="ind">🎯 المستهدفات حسب البرامج</button><button type="button" class="ind-view ${MOH_UI.view==="prj" ? "active" : ""}" data-mh-view="prj">📁 المشاريع والمبادرات</button></div></div>
+    ${list.length ? body : `<div class="empty-note">لا توجد نتائج مطابقة.</div>`}
+    <div class="note-meta mh-src">المصدر: ${MOH27.source}. خط الأساس والمستهدف كما وردا في ملف الوزارة؛ القيمة المعلّمة بـ⚠️ وردت خاطئة في الملف وتحتاج تصحيحًا من المصدر. ▲▼ تبيّن اتجاه التغيير فقط وليس الحكم عليه.</div>`;
+  box.querySelectorAll("[data-mh-pri]").forEach(b=> b.onclick = ()=>{ MOH_UI.pri = b.dataset.mhPri; renderMoh27(); });
+  box.querySelectorAll("[data-mh-view]").forEach(b=> b.onclick = ()=>{ MOH_UI.view = b.dataset.mhView; renderMoh27(); });
+  box.querySelectorAll("[data-mh-prj]").forEach(b=> b.onclick = ()=>{ const k = b.dataset.mhPrj; MOH_UI.open[k] = !MOH_UI.open[k]; renderMoh27(); });
+  const q = box.querySelector("#mhQ"); q.oninput = ()=>{ MOH_UI.q = q.value; const pos = q.selectionStart; renderMoh27(); const n = document.getElementById("mhQ"); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} };
+}
+// إشعار لكل مستخدم عند الدخول حتى يطّلع عليه أو يغلقه
+const MOH27_NOTICE_KEY = "masar_notice_moh27";
+let MOH27_NOTICE_SESSION = false;
+function moh27UserKey(){ return MOH27_NOTICE_KEY + "_" + (currentProjectManagerId || currentManager || (currentDG ? "dg" : "admin")); }
+function moh27OpenTab(){
+  const t = document.getElementById("mhNotice"); if(t) t.remove();
+  try{ localStorage.setItem(moh27UserKey(), "1"); }catch(e){}
+  shellGoKey("ref") || openRefScreen();
+  setTimeout(()=>{ showRefTab("refTabMoh"); window.scrollTo({ top:0, behavior:"smooth" }); }, 60);
+}
+function moh27Notice(){
+  if(MOH27_NOTICE_SESSION) return; MOH27_NOTICE_SESSION = true;
+  try{ if(localStorage.getItem(moh27UserKey())) return; }catch(e){}
+  const t = document.createElement("div"); t.id = "mhNotice"; t.className = "mh-notice"; t.setAttribute("role","button"); t.tabIndex = 0;
+  t.innerHTML = `<span class="mh-nic">🏛️</span><span class="mh-nt"><b>جديد في مرجع الأولويات</b>تمت إضافة الخطة السنوية لوزارة الصحة للعام 2027 — اضغط للاطلاع</span><span class="mh-ngo">فتح ←</span><button type="button" class="mh-nx" aria-label="إغلاق">✕</button>`;
+  document.body.appendChild(t);
+  t.onclick = e=>{ if(e.target.closest(".mh-nx")){ e.stopPropagation(); t.remove(); try{ localStorage.setItem(moh27UserKey(), "1"); }catch(err){} return; } moh27OpenTab(); };
+  t.onkeydown = e=>{ if(e.key==="Enter") moh27OpenTab(); };
+}
+
+const REF_TABS = [["refTabMoh","refMohView"],["refTabPlan","refPlanView"],["refTabInd","refIndView"],["refTabIbra","refIbraView"],["refTabPx","refPxView"],["refTabPrio","refPrioView"]];
 function showRefTab(tabId){
   REF_TABS.forEach(([t,v])=>{ document.getElementById(t).classList.toggle("active", t===tabId); document.getElementById(v).classList.toggle("hidden", t!==tabId); });
   if(tabId==="refTabInd"){ initHealthInd(); renderHealthInd(); }
   if(tabId==="refTabPrio") renderPriorities();
   if(tabId==="refTabIbra") renderIbra();
   if(tabId==="refTabPx") renderPx();
+  if(tabId==="refTabMoh") renderMoh27();
 }
 REF_TABS.forEach(([t])=> document.getElementById(t).onclick = ()=> showRefTab(t));
 
