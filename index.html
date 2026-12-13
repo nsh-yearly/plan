@@ -837,6 +837,23 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .spc-g{color:#133D64;font-size:14.5px;line-height:1.6;} .spc-vals{display:flex;align-items:center;gap:12px;} .spc-vals div{display:flex;flex-direction:column;gap:2px;} .spc-vals small{color:#6A7A8C;font-size:12px;} .spc-vals span{font-weight:700;color:#33475B;font-size:13px;}
 .spc-krs{background:#F6F9FC;border-radius:10px;padding:6px 10px;} .spc-krs div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px dashed #E1E8EF;} .spc-krs div:last-child{border-bottom:0;}
 .orx-pc{display:flex;align-items:center;gap:6px;justify-content:center;}
+.oc-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px;} .oc-kpis div{background:#fff;border:1px solid #E3EAF1;border-radius:14px;padding:10px 14px;} .oc-kpis b{display:block;font-size:24px;color:#133D64;} .oc-kpis span{font-size:12.5px;color:#566476;} .oc-kpis .bad b{color:#B3202E;}
+.oc-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;} .oc-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.oc-btns button{font-family:inherit;background:#fff;border:1px solid #D5DFE9;border-radius:10px;padding:7px 11px;font-weight:700;font-size:13px;color:#33475B;cursor:pointer;} .oc-btns button:hover{background:#F1F6FB;} .oc-btns button.pri{background:#133D64;color:#fff;border-color:#133D64;}
+.oc-perf{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#33475B;background:#fff;border:1px solid #D5DFE9;border-radius:10px;padding:6px 10px;cursor:pointer;}
+.oc-wrap{position:relative;display:flex;gap:12px;align-items:stretch;}
+.oc-vp{flex:1;min-width:0;overflow:auto;max-height:calc(100vh - 230px);min-height:420px;background:radial-gradient(circle at 1px 1px,#DCE5EE 1px,transparent 0) 0 0/22px 22px,#F8FAFC;border:1px solid #E3EAF1;border-radius:16px;padding:18px 12px;}
+.oc-zoom{position:relative;margin:0 auto;} .oc-zoom > .oc-canvas{position:absolute;top:0;right:0;transform-origin:top right;}
+.oc-side{width:0;overflow:hidden;transition:width .2s;flex:none;} .oc-side.on{width:330px;overflow:auto;max-height:calc(100vh - 110px);position:sticky;top:70px;align-self:flex-start;background:#fff;border:1px solid #E3EAF1;border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px rgba(13,43,71,.08);}
+.oc-x{position:absolute;inset-inline-end:10px;top:10px;background:#F1F5F9;border:0;border-radius:8px;width:28px;height:28px;cursor:pointer;}
+.oc-st{font-size:17px;font-weight:800;color:#133D64;margin:0 0 10px;padding-inline-end:30px;line-height:1.5;}
+.oc-kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #E3EAF1;font-size:13px;} .oc-kv span{color:#6A7A8C;} .oc-kv b{color:#1B2B3C;text-align:end;} .oc-kv.col{flex-direction:column;} .oc-kv.col b{text-align:start;font-weight:700;} .oc-kv small{color:#8593A3;font-weight:600;}
+.oc-sm{background:#F6F9FC;border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;} .oc-sm span{color:#566476;font-size:13px;font-weight:700;} .oc-sm b{font-size:24px;} .oc-sm small{flex-basis:100%;color:#7A8899;font-size:12px;}
+.oc-sl{display:flex;flex-direction:column;gap:5px;margin:8px 0 12px;max-height:300px;overflow:auto;}
+.oc-li{font-family:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E3EAF1;border-radius:10px;padding:6px 10px;cursor:pointer;text-align:start;font-size:13px;color:#1B2B3C;} .oc-li:hover{background:#F1F6FB;} .oc-li small{color:#7A8899;font-size:11.5px;} .oc-li .oc-pill{--c:#566476;}
+.oc-sb{display:block;width:100%;font-family:inherit;margin-top:6px;background:#F1F5F9;border:1px solid #DCE5EE;border-radius:10px;padding:8px;font-weight:800;font-size:13px;color:#133D64;cursor:pointer;} .oc-sb.pri{background:#133D64;color:#fff;border-color:#133D64;}
+.oc-tk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;} .oc-tk div{background:#F6F9FC;border-radius:10px;text-align:center;padding:6px;} .oc-tk b{display:block;font-size:20px;color:#133D64;} .oc-tk span{font-size:12px;color:#566476;}
+@media (max-width:900px){ .oc-kpis{grid-template-columns:repeat(3,1fr);} .oc-wrap{flex-direction:column;} .oc-side.on{width:auto;max-height:none;min-height:0;} .oc-vp{height:62vh;} }
 .dgfx{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,154,78,.28),rgba(10,30,20,.7) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:dgfxBg .35s ease-out both;cursor:pointer;}
 .dgfx.out{animation:dgfxOut .5s ease-in forwards;}
 .dgfx-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;}
@@ -2636,6 +2653,7 @@ tr.rejected-row td{background:#FDF6F6;}
 
 <!-- ===================== صفحة الدائرة ===================== -->
 <div id="perfBoardScreen" class="hidden"><div class="dash-wrap" id="perfBoardBox"></div></div>
+<div id="orgChartScreen" class="hidden"><div class="dash-wrap oc-dash" id="orgChartBox"></div></div>
 <div id="secGoalsScreen" class="hidden"><div class="dash-wrap" id="secGoalsBox"></div></div>
 <div id="okrReportScreen" class="hidden"><div class="dash-wrap" id="okrReportBox"></div></div>
 <div id="okrAdminScreen" class="hidden"><div class="dash-wrap" id="okrAdminBox"></div></div>
@@ -6720,7 +6738,7 @@ function toggleCountdownCustomFields(){
 const ADMIN_CLUSTER_SCREENS = ["adminScreen","goalsScreen","yearEndScreen","meetingScreen","passwordsScreen","activityScreen","backupScreen","execSummaryScreen","decisionLogScreen","requestsScreen","weeklyReportScreen","programsAdminScreen","competitionReportScreen","fullMatrixScreen","spiScreen","analyticsScreen","planDocScreen"];
 function showScreen(id){
   if(id === "loginScreen"){ masarAuthSignOut(); MOH27_NOTICE_SESSION = false; const mn = document.getElementById("mhNotice"); if(mn) mn.remove(); } else if(typeof moh27Notice === "function" && !MOH27_NOTICE_SESSION) setTimeout(moh27Notice, 1800); else if(typeof idleTouch === "function"){ IDLE_SAVED = 0; idleTouch(); }
-  ["loginScreen","managerScreen","projectManagerScreen","dgScreen","orgHomeScreen","deptScreen","timelineScreen","yearEndMgrScreen","refScreen","okrAdminScreen","dgMeetScreen","myTasksScreen","calScreen","monScreen","okrReportScreen","secGoalsScreen","perfBoardScreen",...ADMIN_CLUSTER_SCREENS].forEach(s=>{
+  ["loginScreen","managerScreen","projectManagerScreen","dgScreen","orgHomeScreen","deptScreen","timelineScreen","yearEndMgrScreen","refScreen","okrAdminScreen","dgMeetScreen","myTasksScreen","calScreen","monScreen","okrReportScreen","secGoalsScreen","perfBoardScreen","orgChartScreen",...ADMIN_CLUSTER_SCREENS].forEach(s=>{
     document.getElementById(s).classList.toggle("hidden", s!==id);
   });
   document.getElementById("adminPersistentNav").classList.toggle("hidden", !ADMIN_CLUSTER_SCREENS.includes(id));
@@ -15352,6 +15370,7 @@ function shellItems(role){
     if(false) items.splice(1, 0, { key:"dept", ico:"🏢", label:"أهداف الدائرة", act:()=>{ const me = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===currentProjectManagerId)||{}; if(me.deptId) openDeptScreen(me.deptId); else alert("حسابك غير مُسنَد لدائرة بعد."); }, bottom:true });
   }
   items.push({ key:"calendar", ico:"📅", label:"تقويم الخطة", act:()=> openPlanCal() });
+  if(role==="admin" || role==="dg" || role==="manager") items.push({ key:"orgchart", ico:"🗂️", label:"الهيكل التنظيمي", act:()=> openOrgChart() });
   if(role!=="pm" || okrIsEntrantOf((okrMyHeadRec()||{}).sectionId)) items.push({ key:"inputmon", ico:"🔎", label:"متابعة الإدخال", act:()=> openInputMonitor() });
   // رابط مباشر لمنصة رصد (الخطة الخمسية) — صفحة دخولها المستقلة، دون أي ربط بقواعد بياناتها
   { const ri = items.findIndex(it=> it.key==="ref"); items.splice(ri>=0 ? ri+1 : items.length, 0, { key:"rasd", ico:"↗️", label:"منصة رصد — الخطة الخمسية", act:()=> window.open(RASD_URL, "_blank", "noopener"), noActive:true }); }
@@ -15364,7 +15383,7 @@ const SHELL_HUBS = {
   manager: [
     { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["goals","حسب الاتجاهات"],["okrreport","تقرير الخطة"]] },
     { key:"hub_goals",  ico:"🎯", label:"الأهداف",          short:"الأهداف", members:[["input","أهداف الدائرة"],["secgoals","أهداف الأقسام"],["calendar","تقويم الخطة"]] },
-    { key:"hub_follow", ico:"📋", label:"المتابعة",         short:"المتابعة", members:[["comms","الملاحظات والتحديات"],["ref","مرجع الأولويات"]] }
+    { key:"hub_follow", ico:"📋", label:"المتابعة",         short:"المتابعة", members:[["comms","الملاحظات والتحديات"],["ref","مرجع الأولويات"],["orgchart","الهيكل التنظيمي"]] }
   ],
   pm: [
     { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["okrreport","تقرير الخطة"]] },
@@ -15374,10 +15393,10 @@ const SHELL_HUBS = {
     { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير",  short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["okrreport","تقرير الخطة"]] },
     { key:"hub_goals",  ico:"🎯", label:"الأهداف والاعتماد", short:"الأهداف", members:[["okrreview","اعتماد أهداف الدوائر"],["goals","تحقق الأهداف"],["calendar","تقويم الخطة"]] },
     { key:"hub_follow", ico:"📋", label:"المتابعة",          short:"المتابعة", members:[["decisions","الملاحظات والقرارات"],["requests","طلبات المدراء"],["ref","مرجع الأولويات"]] },
-    { key:"hub_admin",  ico:"⚙️", label:"الإدارة",           short:"الإدارة", members:[["structure","الهيكل والحسابات"],["passwords","كلمات المرور"],["activity","سجل النشاط"],["backup","الحماية والنسخ الاحتياطي"]] }
+    { key:"hub_admin",  ico:"⚙️", label:"الإدارة",           short:"الإدارة", members:[["orgchart","🗂️ الهيكل التنظيمي"],["structure","الهيكل والحسابات"],["passwords","كلمات المرور"],["activity","سجل النشاط"],["backup","الحماية والنسخ الاحتياطي"]] }
   ],
   dg: [
-    { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء", members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["goals","تحقق الأهداف"],["okrreport","تقرير الخطة"],["calendar","تقويم الخطة"]] }
+    { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء", members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["goals","تحقق الأهداف"],["okrreport","تقرير الخطة"],["calendar","تقويم الخطة"],["orgchart","الهيكل التنظيمي"]] }
   ]
 };
 let SHELL_ITEMS = [];
@@ -15475,7 +15494,7 @@ function shellKeyForScreen(id){
   const role = currentRole();
   const map = { orgHomeScreen:"home", deptScreen: role==="manager" ? "dept" : "home", timelineScreen:"timeline", goalsScreen:"goals", adminScreen:"projects",
     meetingScreen:"meeting", weeklyReportScreen:"weekly", competitionReportScreen:"competition", fullMatrixScreen:"matrix", spiScreen:"spi", planDocScreen:"plandoc",
-    analyticsScreen:"analytics", refScreen:"ref", okrAdminScreen:"okrreview", dgMeetScreen:"dgmeet", myTasksScreen:"mytasks", calScreen:"calendar", monScreen:"inputmon", okrReportScreen:"okrreport", secGoalsScreen:"secgoals", perfBoardScreen:"board", yearEndScreen:"yearend", yearEndMgrScreen:"yearend", decisionLogScreen:"decisions", requestsScreen:"requests", programsAdminScreen:"structure", passwordsScreen:"passwords", activityScreen:"activity", backupScreen:"backup" };
+    analyticsScreen:"analytics", refScreen:"ref", okrAdminScreen:"okrreview", dgMeetScreen:"dgmeet", myTasksScreen:"mytasks", calScreen:"calendar", monScreen:"inputmon", okrReportScreen:"okrreport", secGoalsScreen:"secgoals", perfBoardScreen:"board", orgChartScreen:"orgchart", yearEndScreen:"yearend", yearEndMgrScreen:"yearend", decisionLogScreen:"decisions", requestsScreen:"requests", programsAdminScreen:"structure", passwordsScreen:"passwords", activityScreen:"activity", backupScreen:"backup" };
   return map[id] || null;
 }
 function shellItemHTML(it, light){
@@ -20304,6 +20323,268 @@ function boardKrCards(goals){
   return boardCards(goals.flatMap(p=> okrKRs(p).map(k=>({ title:k.name, sub:`${okrGoalLabel(p)} • ${KR_TYPES[k.type]||""} • المتحقق ${escapeHtml(okrFmtVal(k,k.actual))} من ${escapeHtml(okrFmtVal(k,k.expected))}`, pct: krAch(k).pct }))));
 }
 function openPerfBoard(){ showScreen("perfBoardScreen"); renderPerfBoard(); }
+
+/* ==================== 🗂️ الهيكل التنظيمي (مخطط هرمي تفاعلي) — للتخطيط والمدير العام ومدير الدائرة ==================== */
+const OC_UI = { closed:{}, z:1, q:"", perf:true, sel:null };
+const OC_COLORS = ["#1F6FB2","#2F9AA3","#7A4FB5","#C9792C","#2E8B57","#B5473F","#4A62C9","#A0527D","#3F8F8B","#8A6D1F","#2C7A9E","#9B3D5A","#5C7F2E","#6B5BB0","#B06A2C"];
+function ocColor(i){ return OC_COLORS[i % OC_COLORS.length]; }
+function ocYear(){ if(OKR_UI.year==null) OKR_UI.year = defaultPlanYear(); return OKR_UI.year || defaultPlanYear(); }
+function ocPct(m){ return m && m.eligible && !m.noData ? m.actual : null; }
+function ocDeptM(id, y){ return okrAggregate(okrDeptGoals(id, y).map(okrGoalMetrics)); }
+function ocSecM(id, y){ return okrAggregate(okrSecGoals(id, y).filter(p=> !p._shared).map(okrGoalMetrics)); }
+function ocStaffOfSec(sid){ return ALL_PROJECT_MANAGERS.filter(m=> pmUnits(m).some(u=> u.sectionId===sid)); }
+function ocStaffOfDeptOnly(did){ return ALL_PROJECT_MANAGERS.filter(m=> pmUnits(m).some(u=> u.deptId===did && !u.sectionId)); }
+function ocStaffOfDept(did){ return ALL_PROJECT_MANAGERS.filter(m=> pmUnits(m).some(u=> u.deptId===did)); }
+function ocHeadsOf(sid){ return ALL_PROJECT_MANAGERS.filter(m=> m.role==="head" && m.sectionId===sid); }
+function ocDepts(){ const r = currentRole(); if(r==="manager"){ const d = deptOfManager(currentManager); return DEPARTMENTS.filter(x=> x.id===d); } return DEPARTMENTS.slice(); }
+function ocPill(v){ return OC_UI.perf && v!=null ? `<span class="oc-pill" style="--c:${boardColor(v)}" title="نسبة الإنجاز لخطة ${ocYear()}">${v==null ? "—" : v + "%"}</span>` : ""; }
+function ocMatch(name){ const q = OC_UI.q.trim(); return q && String(name||"").includes(q); }
+function ocPersonChip(m, sid){
+  const extra = sid && m.sectionId!==sid, hit = ocMatch(m.name) || (OC_UI.q.trim() && String(m.employeeId)===OC_UI.q.trim());
+  return `<button type="button" class="oc-emp${m.role==="head" && !extra ? " head" : ""}${hit ? " hit" : ""}" data-oc-p="${escapeAttr(m.employeeId)}" title="${escapeAttr(m.name + (m.jobTitle ? " — " + m.jobTitle : "") + (extra ? " • يعمل أيضًا في هذا القسم" : ""))}">${m.role==="head" && !extra ? "⭐ " : "• "}${escapeHtml(m.name)}${extra ? " 🔗" : ""}</button>`;
+}
+function ocSecCard(x, col, y){
+  const heads = ocHeadsOf(x.id), staff = ocStaffOfSec(x.id).filter(m=> !heads.includes(m)), v = ocPct(ocSecM(x.id, y));
+  const hit = ocMatch(x.name);
+  return `<div class="oc-node oc-sec${OC_UI.sel==="s:" + x.id ? " sel" : ""}${hit ? " hit" : ""}" style="--c:${col}" data-oc-s="${x.id}">
+    <div class="oc-sh"><b>${escapeHtml(x.name)}</b>${ocPill(v)}</div>
+    ${heads.length ? heads.map(m=> ocPersonChip(m, x.id)).join("") : `<span class="oc-warn">⚠️ لا يوجد رئيس قسم</span>`}
+    ${staff.map(m=> ocPersonChip(m, x.id)).join("")}
+    ${!heads.length && !staff.length ? `<span class="oc-warn">⚠️ بلا موظفين</span>` : ""}
+  </div>`;
+}
+function ocOpen(id){ return !OC_UI.closed[id]; }
+function ocDeptCol(d, y, forPrint){
+  const i = DEPARTMENTS.indexOf(d), col = ocColor(i), secs = sectionsOfDept(d.id), mgr = managerOfDept(d.id);
+  const open = forPrint==="all" ? true : ocOpen(d.id), v = ocPct(ocDeptM(d.id, y)), staffN = ocStaffOfDept(d.id).length, deptOnly = ocStaffOfDeptOnly(d.id);
+  const hit = ocMatch(d.name) || ocMatch(mgr);
+  return `<div class="oc-col" style="--c:${col}" data-col="${d.id}">
+    <div class="oc-node oc-dept${OC_UI.sel==="d:" + d.id ? " sel" : ""}${hit ? " hit" : ""}" data-oc-d="${d.id}">
+      <b>${escapeHtml(d.name)}</b>
+      <div class="oc-mgr">${mgr ? escapeHtml(mgr) : `⚠️ لا يوجد مدير`}</div>
+      <div class="oc-cnt">${secs.length} ${secs.length===1 ? "قسم" : "أقسام"} • ${staffN} ${staffN===1 ? "موظف" : "موظفين"}${OC_UI.perf && v!=null ? ` • <span class="oc-dp">الإنجاز ${v}%</span>` : ""}</div>
+      ${deptOnly.length ? `<div class="oc-dstaff">${deptOnly.map(m=> ocPersonChip(m, "")).join("")}</div>` : ""}
+      ${secs.length && !forPrint ? `<button type="button" class="oc-tg" data-oc-tg="${d.id}" title="${open ? "طيّ الأقسام" : "عرض الأقسام"}" aria-expanded="${open}">${open ? "−" : "+"}</button>` : ""}
+    </div>
+    ${open && secs.length ? `<div class="oc-subs">${secs.map(x=> ocSecCard(x, col, y)).join("")}</div>` : ""}
+  </div>`;
+}
+function ocTreeHTML(forPrint){
+  const y = ocYear(), depts = ocDepts(), r = currentRole();
+  const ov = ocPct(okrAggregate(DEPARTMENTS.map(d=> ocDeptM(d.id, y))));
+  const per = depts.length <= 6 ? depts.length : Math.ceil(depts.length / Math.ceil(depts.length / 6));
+  const rows = []; for(let k=0; k<depts.length; k+=per) rows.push(depts.slice(k, k+per));
+  const half = Math.ceil(per / 2);
+  const ph = `<div class="oc-col ph"></div>`;
+  const rowHTML = row=>{ if(row.length===1) return `<div class="oc-row single">${ocDeptCol(row[0], y, forPrint)}</div>`;
+    const a = row.slice(0, Math.ceil(row.length/2)), b = row.slice(Math.ceil(row.length/2));
+    const pad = n=> Array(Math.max(0, half - n)).fill(ph).join("");
+    return `<div class="oc-row"><div class="oc-half">${a.map(d=> ocDeptCol(d, y, forPrint)).join("")}${pad(a.length)}</div><div class="oc-lane"></div><div class="oc-half">${pad(b.length)}${b.map(d=> ocDeptCol(d, y, forPrint)).join("")}</div></div>`; };
+  return `<svg class="oc-lines" aria-hidden="true"></svg>
+    <div class="oc-l0"><div class="oc-node oc-top${OC_UI.sel==="top" ? " sel" : ""}" data-oc-top="1"><img src="${MASAR_LOGO_FULL}" alt=""><div><b>${r==="manager" ? "المديرية العامة للخدمات الصحية" : "المدير العام"}</b><span>المديرية العامة للخدمات الصحية بمحافظة شمال الشرقية</span>${r!=="manager" && OC_UI.perf && ov!=null ? `<span class="oc-dp">إنجاز المديرية ${ov}%</span>` : ""}</div></div></div>
+    ${rows.map(rowHTML).join("")}`;
+}
+// رسم خطوط الربط (مرفقية) بين المربعات — تُحسب من مواقع العناصر داخل اللوحة
+function ocDrawLines(cv){
+  const svg = cv.querySelector(".oc-lines"); if(!svg) return;
+  const pos = el=>{ let x = 0, y = 0, e = el; while(e && e!==cv){ x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
+  const W = cv.offsetWidth, H = cv.offsetHeight; svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const top = cv.querySelector(".oc-top"); if(!top) return;
+  const T = pos(top), tx = T.x + T.w/2, R = 10; let paths = "";
+  const line = (d, c, w)=> `<path d="${d}" fill="none" stroke="${c||"#8FA3B8"}" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const rows = [...cv.querySelectorAll(".oc-row")]; let lastBus = null;
+  rows.forEach(row=>{
+    const cols = [...row.querySelectorAll(".oc-col:not(.ph)")]; if(!cols.length) return;
+    const ds = cols.map(c=>{ const p = pos(c.querySelector(".oc-dept")); return { cx: p.x + p.w/2, top: p.y }; });
+    const busY = Math.min(...ds.map(d=> d.top)) - 20;
+    const xs = ds.map(d=> d.cx).concat([tx]); const x1 = Math.min(...xs), x2 = Math.max(...xs);
+    paths += line(`M${x1} ${busY} H${x2}`);
+    ds.forEach(d=> paths += line(`M${d.cx} ${busY} V${d.top}`));
+    lastBus = busY;
+  });
+  if(lastBus!=null) paths = line(`M${tx} ${T.y + T.h} V${lastBus}`) + paths;
+  cv.querySelectorAll(".oc-col").forEach(c=>{
+    const subs = c.querySelectorAll(".oc-sec"); if(!subs.length) return;
+    const dp = pos(c.querySelector(".oc-dept")), cp = pos(c), sx = cp.x + cp.w - 11, col = getComputedStyle(c).getPropertyValue("--c").trim() || "#8FA3B8";
+    let lastY = dp.y + dp.h;
+    subs.forEach(sn=>{ const p = pos(sn), my = p.y + Math.min(22, p.h/2); paths += line(`M${sx} ${my - R} Q${sx} ${my} ${sx - R} ${my} H${p.x + p.w}`, col); lastY = my - R; });
+    paths = line(`M${sx} ${dp.y + dp.h} V${lastY}`, col) + paths;
+  });
+  svg.innerHTML = paths;
+}
+function ocApplyZoom(){
+  const cv = document.getElementById("ocCanvas"), wrap = document.getElementById("ocZoom"); if(!cv || !wrap) return;
+  cv.style.transform = `scale(${OC_UI.z})`; wrap.style.width = Math.ceil(cv.offsetWidth * OC_UI.z) + "px"; wrap.style.height = Math.ceil(cv.offsetHeight * OC_UI.z) + "px";
+}
+function openOrgChart(){ OC_UI.fitOnce = true; OC_UI.q = ""; OC_UI.sel = null; showScreen("orgChartScreen"); renderOrgChart(); }
+function renderOrgChart(){
+  const box = document.getElementById("orgChartBox"); if(!box) return;
+  const y = ocYear(), r = currentRole(), depts = ocDepts();
+  const secN = depts.reduce((t,d)=> t + sectionsOfDept(d.id).length, 0), staff = new Set(depts.flatMap(d=> ocStaffOfDept(d.id).map(m=> m.employeeId))).size;
+  const noHead = depts.flatMap(d=> sectionsOfDept(d.id)).filter(x=> !ocHeadsOf(x.id).length).length, noMgr = depts.filter(d=> !managerOfDept(d.id)).length;
+  const keepScroll = box.querySelector(".oc-vp") ? { l: box.querySelector(".oc-vp").scrollLeft, t: box.querySelector(".oc-vp").scrollTop } : null;
+  box.innerHTML = `<div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🗂️ الهيكل التنظيمي</h1><div class="note-meta" style="font-size:13.5px;">${r==="manager" ? "أقسام دائرتك وموظفوها" : "الدوائر والأقسام والموظفون"} — اضغط على أي دائرة أو قسم أو موظف لعرض تفاصيله</div></div><div>${okrYearTabsHTML(y, "data-oc-year").replace(/<button[^>]*data-oc-year="0"[^>]*>كل السنوات<\/button>/, "")}</div></div>
+    <div class="oc-kpis"><div><b>${depts.length}</b><span>${depts.length===1 ? "دائرة" : "دوائر"}</span></div><div><b>${secN}</b><span>أقسام</span></div><div><b>${staff}</b><span>رؤساء أقسام وموظفون</span></div><div class="${noMgr ? "bad" : ""}"><b>${noMgr}</b><span>دوائر بلا مدير</span></div><div class="${noHead ? "bad" : ""}"><b>${noHead}</b><span>أقسام بلا رئيس</span></div></div>
+    <div class="oc-bar"><input type="search" id="ocQ" class="org-search" placeholder="🔍 ابحث عن موظف أو قسم أو دائرة" value="${escapeAttr(OC_UI.q)}" style="flex:1 1 240px;">
+      <div class="oc-btns"><button type="button" data-oc-act="expand">⊞ توسيع الكل</button><button type="button" data-oc-act="collapse">⊟ طيّ الكل</button><button type="button" data-oc-act="zin" title="تكبير (للعرض على الشاشة)">＋</button><button type="button" data-oc-act="zout" title="تصغير">－</button><button type="button" data-oc-act="fit" title="ملاءمة المخطط لعرض الشاشة">⤢ ملاءمة للشاشة</button>
+      <label class="oc-perf"><input type="checkbox" id="ocPerf" ${OC_UI.perf ? "checked" : ""}> نسب الإنجاز</label><button type="button" class="pri" data-oc-act="print">🖨️ طباعة / PDF</button></div></div>
+    <div class="oc-wrap"><div class="oc-vp" id="ocVp"><div class="oc-zoom" id="ocZoom"><div class="oc-canvas" id="ocCanvas">${ocTreeHTML()}</div></div></div><aside class="oc-side${OC_UI.sel ? " on" : ""}" id="ocSide">${ocSideHTML()}</aside></div>
+    <div class="bd-legend" style="margin-top:10px;"><span>⭐ رئيس القسم</span><span>🔗 يعمل أيضًا في هذا القسم</span>${OC_UI.perf ? `<span><i style="background:#1E7A3D"></i>80% فأكثر</span><span><i style="background:#C9971C"></i>60–79%</span><span><i style="background:#B3202E"></i>أقل من 60%</span><span>— لا أهداف معتمدة بعد</span>` : ""}</div>`;
+  const vp = box.querySelector("#ocVp"), cvs = box.querySelector("#ocCanvas");
+  ocDrawLines(cvs); if(OC_UI.fitOnce){ OC_UI.fitOnce = false; OC_UI.z = Math.max(.35, Math.min(1, +((vp.clientWidth - 24) / cvs.offsetWidth).toFixed(2))); } ocApplyZoom();
+  if(keepScroll){ vp.scrollLeft = keepScroll.l; vp.scrollTop = keepScroll.t; }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(document.getElementById("ocCanvas")===cvs){ ocDrawLines(cvs); ocApplyZoom(); } });
+  box.querySelectorAll("[data-oc-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.ocYear); renderOrgChart(); });
+  const q = box.querySelector("#ocQ"); q.oninput = ()=>{ OC_UI.q = q.value; ocSearchOpen(); const pos = q.selectionStart; renderOrgChart(); const n = document.getElementById("ocQ"); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} const h = document.querySelector("#ocCanvas .hit"); if(h) h.scrollIntoView({ block:"center", inline:"center", behavior:"smooth" }); };
+  box.querySelector("#ocPerf").onchange = e=>{ OC_UI.perf = e.target.checked; renderOrgChart(); };
+  box.querySelectorAll("[data-oc-act]").forEach(b=> b.onclick = ()=>{ const a = b.dataset.ocAct;
+    if(a==="expand"){ OC_UI.closed = {}; renderOrgChart(); }
+    else if(a==="collapse"){ ocDepts().forEach(d=> OC_UI.closed[d.id] = true); renderOrgChart(); }
+    else if(a==="zin"){ OC_UI.z = Math.min(1.6, +(OC_UI.z + .1).toFixed(2)); ocApplyZoom(); }
+    else if(a==="zout"){ OC_UI.z = Math.max(.25, +(OC_UI.z - .1).toFixed(2)); ocApplyZoom(); }
+    else if(a==="fit") ocFit();
+    else if(a==="print") ocPrintModal(); });
+  box.querySelectorAll("[data-oc-tg]").forEach(b=> b.onclick = e=>{ e.stopPropagation(); const id = b.dataset.ocTg; OC_UI.closed[id] = !OC_UI.closed[id]; renderOrgChart(); });
+  box.querySelectorAll("[data-oc-d]").forEach(n=> n.onclick = e=>{ if(e.target.closest("[data-oc-p],[data-oc-tg]")) return; ocSelect("d:" + n.dataset.ocD); });
+  box.querySelectorAll("[data-oc-s]").forEach(n=> n.onclick = e=>{ if(e.target.closest("[data-oc-p]")) return; ocSelect("s:" + n.dataset.ocS); });
+  box.querySelectorAll("[data-oc-p]").forEach(n=> n.onclick = e=>{ e.stopPropagation(); ocSelect("p:" + n.dataset.ocP); });
+  box.querySelectorAll("[data-oc-top]").forEach(n=> n.onclick = ()=> ocSelect("top"));
+  ocBindSide(box);
+}
+function ocSearchOpen(){
+  const q = OC_UI.q.trim(); if(!q) return;
+  ocDepts().forEach(d=>{ if(sectionsOfDept(d.id).some(x=> x.name.includes(q) || ocStaffOfSec(x.id).some(m=> m.name.includes(q) || String(m.employeeId)===q))) delete OC_UI.closed[d.id]; });
+}
+function ocFit(){ const cv = document.getElementById("ocCanvas"), vp = document.getElementById("ocVp"); if(!cv || !vp) return; OC_UI.z = Math.max(.3, Math.min(1, +((vp.clientWidth - 24) / cv.offsetWidth).toFixed(2))); ocApplyZoom(); }
+function ocBindPan(vp){
+  let down = null;
+  vp.onpointerdown = e=>{ if(e.pointerType!=="mouse" || e.target.closest("button,.oc-node,input")) return; down = { x:e.clientX, y:e.clientY, l:vp.scrollLeft, t:vp.scrollTop }; vp.classList.add("drag"); };
+  vp.onpointermove = e=>{ if(!down) return; vp.scrollLeft = down.l - (e.clientX - down.x); vp.scrollTop = down.t - (e.clientY - down.y); };
+  const up = ()=>{ down = null; vp.classList.remove("drag"); }; vp.onpointerup = up; vp.onpointerleave = up;
+  vp.onwheel = e=>{ if(!e.ctrlKey) return; e.preventDefault(); OC_UI.z = Math.max(.25, Math.min(1.6, +(OC_UI.z + (e.deltaY < 0 ? .08 : -.08)).toFixed(2))); document.getElementById("ocCanvas").style.zoom = OC_UI.z; };
+}
+function ocSelect(k){ OC_UI.sel = OC_UI.sel===k ? null : k; const side = document.getElementById("ocSide"); document.querySelectorAll("#ocCanvas .sel").forEach(x=> x.classList.remove("sel"));
+  const [t, id] = (OC_UI.sel||"").split(":"); const el = t==="d" ? document.querySelector(`[data-oc-d="${CSS.escape(id)}"]`) : t==="s" ? document.querySelector(`[data-oc-s="${CSS.escape(id)}"]`) : t==="top" ? document.querySelector("[data-oc-top]") : null; if(el) el.classList.add("sel");
+  side.innerHTML = ocSideHTML(); side.classList.toggle("on", !!OC_UI.sel); ocBindSide(document.getElementById("orgChartBox")); }
+function ocTasksOf(empId, y){
+  const all = [...PROGRAMS, ...SEC_GOALS.map(g=> ({ ...g, _sec:true }))].filter(p=> !y || !p.year || Number(p.year)===Number(y));
+  let g = 0, k = 0, a = 0;
+  all.forEach(p=>{ if(okrOwnerIds(p).includes(empId)) g++; okrKRs(p).forEach(kr=>{ if(okrOwnerIds(kr).includes(empId)) k++; (kr.activities||[]).forEach(x=>{ if(okrOwnerIds(x).includes(empId)) a++; }); }); });
+  return { g, k, a };
+}
+function ocSideHTML(){
+  const s = OC_UI.sel; if(!s) return "";
+  const y = ocYear(), r = currentRole(), isAdmin = r==="admin";
+  const [t, id] = s.split(":");
+  const btn = (act, label, cls)=> `<button type="button" class="oc-sb${cls ? " " + cls : ""}" data-oc-go="${act}">${label}</button>`;
+  const metric = (m, label)=>{ const v = ocPct(m); return `<div class="oc-sm"><span>${label}</span><b style="color:${boardColor(v)}">${v==null ? "—" : v + "%"}</b>${m && m.eligible ? `<small>اكتمال الإدخال ${m.cov}%</small>` : `<small>لا أهداف معتمدة بعد</small>`}</div>`; };
+  let h = "";
+  if(t==="top"){
+    const dm = okrAggregate(DEPARTMENTS.map(d=> ocDeptM(d.id, y)));
+    h = `<div class="oc-st">🏛️ المديرية العامة للخدمات الصحية</div>${metric(dm, "إنجاز المديرية " + y)}
+      <div class="oc-sl">${ocDepts().map(d=> `<button type="button" class="oc-li" data-oc-sel="d:${d.id}"><span>🏢 ${escapeHtml(d.name)}</span>${ocPill(ocPct(ocDeptM(d.id, y)))}</button>`).join("")}</div>
+      ${r!=="manager" ? btn("board:", "📊 لوحة أداء الدوائر", "pri") : ""}`;
+  }else if(t==="d"){
+    const d = getDept(id); if(!d) return "";
+    const secs = sectionsOfDept(id), mgr = ALL_MANAGERS_FULL.find(x=> x.deptId===id), g = okrDeptGoals(id, y);
+    h = `<div class="oc-st">🏢 ${escapeHtml(d.name)}</div>
+      <div class="oc-kv"><span>مدير الدائرة</span><b>${mgr ? escapeHtml(mgr.name) : "⚠️ لا يوجد"}</b></div>${mgr && mgr.employeeId ? `<div class="oc-kv"><span>الرقم الوظيفي</span><b>${escapeHtml(String(mgr.employeeId))}</b></div>` : ""}${mgr && mgr.jobTitle ? `<div class="oc-kv"><span>المسمى الوظيفي</span><b>${escapeHtml(mgr.jobTitle)}</b></div>` : ""}
+      <div class="oc-kv"><span>الأقسام • الموظفون</span><b>${secs.length} • ${ocStaffOfDept(id).length}</b></div><div class="oc-kv"><span>أهداف الدائرة ${y}</span><b>${g.filter(okrCountable).length} معتمد من ${g.length}</b></div>
+      ${metric(ocDeptM(id, y), "إنجاز الدائرة")}
+      <div class="oc-sl">${secs.map(x=> `<button type="button" class="oc-li" data-oc-sel="s:${x.id}"><span>🏷️ ${escapeHtml(x.name)}</span>${ocPill(ocPct(ocSecM(x.id, y)))}</button>`).join("") || `<div class="note-meta">لا توجد أقسام.</div>`}</div>
+      ${btn("board:" + id, "📊 لوحة أداء الدائرة", "pri")}${btn("secg:" + id, "🏷️ أهداف الأقسام")}${isAdmin ? btn("struct:", "🏢 تعديل الهيكل") + btn("exec:", "👤 حسابات مدراء الدوائر") : ""}`;
+  }else if(t==="s"){
+    const x = getSection(id); if(!x) return "";
+    const heads = ocHeadsOf(id), staff = ocStaffOfSec(id), g = okrSecGoals(id, y).filter(p=> !p._shared), contrib = okrSecGoals(id, y).filter(p=> p._shared).length;
+    h = `<div class="oc-st">🏷️ ${escapeHtml(x.name)}</div><div class="note-meta" style="margin:-4px 0 8px;">${escapeHtml(deptName(x.deptId))}</div>
+      <div class="oc-kv"><span>رئيس القسم</span><b>${heads.length ? heads.map(m=> escapeHtml(m.name)).join("، ") : "⚠️ لا يوجد"}</b></div>
+      <div class="oc-kv"><span>عدد الموظفين</span><b>${staff.length}</b></div><div class="oc-kv"><span>أهداف القسم ${y}</span><b>${g.filter(okrCountable).length} معتمد من ${g.length}</b></div>${contrib ? `<div class="oc-kv"><span>مساهمات مشتركة</span><b>🤝 ${contrib}</b></div>` : ""}
+      ${metric(ocSecM(id, y), "إنجاز القسم")}
+      <div class="oc-sl">${staff.map(m=> `<button type="button" class="oc-li" data-oc-sel="p:${escapeAttr(m.employeeId)}"><span>${m.role==="head" && m.sectionId===id ? "⭐" : "👤"} ${escapeHtml(m.name)}${m.sectionId!==id ? " 🔗" : ""}</span><small>${escapeHtml(m.jobTitle || (m.role==="head" ? "رئيس قسم" : "موظف"))}</small></button>`).join("") || `<div class="note-meta">لا يوجد موظفون.</div>`}</div>
+      ${btn("boards:" + id, "📊 لوحة أداء القسم", "pri")}${btn("secg:" + x.deptId, "🏷️ أهداف القسم")}${isAdmin ? btn("pm:" + x.deptId, "👥 موظفو الدائرة في الإدارة") : ""}`;
+  }else if(t==="p"){
+    const m = ALL_PROJECT_MANAGERS.find(z=> String(z.employeeId)===id); if(!m) return "";
+    const tk = ocTasksOf(m.employeeId, y), units = pmUnits(m);
+    h = `<div class="oc-st">${m.role==="head" ? "⭐" : "👤"} ${escapeHtml(m.name)}</div>
+      <div class="oc-kv"><span>الصفة</span><b>${m.role==="head" ? "رئيس قسم" : "موظف"}</b></div>${m.jobTitle ? `<div class="oc-kv"><span>المسمى الوظيفي</span><b>${escapeHtml(m.jobTitle)}</b></div>` : ""}
+      <div class="oc-kv"><span>الرقم الوظيفي</span><b>${escapeHtml(String(m.employeeId))}</b></div>
+      <div class="oc-kv col"><span>يعمل في</span>${units.map((u,i)=> `<b>${i ? "🔗 " : "🏷️ "}${escapeHtml(u.sectionId ? sectionName(u.sectionId) : "الدائرة مباشرة")} <small>— ${escapeHtml(deptName(u.deptId))}</small></b>`).join("") || "<b>—</b>"}</div>
+      <div class="oc-tk"><div><b>${tk.g}</b><span>أهداف</span></div><div><b>${tk.k}</b><span>نتائج</span></div><div><b>${tk.a}</b><span>أنشطة</span></div></div><div class="note-meta" style="margin-top:-4px;">المسندة إليه في خطة ${y}</div>
+      ${m.sectionId ? btn("boards:" + m.sectionId, "📊 لوحة أداء قسمه") : ""}${isAdmin ? btn("acct:" + m.employeeId, "✎ فتح حسابه في الإدارة", "pri") : ""}`;
+  }
+  return `<button type="button" class="oc-x" data-oc-close="1" aria-label="إغلاق">✕</button>${h}`;
+}
+function ocBindSide(root){
+  const side = root.querySelector("#ocSide"); if(!side) return;
+  side.querySelectorAll("[data-oc-close]").forEach(b=> b.onclick = ()=> ocSelect(OC_UI.sel));
+  side.querySelectorAll("[data-oc-sel]").forEach(b=> b.onclick = ()=>{ const k = b.dataset.ocSel; const [t, id] = k.split(":");
+    if(t==="s" || t==="p"){ const x = t==="s" ? getSection(id) : getSection((ALL_PROJECT_MANAGERS.find(z=> String(z.employeeId)===id)||{}).sectionId); if(x && OC_UI.closed[x.deptId]){ delete OC_UI.closed[x.deptId]; renderOrgChart(); } }
+    OC_UI.sel = null; ocSelect(k); const el = t==="d" ? document.querySelector(`[data-oc-d="${CSS.escape(id)}"]`) : t==="s" ? document.querySelector(`[data-oc-s="${CSS.escape(id)}"]`) : document.querySelector(`[data-oc-p="${CSS.escape(id)}"]`); if(el) el.scrollIntoView({ block:"center", inline:"center", behavior:"smooth" }); });
+  side.querySelectorAll("[data-oc-go]").forEach(b=> b.onclick = ()=>{ const [a, id] = b.dataset.ocGo.split(":");
+    if(a==="board"){ BOARD_UI.dept = id || ""; BOARD_UI.sec = ""; BOARD_UI.view = "all"; shellGoKey("board") || openPerfBoard(); }
+    else if(a==="boards"){ const x = getSection(id); BOARD_UI.dept = x ? x.deptId : ""; BOARD_UI.sec = id; shellGoKey("board") || openPerfBoard(); }
+    else if(a==="secg"){ SECG_UI.dept = id; shellGoKey("secgoals") || openSecGoals(id); }
+    else if(a==="struct" || a==="exec" || a==="pm" || a==="acct"){
+      shellGoKey("structure");
+      setTimeout(()=>{ const f = document.getElementById("pgaDeptFilter");
+        if(a==="pm" && f){ f.value = id; f.dispatchEvent(new Event("change", { bubbles:true })); }
+        if(a==="acct" && f){ const m = ALL_PROJECT_MANAGERS.find(z=> String(z.employeeId)===id); if(m){ f.value = m.deptId || ""; f.dispatchEvent(new Event("change", { bubbles:true })); } }
+        switchPGATab(a==="struct" ? "struct" : a==="exec" ? "exec" : "pm");
+        if(a==="acct") setTimeout(()=> openProjectManagerEditModal(id), 120); }, 150);
+    } });
+}
+// طباعة / PDF — في إطار مستقل بصفحة A3 أفقية، مع ملاءمة العرض تلقائيًا
+function ocPrintModal(){
+  const body = `<label class="okr-deleg-row"><input type="radio" name="ocPm" value="all" checked><span><b>الهيكل كاملًا</b><small>كل الدوائر بأقسامها وموظفيها</small></span></label>
+    <label class="okr-deleg-row"><input type="radio" name="ocPm" value="cur"><span><b>كما هو معروض الآن</b><small>الدوائر المفتوحة فقط تظهر أقسامها</small></span></label>
+    <label class="okr-deleg-row"><input type="checkbox" id="ocPPerf" ${OC_UI.perf ? "checked" : ""}><span><b>إظهار نسب الإنجاز</b><small>خطة ${ocYear()}</small></span></label>`;
+  const ov = prioModalShell("🖨️ طباعة الهيكل التنظيمي", body, `<button type="button" class="pr-btn" id="ocPc">إلغاء</button><button type="button" class="pr-btn pri" id="ocPg">🖨️ طباعة / حفظ PDF</button>`);
+  ov.querySelector("#ocPc").onclick = prioCloseModal;
+  ov.querySelector("#ocPg").onclick = ()=>{ const mode = ov.querySelector("input[name=ocPm]:checked").value, perf = ov.querySelector("#ocPPerf").checked; prioCloseModal(); ocPrint(mode, perf); };
+}
+function ocPrint(mode, perf){
+  const keepPerf = OC_UI.perf, keepSel = OC_UI.sel, keepQ = OC_UI.q; OC_UI.perf = perf; OC_UI.sel = null; OC_UI.q = "";
+  const off = document.createElement("div"); off.style.cssText = "position:fixed;left:-40000px;top:0;direction:rtl;"; off.innerHTML = `<div class="oc-canvas">${ocTreeHTML(mode==="all" ? "all" : "cur")}</div>`; document.body.appendChild(off);
+  const ocv = off.firstElementChild; ocDrawLines(ocv); const tree = ocv.innerHTML, treeW = ocv.offsetWidth; off.remove();
+  OC_UI.perf = keepPerf; OC_UI.sel = keepSel; OC_UI.q = keepQ;
+  const fonts = [...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=> /fonts/.test(l.href)).map(l=> `<link rel="stylesheet" href="${l.href}">`).join("");
+  const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;"; document.body.appendChild(fr);
+  const doc = fr.contentDocument;
+  doc.open(); doc.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الهيكل التنظيمي</title>${fonts}<style>${OC_CSS}
+    @page{size:A4 landscape;margin:8mm;} .oc-canvas{position:relative !important;transform:none !important;margin:0 auto;} html,body{margin:0;background:#fff;font-family:Tajawal,Cairo,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .oc-ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #133D64;padding-bottom:6px;margin-bottom:12px;} .oc-ph h1{margin:0;color:#133D64;font-size:22px;} .oc-ph small{color:#566476;font-size:12px;}
+    .oc-node{box-shadow:none !important;} .oc-tg{display:none !important;}</style></head>
+    <body><div class="oc-ph"><div><h1>🗂️ الهيكل التنظيمي — المديرية العامة للخدمات الصحية بمحافظة شمال الشرقية</h1><small>${perf ? "نسب الإنجاز لخطة " + ocYear() + " • " : ""}⭐ رئيس القسم • 🔗 يعمل أيضًا في القسم</small></div><small>تاريخ الطباعة: ${escapeHtml(pdFmtDate(todayLocalStr()))}</small></div>
+    <div id="pc"><div class="oc-canvas" id="cv">${tree}</div></div></body></html>`);
+  doc.close();
+  const go = ()=>{ const cv = doc.getElementById("cv"); cv.style.zoom = Math.min(1, 1060 / treeW).toFixed(3);
+    setTimeout(()=>{ fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(()=> fr.remove(), 1500); }, 250); };
+  const imgs = [...doc.images]; let left = imgs.length; if(!left) setTimeout(go, 400); else imgs.forEach(im=>{ if(im.complete){ if(--left===0) setTimeout(go, 400); } else im.onload = im.onerror = ()=>{ if(--left===0) setTimeout(go, 400); }; });
+}
+const OC_CSS = `
+.oc-canvas{position:relative;width:max-content;padding:8px 28px 24px;text-align:start;}
+.oc-lines{position:absolute;inset:0;pointer-events:none;overflow:visible;}
+.oc-l0{display:flex;justify-content:center;position:relative;z-index:1;}
+.oc-row{display:flex;justify-content:center;align-items:flex-start;margin-top:46px;position:relative;z-index:1;} .oc-half{display:flex;gap:16px;align-items:flex-start;} .oc-lane{width:34px;flex:none;}
+.oc-col{width:196px;flex:none;display:flex;flex-direction:column;align-items:stretch;} .oc-col.ph{visibility:hidden;}
+.oc-node{background:#fff;border:1.5px solid #B9C8D8;border-radius:12px;padding:8px 10px;text-align:center;cursor:pointer;transition:box-shadow .15s,transform .15s;position:relative;}
+.oc-node:hover{box-shadow:0 6px 16px rgba(13,43,71,.18);} .oc-node.sel{outline:3px solid #E0A100;outline-offset:2px;} .oc-node.hit,.oc-node:has(.oc-emp.hit){outline:3px dashed #E0A100;outline-offset:2px;}
+.oc-top{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0F3B5F,#1D6E8A);color:#fff;border:0;border-radius:14px;padding:10px 18px;box-shadow:0 6px 18px rgba(15,59,95,.25);text-align:start;}
+.oc-top img{width:44px;height:44px;border-radius:10px;background:#fff;padding:3px;object-fit:contain;} .oc-top div{display:flex;flex-direction:column;} .oc-top b{font-size:16px;} .oc-top span{font-size:12px;opacity:.9;} .oc-top .oc-dp{margin-top:2px;font-weight:800;opacity:1;}
+.oc-dept{background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 72%,#0B2236));color:#fff;border:0;border-radius:12px;padding:10px 10px 14px;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 30%,transparent);}
+.oc-dept b{display:block;font-size:13.5px;line-height:1.45;} .oc-mgr{font-size:12px;margin-top:3px;opacity:.95;} .oc-cnt{font-size:11px;margin-top:3px;opacity:.85;} .oc-dp{font-weight:800;}
+.oc-dstaff{margin-top:5px;display:flex;flex-direction:column;align-items:center;} .oc-dstaff .oc-emp{color:#fff;}
+.oc-tg{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);font-weight:900;font-size:15px;line-height:16px;padding:0;cursor:pointer;font-family:inherit;z-index:2;}
+.oc-subs{padding-right:22px;display:flex;flex-direction:column;gap:10px;margin-top:20px;}
+.oc-sec{border:1.5px solid color-mix(in srgb,var(--c) 55%,#fff);background:color-mix(in srgb,var(--c) 6%,#fff);padding:7px 9px;}
+.oc-sh{display:flex;align-items:flex-start;justify-content:center;gap:6px;} .oc-sh b{color:color-mix(in srgb,var(--c) 85%,#000);font-size:12.5px;line-height:1.45;}
+.oc-emp{display:block;width:100%;background:none;border:0;padding:1px 0;font-family:inherit;font-size:11.5px;color:#33475B;cursor:pointer;line-height:1.55;} .oc-emp:hover{text-decoration:underline;}
+.oc-emp.head{font-weight:800;color:color-mix(in srgb,var(--c) 80%,#000);} .oc-emp.hit{background:#FFE9A8;border-radius:6px;}
+.oc-warn{display:inline-block;font-size:11px;color:#A24A08;background:#FFF1DF;border-radius:7px;padding:0 6px;font-weight:800;margin-top:3px;}
+.oc-pill{flex:none;background:#fff;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:999px;padding:0 6px;font-size:11px;font-weight:800;direction:ltr;}
+`;
+
+document.head.insertAdjacentHTML("beforeend", "<style id=\"ocCss\">" + OC_CSS + "</style>");
 /* ==================== 📊 لوحة الأداء — رسومات SVG وتفاعل ==================== */
 const DV_COL = { good:"#1E7A3D", mid:"#C9971C", bad:"#B3202E", none:"#C9D3DE", navy:"#133D64", teal:"#2F7F86", tealL:"#7AB6BB", gold:"#C9971C", grid:"#E6EDF4", text:"#566476" };
 const dvC = v=> boardColor(v);
