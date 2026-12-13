@@ -40,6 +40,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="exceljs.min.js"></script>
 <script src="chart.min.js"></script>
 <style>
@@ -773,6 +774,19 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .pr-btn.dg,.pr-btn.dgok{background:linear-gradient(135deg,#1E9A4E,#14743A);color:#fff;border-color:#14743A;box-shadow:0 3px 10px rgba(20,116,58,.28);}
 .pr-btn.dg:hover,.pr-btn.dgok:hover{background:linear-gradient(135deg,#22AD58,#178241);color:#fff;}
 .pr-btn.dgok:disabled{background:#9DBFA8;border-color:#9DBFA8;box-shadow:none;}
+.fpw-ov{position:fixed;inset:0;z-index:4500;background:rgba(11,37,64,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;}
+.fpw-box{background:#fff;border-radius:18px;padding:26px 26px 18px;width:min(440px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center;direction:rtl;}
+.fpw-ic{font-size:40px;} .fpw-box h3{margin:6px 0 8px;color:#133D64;} .fpw-box p{color:#4A5C70;font-size:13.5px;line-height:1.8;margin:0 0 12px;}
+.fpw-box label{display:block;text-align:start;font-weight:700;font-size:13px;color:#33475B;margin:8px 0;}
+.fpw-box input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid #C9D6E3;border-radius:10px;font-family:inherit;font-size:15px;}
+.fpw-err{color:#B3202E;font-weight:700;font-size:13px;min-height:20px;margin:4px 0;}
+.fpw-box .pr-btn{width:100%;padding:11px;font-size:15px;} .fpw-cancel{background:none;border:0;color:#566476;margin-top:10px;cursor:pointer;font-family:inherit;text-decoration:underline;}
+.sec-card{border:1px solid #E1EAF1;border-radius:14px;padding:12px 16px;margin-bottom:12px;background:#fff;}
+.sec-card h4{margin:0 0 6px;color:#133D64;} .sec-warn{color:#B3202E;font-weight:800;}
+.sec-prog{height:12px;background:#EEF3F8;border-radius:999px;overflow:hidden;margin:6px 0;} .sec-prog i{display:block;height:100%;background:linear-gradient(90deg,#1E9A4E,#2F9AA3);border-radius:999px;}
+.sec-opt{display:block;margin:6px 0;font-size:13.5px;}
+.sec-toast{position:fixed;bottom:22px;left:22px;z-index:3500;background:#FFF4DC;border:1px solid #F0D48A;color:#5A3D00;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;gap:10px;align-items:center;font-size:14px;direction:rtl;max-width:92vw;}
+.sec-toast button{font-family:inherit;border:0;border-radius:9px;padding:6px 12px;font-weight:800;cursor:pointer;background:#133D64;color:#fff;} .sec-toast button.x{background:transparent;color:#7A5200;padding:4px 6px;}
 .dgfx{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,154,78,.28),rgba(10,30,20,.7) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:dgfxBg .35s ease-out both;cursor:pointer;}
 .dgfx.out{animation:dgfxOut .5s ease-in forwards;}
 .dgfx-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;}
@@ -5934,7 +5948,7 @@ function setManagerPassword(name, newPassword){
   return db.collection(MANAGER_AUTH_COLLECTION).doc(name).set({
     password: newPassword,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  }, { merge:true }).then(()=> true).catch(err=>{
+  }, { merge:true }).then(()=>{ if(currentRole()==="manager") masarAuthPwChanged(newPassword); return true; }).catch(err=>{
     console.error(err);
     alert("تعذّر حفظ كلمة المرور. على الأغلب قواعد الأمان في Firestore لا تسمح بالوصول لمجموعة \"" + MANAGER_AUTH_COLLECTION + "\". راجع مع قسم التخطيط لإضافتها. تفاصيل الخطأ: " + err.message);
     return false;
@@ -6198,13 +6212,13 @@ function saveCountdownSettings(settings){
 function saveAdminPassword(newPassword){
   if(!firebaseReady){ alert("لم يتم ربط قاعدة البيانات بعد."); return Promise.resolve(false); }
   return db.collection(SETTINGS_COLLECTION).doc("adminAuth").set({ password:newPassword, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
-    .then(()=>{ logActivity(ADMIN_NAME, "change_admin_password", ""); return true; })
+    .then(()=>{ logActivity(ADMIN_NAME, "change_admin_password", ""); masarAuthPwChanged(newPassword); return true; })
     .catch(err=>{ console.error(err); alert("تعذّر حفظ كلمة المرور الجديدة: " + err.message); return false; });
 }
 function saveDGPassword(newPassword){
   if(!firebaseReady){ alert("لم يتم ربط قاعدة البيانات بعد."); return Promise.resolve(false); }
   return db.collection(SETTINGS_COLLECTION).doc("dgAuth").set({ password:newPassword, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
-    .then(()=>{ logActivity("المدير العام", "change_dg_password", ""); return true; })
+    .then(()=>{ logActivity("المدير العام", "change_dg_password", ""); masarAuthPwChanged(newPassword); return true; })
     .catch(err=>{ console.error(err); alert("تعذّر حفظ كلمة المرور الجديدة: " + err.message); return false; });
 }
 
@@ -6524,7 +6538,7 @@ function deleteProjectManager(employeeId){
 function resetProjectManagerPassword(employeeId, newPassword){
   if(!firebaseReady) return Promise.resolve(false);
   return db.collection(PROJECT_MANAGERS_COLLECTION).doc(employeeId).update({ password: newPassword })
-    .then(()=>{ logActivity(ADMIN_NAME, "reset_project_manager_password", employeeId); return true; })
+    .then(()=>{ if(currentRole()==="pm" && currentProjectManagerId===employeeId) masarAuthPwChanged(newPassword); else logActivity(ADMIN_NAME, "reset_project_manager_password", employeeId); return true; })
     .catch(err=>{ console.error(err); alert("تعذّر تحديث كلمة المرور: " + err.message); return false; });
 }
 function addProjectManagerToProject(projectId, employeeId){
@@ -6653,6 +6667,7 @@ function toggleCountdownCustomFields(){
 /* ---------------- Screens ---------------- */
 const ADMIN_CLUSTER_SCREENS = ["adminScreen","goalsScreen","yearEndScreen","meetingScreen","passwordsScreen","activityScreen","backupScreen","execSummaryScreen","decisionLogScreen","requestsScreen","weeklyReportScreen","programsAdminScreen","competitionReportScreen","fullMatrixScreen","spiScreen","analyticsScreen","planDocScreen"];
 function showScreen(id){
+  if(id === "loginScreen") masarAuthSignOut();
   ["loginScreen","managerScreen","projectManagerScreen","dgScreen","orgHomeScreen","deptScreen","timelineScreen","yearEndMgrScreen","refScreen","okrAdminScreen","dgMeetScreen","myTasksScreen","calScreen","monScreen","okrReportScreen","secGoalsScreen","perfBoardScreen",...ADMIN_CLUSTER_SCREENS].forEach(s=>{
     document.getElementById(s).classList.toggle("hidden", s!==id);
   });
@@ -6660,6 +6675,224 @@ function showScreen(id){
   document.getElementById("navCollapsible").classList.remove("nav-open");
   window.scrollTo(0,0); document.body.scrollTop=0;
   if(typeof updateAppShell==="function") updateAppShell(id);
+}
+
+
+/* ====================== 🛡️ الحماية: النسخ الاحتياطي + كلمات المرور + الانتقال الصامت إلى Firebase Authentication ====================== */
+const AUTHMAP_COLLECTION = "nsh_yearly_authmap";   // ربط كل حساب في المنصة بحسابه المحمي في Firebase Auth
+const BACKUP_COLLECTIONS = ["nsh_yearly_programs","nsh_yearly_section_goals","nsh_yearly_departments","nsh_yearly_sections","nsh_yearly_managers","nsh_yearly_manager_auth","nsh_yearly_project_managers","nsh_yearly_projects","nsh_yearly_project_details","nsh_yearly_program_cards","nsh_yearly_dir_goals","nsh_yearly_directions","nsh_yearly_priorities","nsh_yearly_qlocks","nsh_yearly_settings","nsh_yearly_decision_log","nsh_yearly_requests","nsh_yearly_correspondence","nsh_yearly_announcements","nsh_yearly_snapshots","nsh_yearly_monthly_snapshots","nsh_yearly_rasd_ref","nsh_yearly_activity_log","nsh_yearly_authmap"];
+const WEAK_PASSWORDS = ["plan2026","plan","123456","12345678","password","1234"];
+// ---------- النسخ الاحتياطي ----------
+function bkEnc(v){
+  if(v == null || typeof v !== "object") return v;
+  if(typeof v.toDate === "function" && typeof v.seconds === "number") return { __ts:[v.seconds, v.nanoseconds||0] };
+  if(Array.isArray(v)) return v.map(bkEnc);
+  const o = {}; Object.keys(v).forEach(k=> o[k] = bkEnc(v[k])); return o;
+}
+function bkDec(v){
+  if(v == null || typeof v !== "object") return v;
+  if(Array.isArray(v)) return v.map(bkDec);
+  if(v.__ts && Array.isArray(v.__ts) && Object.keys(v).length===1) { try{ return new firebase.firestore.Timestamp(v.__ts[0], v.__ts[1]); }catch(e){ return new Date(v.__ts[0]*1000 + Math.round((v.__ts[1]||0)/1e6)); } }
+  const o = {}; Object.keys(v).forEach(k=> o[k] = bkDec(v[k])); return o;
+}
+async function masarBackupData(){
+  const out = { app:"masar", project:"nsh-yearly-plan", version:1, createdAt:new Date().toISOString(), by:getActorName(), collections:{} };
+  for(const c of BACKUP_COLLECTIONS){
+    const snap = await db.collection(c).get();
+    out.collections[c] = snap.docs.map(d=> ({ id:d.id, data:bkEnc(d.data()) }));
+  }
+  return out;
+}
+function bkStamp(){ const d = new Date(), p = n=> String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
+async function masarBackupDownload(tag){
+  const data = await masarBackupData();
+  const blob = new Blob([JSON.stringify(data)], { type:"application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `masar-backup-${tag ? tag + "-" : ""}${bkStamp()}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  const counts = {}; let total = 0; Object.entries(data.collections).forEach(([k,v])=>{ counts[k] = v.length; total += v.length; });
+  try{ await db.collection(SETTINGS_COLLECTION).doc("backupInfo").set({ at:new Date().toISOString(), by:getActorName(), total, sizeKB: Math.round(blob.size/1024) }, { merge:true }); }catch(e){}
+  logActivity(getActorName(), "backup_download", `${total} سجل`);
+  return { total, sizeKB: Math.round(blob.size/1024) };
+}
+async function masarRestore(data, mode, onProg){
+  const cols = Object.keys(data.collections || {}).filter(c=> BACKUP_COLLECTIONS.includes(c));
+  let ops = [];
+  for(const c of cols){
+    const docs = data.collections[c] || [];
+    docs.forEach(d=> ops.push({ t:"set", ref: db.collection(c).doc(d.id), data: bkDec(d.data) }));
+    if(mode === "replace"){
+      const ids = new Set(docs.map(d=> d.id));
+      const snap = await db.collection(c).get();
+      snap.docs.forEach(d=>{ if(!ids.has(d.id)) ops.push({ t:"del", ref:d.ref }); });
+    }
+  }
+  for(let i=0; i<ops.length; i+=400){
+    const b = db.batch(); ops.slice(i, i+400).forEach(o=> o.t==="set" ? b.set(o.ref, o.data) : b.delete(o.ref));
+    await b.commit(); if(onProg) onProg(Math.min(ops.length, i+400), ops.length);
+  }
+  logActivity(getActorName(), "backup_restore", `${mode==="replace" ? "استبدال كامل" : "دمج"} — ${ops.length} عملية من نسخة ${data.createdAt||""}`);
+  return ops.length;
+}
+// ---------- الانتقال الصامت إلى Firebase Authentication ----------
+// كل حساب في المنصة يُنشأ له حساب محمي تلقائيًا عند دخوله. البريد اصطناعي (لا يُستخدم للمراسلة) وكلمة المرور مشتقة من كلمة مروره في المنصة
+function authKey(kind, id){ const s = String(id||"").toLowerCase().replace(/[^a-z0-9]/g, c=> "_" + c.charCodeAt(0).toString(16)); return kind==="admin" ? "admin" : kind==="dg" ? "dg" : (kind==="manager" ? "m-" : "e-") + s; }
+function authEmail(key, ver){ return `${key}.v${ver}@masar-nsh.app`; }
+function authPw(pw){ let p = "Msr@" + String(pw||""); while(p.length < 8) p += "#"; return p; }
+function authAvailable(){ return firebaseReady && firebase.auth && typeof firebase.auth === "function"; }
+let AUTH_SYNC_BUSY = false;
+async function authCreateOrSignIn(A, key, pw, meta){
+  const ref = db.collection(AUTHMAP_COLLECTION).doc(key);
+  let ver = 1; try{ const d = await ref.get(); if(d.exists && d.data().ver) ver = Number(d.data().ver) || 1; }catch(e){}
+  for(let attempt = 0; attempt < 4; attempt++){
+    const email = authEmail(key, ver); let cred = null;
+    try{ cred = await A.signInWithEmailAndPassword(email, authPw(pw)); }
+    catch(e){
+      if(e && e.code === "auth/too-many-requests") throw e;
+      try{ cred = await A.createUserWithEmailAndPassword(email, authPw(pw)); }
+      catch(e2){ if(e2 && e2.code === "auth/email-already-in-use"){ ver++; continue; } throw e2; }
+    }
+    await ref.set({ uid: cred.user.uid, ver, email, kind: meta.kind, empId: meta.id || "", name: meta.name || "", at: new Date().toISOString(), lastLogin: new Date().toISOString() }, { merge:true });
+    return cred.user.uid;
+  }
+  throw new Error("auth: too many versions");
+}
+function masarAuthSync(kind, id, name, pw){
+  if(!authAvailable() || AUTH_SYNC_BUSY) return;
+  AUTH_SYNC_BUSY = true;
+  authCreateOrSignIn(firebase.auth(), authKey(kind, id), pw, { kind, id, name })
+    .catch(e=> console.warn("auth sync (غير مؤثر على الدخول):", e && (e.code || e.message)))
+    .finally(()=>{ AUTH_SYNC_BUSY = false; });
+}
+function masarAuthPwChanged(newPw){
+  try{ const u = authAvailable() && firebase.auth().currentUser; if(u) u.updatePassword(authPw(newPw)).catch(e=> console.warn("auth pw (يُصلَح تلقائيًا في الدخول القادم):", e && e.code)); }catch(e){}
+}
+function masarAuthSignOut(){ try{ if(authAvailable() && firebase.auth().currentUser) firebase.auth().signOut(); }catch(e){} }
+// كل حسابات المنصة مع كلمات مرورها الحالية (للعداد ولإنشاء الحسابات المتبقية)
+function masarAllAccounts(){
+  const list = [{ kind:"admin", id:"admin", name:"قسم التخطيط (admin)", pw: ADMIN_PASSWORD_CURRENT || ADMIN_PASSWORD }, { kind:"dg", id:"dg", name:"المدير العام (dg)", pw: DG_PASSWORD_CURRENT || DG_PASSWORD }];
+  (ALL_MANAGERS_FULL||[]).forEach(m=>{ if(m.employeeId) list.push({ kind:"manager", id:String(m.employeeId), name:m.name, pw:getManagerPassword(m.name) }); });
+  (ALL_PROJECT_MANAGERS||[]).forEach(m=>{ if(m.employeeId) list.push({ kind:"pm", id:String(m.employeeId), name:m.name, pw:m.password || DEFAULT_MANAGER_PASSWORD }); });
+  list.forEach(a=> a.key = authKey(a.kind, a.id));
+  return list;
+}
+let SEC_SECONDARY = null;
+async function masarCreateRemaining(onProg){
+  if(!authAvailable()) throw new Error("خدمة Firebase Authentication غير محمّلة");
+  if(!SEC_SECONDARY) SEC_SECONDARY = firebase.initializeApp(FIREBASE_CONFIG, "masarSecondary");
+  const A2 = SEC_SECONDARY.auth();
+  const snap = await db.collection(AUTHMAP_COLLECTION).get(); const done = new Set(snap.docs.map(d=> d.id));
+  const todo = masarAllAccounts().filter(a=> !done.has(a.key));
+  let ok = 0, fail = 0;
+  for(let i=0; i<todo.length; i++){
+    const a = todo[i];
+    try{ await authCreateOrSignIn(A2, a.key, a.pw, a); ok++; }catch(e){ fail++; console.warn("create", a.key, e && e.code); if(e && e.code === "auth/too-many-requests"){ fail += todo.length - i - 1; break; } }
+    try{ await A2.signOut(); }catch(e){}
+    if(onProg) onProg(i+1, todo.length);
+    await new Promise(r=> setTimeout(r, 350));
+  }
+  logActivity(getActorName(), "auth_create_remaining", `${ok} نجح • ${fail} لم يكتمل`);
+  return { ok, fail, total: todo.length };
+}
+// ---------- كلمات المرور الضعيفة: إجبار التغيير عند الدخول ----------
+function pwIsWeak(pw, id){ return !pw || WEAK_PASSWORDS.includes(String(pw)) || String(pw) === String(id||"") || String(pw).length < 4; }
+function forcePwChange(kind, id, name, oldPw, onDone){
+  document.getElementById("forcePwOv") && document.getElementById("forcePwOv").remove();
+  const ov = document.createElement("div"); ov.id = "forcePwOv"; ov.className = "fpw-ov";
+  ov.innerHTML = `<div class="fpw-box"><div class="fpw-ic">🔐</div><h3>غيّر كلمة المرور للمتابعة</h3>
+    <p>كلمة المرور الحالية افتراضية أو سهلة التخمين. لحماية بيانات الخطة، اختر كلمة مرور جديدة خاصة بك.</p>
+    <label>كلمة المرور الجديدة<input type="password" id="fpwNew" autocomplete="new-password" placeholder="6 أحرف أو أرقام على الأقل"></label>
+    <label>تأكيد كلمة المرور<input type="password" id="fpwConf" autocomplete="new-password"></label>
+    <div class="fpw-err" id="fpwErr"></div>
+    <button type="button" class="pr-btn pri" id="fpwSave">💾 حفظ والدخول</button>
+    <button type="button" class="fpw-cancel" id="fpwCancel">رجوع لشاشة الدخول</button></div>`;
+  document.body.appendChild(ov); setTimeout(()=> ov.querySelector("#fpwNew").focus(), 50);
+  const err = t=> ov.querySelector("#fpwErr").textContent = t;
+  ov.querySelector("#fpwCancel").onclick = ()=>{ ov.remove(); resetLoginForm(); };
+  ov.querySelector("#fpwConf").addEventListener("keydown", e=>{ if(e.key==="Enter") ov.querySelector("#fpwSave").click(); });
+  ov.querySelector("#fpwSave").onclick = async ()=>{
+    const a = ov.querySelector("#fpwNew").value, b = ov.querySelector("#fpwConf").value;
+    if(a.length < 6) return err("كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل");
+    if(pwIsWeak(a, id) || a === oldPw) return err("اختر كلمة مرور غير الافتراضية وغير الرقم الوظيفي");
+    if(a !== b) return err("كلمة المرور وتأكيدها غير متطابقين");
+    ov.querySelector("#fpwSave").disabled = true;
+    let ok = false;
+    try{
+      if(kind === "admin") ok = await saveAdminPassword(a), ok && (ADMIN_PASSWORD_CURRENT = a);
+      else if(kind === "dg") ok = await saveDGPassword(a), ok && (DG_PASSWORD_CURRENT = a);
+      else if(kind === "manager") ok = await setManagerPassword(name, a);
+      else ok = await resetProjectManagerPassword(id, a);
+    }catch(e){ ok = false; }
+    if(!ok){ ov.querySelector("#fpwSave").disabled = false; return err("تعذّر الحفظ — حاول مرة أخرى"); }
+    logActivity(kind==="pm" ? name : (kind==="manager" ? name : getActorName()), "change_password", "تغيير إلزامي لكلمة مرور افتراضية");
+    ov.remove(); onDone(a);
+  };
+}
+// ---------- مركز الحماية (قسم التخطيط) ----------
+async function openSecurityCenter(){
+  if(currentRole() !== "admin") return;
+  const body = `<div id="secBody"><div class="note-meta">⏳ جارٍ التحميل…</div></div>`;
+  const ov = prioModalShell("🛡️ الحماية والنسخ الاحتياطي", body, `<button class="pr-btn pri" id="secClose">إغلاق</button>`);
+  ov.querySelector("#secClose").onclick = prioCloseModal;
+  const md = ov.querySelector(".pr-modal"); if(md) md.style.maxWidth = "860px";
+  const box = ov.querySelector("#secBody");
+  let info = {}, mapIds = new Set();
+  try{ const d = await db.collection(SETTINGS_COLLECTION).doc("backupInfo").get(); info = d.exists ? d.data() : {}; }catch(e){}
+  try{ const s = await db.collection(AUTHMAP_COLLECTION).get(); mapIds = new Set(s.docs.map(d=> d.id)); }catch(e){}
+  const accts = masarAllAccounts(), migrated = accts.filter(a=> mapIds.has(a.key)).length, pct = accts.length ? Math.round(migrated / accts.length * 100) : 0;
+  const weak = accts.filter(a=> pwIsWeak(a.pw, a.id)).length;
+  const days = info.at ? Math.floor((Date.now() - new Date(info.at).getTime()) / 864e5) : null;
+  box.innerHTML = `
+    <div class="sec-card"><h4>💾 النسخ الاحتياطي</h4>
+      <p class="note-meta">آخر نسخة: ${info.at ? `<b>${new Date(info.at).toLocaleString("ar-OM")}</b> بواسطة ${escapeHtml(info.by||"")} — ${info.total||0} سجل (${info.sizeKB||0} ك.ب)${days >= 7 ? ` <span class="sec-warn">⚠️ مضى ${days} يومًا</span>` : ""}` : `<span class="sec-warn">⚠️ لم تُؤخذ أي نسخة بعد</span>`}</p>
+      <p class="note-meta">يُنزَّل ملف واحد فيه <b>كل</b> بيانات المنصة (الأهداف والنتائج والأنشطة والحسابات والإعدادات والسجلات). احفظه في مكان آمن (OneDrive أو قرص خارجي) — <b>يحتوي كلمات المرور</b> فلا تشاركه.</p>
+      <button type="button" class="pr-btn dgok" id="secBk">📥 تنزيل نسخة احتياطية كاملة الآن</button> <span class="note-meta" id="secBkMsg"></span></div>
+    <div class="sec-card"><h4>♻️ الاسترجاع من نسخة</h4>
+      <p class="note-meta">للطوارئ فقط (حذف أو عبث بالبيانات). تُنزَّل تلقائيًا نسخة من الوضع الحالي قبل الاسترجاع.</p>
+      <input type="file" id="secFile" accept=".json,application/json"> <div id="secRestoreBox"></div></div>
+    <div class="sec-card"><h4>🔐 حماية الحسابات (Firebase Authentication)</h4>
+      <div class="sec-prog"><i style="width:${pct}%"></i></div>
+      <p><b>${migrated}</b> من <b>${accts.length}</b> حسابًا انتقلت إلى الحماية (${pct}%) — ينتقل كل حساب تلقائيًا عند دخول صاحبه.</p>
+      <p class="note-meta">عندما يقترب العداد من الاكتمال: أنشئ الحسابات المتبقية بالزر التالي، ثم تُغلق قاعدة البيانات بالقواعد الجديدة (الخطوة التالية).</p>
+      <button type="button" class="pr-btn" id="secMig" ${migrated >= accts.length ? "disabled" : ""}>⚙️ إنشاء الحسابات المتبقية (${accts.length - migrated})</button> <span class="note-meta" id="secMigMsg"></span>
+      <p class="note-meta" style="margin-top:8px;">🔑 حسابات ما زالت بكلمة مرور افتراضية أو ضعيفة: <b>${weak}</b> — سيُطلب من أصحابها تغييرها عند دخولهم القادم.</p></div>`;
+  box.querySelector("#secBk").onclick = async e=>{ const b = e.target; b.disabled = true; box.querySelector("#secBkMsg").textContent = "⏳ جارٍ التجهيز…";
+    try{ const r = await masarBackupDownload(); box.querySelector("#secBkMsg").textContent = `✅ تم — ${r.total} سجل (${r.sizeKB} ك.ب)`; }catch(err){ box.querySelector("#secBkMsg").textContent = "❌ " + err.message; } b.disabled = false; };
+  box.querySelector("#secMig").onclick = async e=>{ if(!confirm("إنشاء الحسابات المحمية لكل من لم يدخل بعد؟ (لا يغيّر شيئًا على المستخدمين)")) return; const b = e.target; b.disabled = true;
+    try{ const r = await masarCreateRemaining((i,n)=> box.querySelector("#secMigMsg").textContent = `⏳ ${i} / ${n}`); box.querySelector("#secMigMsg").textContent = `✅ ${r.ok} نجح${r.fail ? ` • ⚠️ ${r.fail} لم يكتمل (أعد المحاولة بعد قليل)` : ""}`; setTimeout(openSecurityCenter, 1500); }
+    catch(err){ box.querySelector("#secMigMsg").textContent = "❌ " + err.message; b.disabled = false; } };
+  box.querySelector("#secFile").onchange = async e=>{
+    const f = e.target.files[0]; if(!f) return; const rb = box.querySelector("#secRestoreBox");
+    let data; try{ data = JSON.parse(await f.text()); }catch(err){ rb.innerHTML = `<div class="sec-warn">❌ الملف غير صالح</div>`; return; }
+    if(data.app !== "masar" || !data.collections){ rb.innerHTML = `<div class="sec-warn">❌ هذا ليس ملف نسخة احتياطية لمسار</div>`; return; }
+    const n = Object.values(data.collections).reduce((t,v)=> t + v.length, 0);
+    rb.innerHTML = `<p>📄 نسخة بتاريخ <b>${new Date(data.createdAt).toLocaleString("ar-OM")}</b> بواسطة ${escapeHtml(data.by||"")} — ${n} سجل في ${Object.keys(data.collections).length} مجموعة.</p>
+      <label class="sec-opt"><input type="radio" name="secMode" value="merge" checked> <b>دمج:</b> إرجاع كل سجلات النسخة كما كانت، مع إبقاء ما أُضيف بعدها</label>
+      <label class="sec-opt"><input type="radio" name="secMode" value="replace"> <b>استبدال كامل:</b> إرجاع المنصة تمامًا كما كانت وقت النسخة (يُحذف كل ما أُضيف بعدها)</label>
+      <label class="sec-opt">للتأكيد اكتب كلمة <b>استرجاع</b>: <input type="text" id="secConfirm" style="width:120px;"></label>
+      <button type="button" class="pr-btn" style="background:#B3202E;color:#fff;border-color:#B3202E;" id="secDoRestore">♻️ تنفيذ الاسترجاع</button> <span class="note-meta" id="secRsMsg"></span>`;
+    rb.querySelector("#secDoRestore").onclick = async ()=>{
+      if(rb.querySelector("#secConfirm").value.trim() !== "استرجاع") return alert("اكتب كلمة «استرجاع» للتأكيد");
+      const mode = rb.querySelector("input[name=secMode]:checked").value, msg = rb.querySelector("#secRsMsg"); rb.querySelector("#secDoRestore").disabled = true;
+      try{ msg.textContent = "⏳ أخذ نسخة من الوضع الحالي أولًا…"; await masarBackupDownload("before-restore");
+        const k = await masarRestore(data, mode, (i,t)=> msg.textContent = `⏳ ${i} / ${t}`); msg.textContent = `✅ تم الاسترجاع (${k} عملية). أعد تحميل الصفحة.`; }
+      catch(err){ msg.textContent = "❌ " + err.message; rb.querySelector("#secDoRestore").disabled = false; }
+    };
+  };
+}
+// تذكير قسم التخطيط إن مضى أسبوع بلا نسخة احتياطية
+async function masarBackupReminder(){
+  try{
+    if(currentRole() !== "admin" || sessionStorage.getItem("masarBkRemind")) return;
+    const d = await db.collection(SETTINGS_COLLECTION).doc("backupInfo").get(); const at = d.exists ? d.data().at : null;
+    const days = at ? Math.floor((Date.now() - new Date(at).getTime()) / 864e5) : null;
+    if(at && days < 7) return;
+    sessionStorage.setItem("masarBkRemind", "1");
+    const t = document.createElement("div"); t.className = "sec-toast";
+    t.innerHTML = `💾 ${at ? `مضى <b>${days}</b> يومًا على آخر نسخة احتياطية` : "لم تُؤخذ أي نسخة احتياطية للمنصة بعد"} <button type="button" id="secToastGo">أخذ نسخة الآن</button><button type="button" class="x" aria-label="إغلاق">✕</button>`;
+    document.body.appendChild(t);
+    t.querySelector(".x").onclick = ()=> t.remove();
+    t.querySelector("#secToastGo").onclick = ()=>{ t.remove(); openSecurityCenter(); };
+  }catch(e){}
 }
 
 /* ---------------- Login screen build ---------------- */
@@ -6677,7 +6910,8 @@ function submitLoginForm(){
   if(unameKey === "admin"){
     if(pw === (ADMIN_PASSWORD_CURRENT || ADMIN_PASSWORD)){
       errEl.textContent = ""; document.getElementById("loginPasswordInput").value = "";
-      enterAdmin();
+      const go = p=>{ masarAuthSync("admin", "admin", "admin", p); enterAdmin(); setTimeout(masarBackupReminder, 2500); };
+      if(pwIsWeak(pw, "admin")) forcePwChange("admin", "admin", "admin", pw, go); else go(pw);
       return;
     }
     errEl.textContent = "بيانات الدخول غير صحيحة"; return;
@@ -6686,7 +6920,8 @@ function submitLoginForm(){
   if(unameKey === "dg"){
     if(pw === (DG_PASSWORD_CURRENT || DG_PASSWORD)){
       errEl.textContent = ""; document.getElementById("loginPasswordInput").value = "";
-      enterDG();
+      const go = p=>{ masarAuthSync("dg", "dg", "dg", p); enterDG(); };
+      if(pwIsWeak(pw, "dg")) forcePwChange("dg", "dg", "dg", pw, go); else go(pw);
       return;
     }
     errEl.textContent = "بيانات الدخول غير صحيحة"; return;
@@ -6696,7 +6931,8 @@ function submitLoginForm(){
   if(execRec){
     if(pw === getManagerPassword(execRec.name)){
       errEl.textContent = ""; document.getElementById("loginPasswordInput").value = "";
-      enterManager(execRec.name);
+      const go = p=>{ masarAuthSync("manager", execRec.employeeId, execRec.name, p); enterManager(execRec.name); };
+      if(pwIsWeak(pw, execRec.employeeId)) forcePwChange("manager", execRec.employeeId, execRec.name, pw, go); else go(pw);
       return;
     }
     errEl.textContent = "بيانات الدخول غير صحيحة"; return;
@@ -6706,7 +6942,8 @@ function submitLoginForm(){
   if(pmRec){
     if(pw === pmRec.password){
       errEl.textContent = ""; document.getElementById("loginPasswordInput").value = "";
-      enterProjectManager(pmRec.employeeId, pmRec.name);
+      const go = p=>{ masarAuthSync("pm", pmRec.employeeId, pmRec.name, p); enterProjectManager(pmRec.employeeId, pmRec.name); };
+      if(pwIsWeak(pw, pmRec.employeeId)) forcePwChange("pm", pmRec.employeeId, pmRec.name, pw, go); else go(pw);
       return;
     }
     errEl.textContent = "بيانات الدخول غير صحيحة"; return;
@@ -7507,7 +7744,8 @@ document.getElementById("changePwSubmit").onclick = ()=>{
   const conf = document.getElementById("changePwConfirm").value;
   const errEl = document.getElementById("changePwError");
   const role = document.getElementById("changePwModal").dataset.role;
-  if(!nw || nw.length<4){ errEl.textContent = "كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل"; return; }
+  if(!nw || nw.length<6){ errEl.textContent = "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل"; return; }
+  if(WEAK_PASSWORDS.includes(nw)){ errEl.textContent = "اختر كلمة مرور غير الافتراضية"; return; }
   if(nw !== conf){ errEl.textContent = "كلمة المرور الجديدة وتأكيدها غير متطابقين"; return; }
   if(role==="pm"){
     const rec = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===currentProjectManagerId);
@@ -10298,7 +10536,7 @@ function buildActivityFilters(){
 }
 
 const ACTION_LABELS = {
-  login:"🟢 تسجيل دخول", okr_free_edit:"✏️ تعديل هدف معتمد (فترة التعديل المفتوح)", goals_dept_edit:"🎛️ صلاحية تعديل أهداف دائرة", okr_dg_approve:"🏛️ اعتماد المدير العام لهدف", okr_dg_undo:"↶ إلغاء قرار المدير العام", okr_assign_owner:"👤 إسناد هدف/نتائج/أنشطة لموظفين", okr_excel_export:"📥 تصدير أهداف إلى Excel", okr_issue_open:"⚠️ تسجيل معوّق / طلب دعم", okr_issue_resolve:"✅ معالجة معوّق", okr_issue_delete:"🗑️ حذف معوّق", dg_note:"📝 ملاحظة المدير العام", plan_cal_print:"🖨️ طباعة تقويم الخطة", plan_cal_ics:"📲 تصدير التقويم للهاتف", goals_add_lock:"🔒 إقفال إضافة الأهداف", goals_add_unlock:"🔓 فتح إضافة الأهداف", goals_edit_lock:"🔒 إقفال تعديل الأهداف", goals_edit_unlock:"🔓 فتح تعديل الأهداف", qv_early_open:"🧪 فتح مبكر لإدخال فترة", qv_early_close:"🧪 إلغاء الفتح المبكر", okr_dg_return:"🏛️ إرجاع هدف بتوجيه المدير العام", qv_lock:"🔒 إقفال ربع", qv_unlock:"🔓 فتح ربع", qv_unlock_kr:"🔓 فتح خانة نتيجة للتعديل", qv_lock_kr:"🔒 إعادة إقفال خانة نتيجة", logout:"⚪ تسجيل خروج", proxy_grant:"🤝 تخويل بالإنابة عن مدير الدائرة", proxy_revoke:"✖️ إلغاء تخويل بالإنابة", proxy_end:"↩️ إنهاء العمل بالإنابة", okr_kr_move:"↔️ نقل نتيجة رئيسية", add_project:"📥 إضافة مشروع",
+  login:"🟢 تسجيل دخول", backup_download:"💾 تنزيل نسخة احتياطية", backup_restore:"♻️ استرجاع من نسخة احتياطية", auth_create_remaining:"🔐 إنشاء الحسابات المحمية", okr_free_edit:"✏️ تعديل هدف معتمد (فترة التعديل المفتوح)", goals_dept_edit:"🎛️ صلاحية تعديل أهداف دائرة", okr_dg_approve:"🏛️ اعتماد المدير العام لهدف", okr_dg_undo:"↶ إلغاء قرار المدير العام", okr_assign_owner:"👤 إسناد هدف/نتائج/أنشطة لموظفين", okr_excel_export:"📥 تصدير أهداف إلى Excel", okr_issue_open:"⚠️ تسجيل معوّق / طلب دعم", okr_issue_resolve:"✅ معالجة معوّق", okr_issue_delete:"🗑️ حذف معوّق", dg_note:"📝 ملاحظة المدير العام", plan_cal_print:"🖨️ طباعة تقويم الخطة", plan_cal_ics:"📲 تصدير التقويم للهاتف", goals_add_lock:"🔒 إقفال إضافة الأهداف", goals_add_unlock:"🔓 فتح إضافة الأهداف", goals_edit_lock:"🔒 إقفال تعديل الأهداف", goals_edit_unlock:"🔓 فتح تعديل الأهداف", qv_early_open:"🧪 فتح مبكر لإدخال فترة", qv_early_close:"🧪 إلغاء الفتح المبكر", okr_dg_return:"🏛️ إرجاع هدف بتوجيه المدير العام", qv_lock:"🔒 إقفال ربع", qv_unlock:"🔓 فتح ربع", qv_unlock_kr:"🔓 فتح خانة نتيجة للتعديل", qv_lock_kr:"🔒 إعادة إقفال خانة نتيجة", logout:"⚪ تسجيل خروج", proxy_grant:"🤝 تخويل بالإنابة عن مدير الدائرة", proxy_revoke:"✖️ إلغاء تخويل بالإنابة", proxy_end:"↩️ إنهاء العمل بالإنابة", okr_kr_move:"↔️ نقل نتيجة رئيسية", add_project:"📥 إضافة مشروع",
   edit_project:"✎ تعديل مشروع", delete_project:"🗑️ حذف مشروع", view_overview:"📊 متابعة (لوحة التقدم)",
   fill_project_detail:"📋 تعبئة خطة تفصيلية", fill_program_card:"🪪 تعبئة بطاقة هدف", change_password:"🔑 تغيير كلمة المرور",
   send_reminder:"📧 إرسال تذكير تأخر", backup_export:"💾 تصدير نسخة احتياطية", add_decision:"📝 تسجيل قرار/ملاحظة", send_request:"📮 إرسال طلب لقسم التخطيط", weekly_report:"📊 إنشاء تقرير أسبوعي", confirm_reminder_sent:"✓ تأكيد إرسال تذكير", bulk_export_plans:"📑 تصدير مجمّع للخطط التفصيلية", change_admin_password:"🔑 تغيير كلمة مرور حساب التخطيط", delete_decision:"🗑️ حذف قرار/ملاحظة", delete_request:"🗑️ حذف طلب", delete_announcement:"🗑️ حذف رسالة تنبيه", view_competition_report:"🏆 عرض تقرير المنافسة", add_planning_note:"📝 إضافة نقطة ملاحظة", mark_planning_note_edited:"🟡 تعليم نقطة كمُعدَّلة", confirm_planning_note:"🟢 تأكيد تنفيذ نقطة", revert_planning_note:"↩️ إرجاع نقطة لغير مُنفَّذة", delete_planning_note:"🗑️ حذف نقطة ملاحظة", add_challenge:"🚨 تسجيل تحدٍّ جديد", resolve_challenge:"✅ حل تحدٍّ داخليًا", escalate_challenge:"⬆️ تصعيد تحدٍّ للمدير العام", dg_respond_challenge:"💬 رد المدير العام على تحدٍّ", delete_challenge:"🗑️ حذف تحدٍّ", change_dg_password:"🔑 تغيير كلمة مرور المدير العام", set_spi_baseline:"🎯 تحديد خط أساس SPI", request_spi_unlock:"🔓 طلب إعادة تحديد خط أساس SPI", approve_spi_unlock:"✅ سماح بإعادة تحديد خط أساس SPI", view_spi_screen:"📈 عرض صفحة مؤشر الأداء الزمني SPI", view_analytics_screen:"🔬 عرض صفحة التحليلات المتقدمة", send_custom_message:"✉️ إرسال مراسلة مخصصة", delete_custom_message:"🗑️ حذف مراسلة من السجل", send_challenge_whatsapp_alert:"📤 تنبيه واتساب بتحدٍّ للمدير التنفيذي", resolve_request:"✅ تنفيذ طلب مع تعليق", edit_request_note:"✎ تعديل تعليق تنفيذ طلب",
@@ -15033,7 +15271,7 @@ const SHELL_HUBS = {
     { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير",  short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["okrreport","تقرير الخطة"]] },
     { key:"hub_goals",  ico:"🎯", label:"الأهداف والاعتماد", short:"الأهداف", members:[["okrreview","اعتماد أهداف الدوائر"],["goals","تحقق الأهداف"],["calendar","تقويم الخطة"]] },
     { key:"hub_follow", ico:"📋", label:"المتابعة",          short:"المتابعة", members:[["decisions","الملاحظات والقرارات"],["requests","طلبات المدراء"],["ref","مرجع الأولويات"]] },
-    { key:"hub_admin",  ico:"⚙️", label:"الإدارة",           short:"الإدارة", members:[["structure","الهيكل والحسابات"],["passwords","كلمات المرور"],["activity","سجل النشاط"],["backup","نسخة احتياطية"]] }
+    { key:"hub_admin",  ico:"⚙️", label:"الإدارة",           short:"الإدارة", members:[["structure","الهيكل والحسابات"],["passwords","كلمات المرور"],["activity","سجل النشاط"],["backup","الحماية والنسخ الاحتياطي"]] }
   ],
   dg: [
     { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء", members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["goals","تحقق الأهداف"],["okrreport","تقرير الخطة"],["calendar","تقويم الخطة"]] }
@@ -15089,7 +15327,7 @@ function shellItemsBase(role){
     { key:"structure", ico:"🏢", label:"الهيكل والحسابات", act:()=> clickEl("navProgramsAdminBtn") },
     { key:"passwords", ico:"🔑", label:"كلمات المرور", act:()=> clickEl("navPasswordsBtn") },
     { key:"activity", ico:"📜", label:"سجل النشاط", act:()=> clickEl("navActivityBtn") },
-    { key:"backup", ico:"💾", label:"نسخة احتياطية", act:()=> clickEl("navBackupBtn") }
+    { key:"backup", ico:"🛡️", label:"الحماية والنسخ الاحتياطي", short:"الحماية", act:()=> openSecurityCenter(), noActive:true }
   ];
   if(role==="dg") return [
     { key:"home", ico:"🏠", label:"الرئيسية", act:()=> openOrgHome(), bottom:true },
