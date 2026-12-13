@@ -6667,7 +6667,7 @@ function toggleCountdownCustomFields(){
 /* ---------------- Screens ---------------- */
 const ADMIN_CLUSTER_SCREENS = ["adminScreen","goalsScreen","yearEndScreen","meetingScreen","passwordsScreen","activityScreen","backupScreen","execSummaryScreen","decisionLogScreen","requestsScreen","weeklyReportScreen","programsAdminScreen","competitionReportScreen","fullMatrixScreen","spiScreen","analyticsScreen","planDocScreen"];
 function showScreen(id){
-  if(id === "loginScreen") masarAuthSignOut();
+  if(id === "loginScreen") masarAuthSignOut(); else if(typeof idleTouch === "function"){ IDLE_SAVED = 0; idleTouch(); }
   ["loginScreen","managerScreen","projectManagerScreen","dgScreen","orgHomeScreen","deptScreen","timelineScreen","yearEndMgrScreen","refScreen","okrAdminScreen","dgMeetScreen","myTasksScreen","calScreen","monScreen","okrReportScreen","secGoalsScreen","perfBoardScreen",...ADMIN_CLUSTER_SCREENS].forEach(s=>{
     document.getElementById(s).classList.toggle("hidden", s!==id);
   });
@@ -6896,6 +6896,55 @@ async function masarBackupReminder(){
     t.querySelector("#secToastGo").onclick = ()=>{ t.remove(); openSecurityCenter(); };
   }catch(e){}
 }
+
+
+// ---------- تسجيل الخروج التلقائي بعد عدم النشاط ----------
+const IDLE_LIMIT_MIN = 30, IDLE_WARN_MIN = 2;          // خروج بعد 30 دقيقة؛ تنبيه قبلها بدقيقتين
+let IDLE_LAST = Date.now(), IDLE_SAVED = 0;
+function idleLoggedIn(){ const l = document.getElementById("loginScreen"); return !!l && l.classList.contains("hidden"); }
+function idleTouch(){
+  IDLE_LAST = Date.now();
+  if(IDLE_LAST - IDLE_SAVED > 20000){ IDLE_SAVED = IDLE_LAST; try{ localStorage.setItem("masar_last_act", String(IDLE_LAST)); }catch(e){} }  // يشترك فيه كل تبويبات المنصة
+  const w = document.getElementById("idleWarn"); if(w) w.remove();
+}
+function idleLast(){ let s = 0; try{ s = Number(localStorage.getItem("masar_last_act")) || 0; }catch(e){} return Math.max(IDLE_LAST, s); }
+function idleLogout(){
+  document.getElementById("idleWarn") && document.getElementById("idleWarn").remove();
+  document.getElementById("forcePwOv") && document.getElementById("forcePwOv").remove();
+  try{ prioCloseModal(); }catch(e){}
+  document.querySelectorAll(".modal-overlay:not(.hidden),.modal:not(.hidden)").forEach(m=>{ if(m.id !== "loginScreen") m.classList.add("hidden"); });
+  const who = currentProjectManagerName || currentManager || (currentDG ? "المدير العام" : ADMIN_NAME);
+  try{ logActivity(who, "logout", "خروج تلقائي بعد " + IDLE_LIMIT_MIN + " دقيقة من عدم النشاط"); }catch(e){}
+  currentManager = null; ACTING = null; currentProjectManagerId = null; currentProjectManagerName = null; currentDG = false;
+  resetLoginForm(); showScreen("loginScreen");
+  const err = document.getElementById("loginError");
+  if(err) err.innerHTML = `<span style="color:#7A5200;">🔒 تم تسجيل خروجك تلقائيًا بعد ${IDLE_LIMIT_MIN} دقيقة من عدم النشاط، حمايةً لبياناتك. سجّل الدخول مجددًا.</span>`;
+}
+function idleCheck(){
+  if(!idleLoggedIn()) return;
+  const idle = Date.now() - idleLast(), limit = IDLE_LIMIT_MIN * 60000, warnAt = limit - IDLE_WARN_MIN * 60000;
+  if(idle >= limit) return idleLogout();
+  if(idle >= warnAt){
+    let w = document.getElementById("idleWarn");
+    if(!w){
+      w = document.createElement("div"); w.id = "idleWarn"; w.className = "fpw-ov";
+      w.innerHTML = `<div class="fpw-box"><div class="fpw-ic">⏳</div><h3>هل ما زلت هنا؟</h3>
+        <p>لم يُسجَّل أي نشاط منذ فترة. سيتم تسجيل خروجك تلقائيًا خلال <b id="idleSec"></b> حمايةً لبياناتك.<br>احفظ ما تعمل عليه أو اضغط «متابعة».</p>
+        <button type="button" class="pr-btn pri" id="idleStay">✋ متابعة العمل</button>
+        <button type="button" class="fpw-cancel" id="idleOut">تسجيل الخروج الآن</button></div>`;
+      document.body.appendChild(w);
+      w.querySelector("#idleStay").onclick = ()=>{ IDLE_SAVED = 0; idleTouch(); };
+      w.querySelector("#idleOut").onclick = idleLogout;
+    }
+    const left = Math.max(0, Math.ceil((limit - idle) / 1000));
+    w.querySelector("#idleSec").textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
+  }else{ const w = document.getElementById("idleWarn"); if(w) w.remove(); }
+}
+["mousedown","keydown","wheel","touchstart","scroll"].forEach(ev=> document.addEventListener(ev, e=>{ if(!(e.target && e.target.closest && e.target.closest("#idleWarn"))) idleTouch(); }, { passive:true, capture:true }));
+let IDLE_MOVE_T = 0; document.addEventListener("mousemove", ()=>{ const n = Date.now(); if(n - IDLE_MOVE_T > 5000){ IDLE_MOVE_T = n; if(!document.getElementById("idleWarn")) idleTouch(); } }, { passive:true });
+window.addEventListener("storage", e=>{ if(e.key === "masar_last_act"){ const w = document.getElementById("idleWarn"); if(w && Date.now() - idleLast() < (IDLE_LIMIT_MIN - IDLE_WARN_MIN) * 60000) w.remove(); } });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) idleCheck(); });   // بعد رجوع الجهاز من السكون
+setInterval(idleCheck, 1000);
 
 /* ---------------- Login screen build ---------------- */
 document.getElementById("loginSubmitBtn").onclick = submitLoginForm;
