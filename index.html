@@ -6697,10 +6697,12 @@ function bkDec(v){
 }
 async function masarBackupData(){
   const out = { app:"masar", project:"nsh-yearly-plan", version:1, createdAt:new Date().toISOString(), by:getActorName(), collections:{} };
+  out.failed = [];
   for(const c of BACKUP_COLLECTIONS){
-    const snap = await db.collection(c).get();
-    out.collections[c] = snap.docs.map(d=> ({ id:d.id, data:bkEnc(d.data()) }));
+    try{ const snap = await db.collection(c).get(); out.collections[c] = snap.docs.map(d=> ({ id:d.id, data:bkEnc(d.data()) })); }
+    catch(e){ out.failed.push(c.replace("nsh_yearly_","")); console.warn("backup skip", c, e && e.code); }
   }
+  if(out.failed.length === BACKUP_COLLECTIONS.length) throw new Error("لا توجد صلاحية قراءة على قاعدة البيانات");
   return out;
 }
 function bkStamp(){ const d = new Date(), p = n=> String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
@@ -6712,7 +6714,7 @@ async function masarBackupDownload(tag){
   const counts = {}; let total = 0; Object.entries(data.collections).forEach(([k,v])=>{ counts[k] = v.length; total += v.length; });
   try{ await db.collection(SETTINGS_COLLECTION).doc("backupInfo").set({ at:new Date().toISOString(), by:getActorName(), total, sizeKB: Math.round(blob.size/1024) }, { merge:true }); }catch(e){}
   logActivity(getActorName(), "backup_download", `${total} سجل`);
-  return { total, sizeKB: Math.round(blob.size/1024) };
+  return { total, sizeKB: Math.round(blob.size/1024), failed: data.failed || [] };
 }
 async function masarRestore(data, mode, onProg){
   const cols = Object.keys(data.collections || {}).filter(c=> BACKUP_COLLECTIONS.includes(c));
@@ -6856,7 +6858,7 @@ async function openSecurityCenter(){
       <button type="button" class="pr-btn" id="secMig" ${migrated >= accts.length ? "disabled" : ""}>⚙️ إنشاء الحسابات المتبقية (${accts.length - migrated})</button> <span class="note-meta" id="secMigMsg"></span>
       <p class="note-meta" style="margin-top:8px;">🔑 حسابات ما زالت بكلمة مرور افتراضية أو ضعيفة: <b>${weak}</b> — سيُطلب من أصحابها تغييرها عند دخولهم القادم.</p></div>`;
   box.querySelector("#secBk").onclick = async e=>{ const b = e.target; b.disabled = true; box.querySelector("#secBkMsg").textContent = "⏳ جارٍ التجهيز…";
-    try{ const r = await masarBackupDownload(); box.querySelector("#secBkMsg").textContent = `✅ تم — ${r.total} سجل (${r.sizeKB} ك.ب)`; }catch(err){ box.querySelector("#secBkMsg").textContent = "❌ " + err.message; } b.disabled = false; };
+    try{ const r = await masarBackupDownload(); box.querySelector("#secBkMsg").innerHTML = `✅ تم — ${r.total} سجل (${r.sizeKB} ك.ب)` + (r.failed.length ? `<br><span class="sec-warn">⚠️ لم تُقرأ (صلاحيات): ${r.failed.join("، ")}</span>` : ""); }catch(err){ box.querySelector("#secBkMsg").textContent = "❌ " + err.message; } b.disabled = false; };
   box.querySelector("#secMig").onclick = async e=>{ if(!confirm("إنشاء الحسابات المحمية لكل من لم يدخل بعد؟ (لا يغيّر شيئًا على المستخدمين)")) return; const b = e.target; b.disabled = true;
     try{ const r = await masarCreateRemaining((i,n)=> box.querySelector("#secMigMsg").textContent = `⏳ ${i} / ${n}`); box.querySelector("#secMigMsg").textContent = `✅ ${r.ok} نجح${r.fail ? ` • ⚠️ ${r.fail} لم يكتمل (أعد المحاولة بعد قليل)` : ""}`; setTimeout(openSecurityCenter, 1500); }
     catch(err){ box.querySelector("#secMigMsg").textContent = "❌ " + err.message; b.disabled = false; } };
