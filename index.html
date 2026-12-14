@@ -854,6 +854,18 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .oc-sb{display:block;width:100%;font-family:inherit;margin-top:6px;background:#F1F5F9;border:1px solid #DCE5EE;border-radius:10px;padding:8px;font-weight:800;font-size:13px;color:#133D64;cursor:pointer;} .oc-sb.pri{background:#133D64;color:#fff;border-color:#133D64;}
 .oc-tk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;} .oc-tk div{background:#F6F9FC;border-radius:10px;text-align:center;padding:6px;} .oc-tk b{display:block;font-size:20px;color:#133D64;} .oc-tk span{font-size:12px;color:#566476;}
 @media (max-width:900px){ .oc-kpis{grid-template-columns:repeat(3,1fr);} .oc-wrap{flex-direction:column;} .oc-side.on{width:auto;max-height:none;min-height:0;} .oc-vp{height:62vh;} }
+.dgv{background:#fff;border:1px solid #DCE6F0;border-inline-start:5px solid #1D6FAD;border-radius:14px;margin:0 0 14px;box-shadow:0 3px 10px rgba(13,43,71,.05);}
+.dgv summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;} .dgv summary::-webkit-details-marker{display:none;}
+.dgv summary b{color:#133D64;font-size:15.5px;} .dgv-tg{margin-inline-start:auto;font-style:normal;color:#1D6FAD;font-weight:900;transition:transform .2s;} .dgv[open] .dgv-tg{transform:rotate(180deg);}
+.dgv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px;}
+.dgv-g{background:#F7FAFD;border:1px solid #E3EAF1;border-radius:12px;padding:10px 12px;}
+.dgv-gh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;} .dgv-gh b{color:#1B2B3C;font-size:14.5px;flex:1 1 260px;line-height:1.6;}
+.dgv-w{background:#EEF2F7;color:#566476;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;} .dgv-p{background:#fff;color:var(--c);border:1.5px solid var(--c);border-radius:999px;padding:0 9px;font-size:13px;font-weight:800;direction:ltr;}
+.dgv-k{margin:8px 0 4px;padding-inline-start:22px;font-size:13.5px;} .dgv-k li{padding:3px 0;border-bottom:1px dashed #E1E8EF;} .dgv-k li:last-child{border-bottom:0;}
+.dgv-k li span{color:#33475B;} .dgv-k li small{color:#7A8899;margin-inline-start:8px;} .dgv-k li b{float:left;font-size:13px;}
+.dgv-s{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:12.5px;} .dgv-s > span:first-child{color:#566476;font-weight:700;}
+.dgv-chip{font-family:inherit;border:1px solid #D5DFE9;background:#fff;color:#40546A;border-radius:999px;padding:2px 10px;font-size:12px;cursor:default;} .dgv-chip.mine{background:#E3F4F4;border-color:#9DD3D6;color:#1E6E74;font-weight:800;cursor:pointer;} .dgv-chip.mine:hover{background:#D3EEEF;}
+.dgv-none{color:#8A6D1F;background:#FFF6DD;border-radius:999px;padding:2px 10px;font-weight:700;}
 .dgfx{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,154,78,.28),rgba(10,30,20,.7) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:dgfxBg .35s ease-out both;cursor:pointer;}
 .dgfx.out{animation:dgfxOut .5s ease-in forwards;}
 .dgfx-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;}
@@ -4401,6 +4413,8 @@ let firebaseReady = false;
 try{
   firebase.initializeApp(FIREBASE_CONFIG);
   db = firebase.firestore();
+  // التخزين المحلي: عند إعادة فتح المنصة خلال 30 دقيقة تُقرأ التغييرات فقط بدل إعادة قراءة كل البيانات (توفير في حصة القراءة)
+  try{ db.enablePersistence({ synchronizeTabs:true }).catch(e=> console.warn("persistence:", e && e.code)); }catch(e){}
   firebaseReady = FIREBASE_CONFIG.apiKey !== "REPLACE_ME";
 }catch(e){ console.error("Firebase init error", e); }
 
@@ -6064,14 +6078,30 @@ function setProjectManagerContact(employeeId, field, value){
 }
 
 /* ---------------- سجل نشاط المدراء (دخول/خروج/إضافة مشاريع) ---------------- */
-function listenToActivityLog(cb){
-  if(!firebaseReady){ cb([]); return; }
-  db.collection(ACTIVITY_LOG_COLLECTION).onSnapshot(snap=>{
+// سجل النشاط كبير ويكبر يوميًا: لا يُحمَّل عند فتح المنصة، بل عند فتح «سجل النشاط» فقط (قسم التخطيط)، وبآخر عدد محدد من السجلات
+let ACT_LOG_LIMIT = 500, ACT_LOG_UNSUB = null, ACT_LOG_CB = null;
+function listenToActivityLog(cb){ ACT_LOG_CB = cb; }
+function startActivityLog(limit){
+  if(!firebaseReady) return;
+  if(limit) ACT_LOG_LIMIT = limit;
+  if(ACT_LOG_UNSUB){ if(!limit) return; ACT_LOG_UNSUB(); ACT_LOG_UNSUB = null; }
+  let q = db.collection(ACTIVITY_LOG_COLLECTION).orderBy("timestamp", "desc");
+  if(ACT_LOG_LIMIT > 0) q = q.limit(ACT_LOG_LIMIT);
+  ACT_LOG_UNSUB = q.onSnapshot(snap=>{
     const arr=[];
     snap.forEach(doc=> arr.push({id:doc.id, ...doc.data()}));
     ALL_ACTIVITY_LOG = arr;
-    cb(arr);
-  }, err=>{ console.error(err); cb([]); });
+    if(ACT_LOG_CB) ACT_LOG_CB(arr);
+    actLogLimitBar();
+  }, err=>{ console.error(err); if(ACT_LOG_CB) ACT_LOG_CB([]); });
+}
+function actLogLimitBar(){
+  const host = document.getElementById("actGeneralView"); if(!host) return;
+  let b = document.getElementById("actLimitBar");
+  if(!b){ b = document.createElement("div"); b.id = "actLimitBar"; b.className = "note-meta"; b.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;"; host.prepend(b); }
+  const full = !(ACT_LOG_LIMIT > 0) || ALL_ACTIVITY_LOG.length < ACT_LOG_LIMIT;
+  b.innerHTML = `📜 ${full ? `يُعرض السجل كاملًا (${ALL_ACTIVITY_LOG.length} سجل)` : `يُعرض آخر <b>${ACT_LOG_LIMIT}</b> سجل — لتوفير حصة قاعدة البيانات`}${full ? "" : ` <button type="button" class="pr-btn" data-actlim="2000" style="padding:3px 10px;">عرض آخر 2000</button><button type="button" class="pr-btn" data-actlim="0" style="padding:3px 10px;">تحميل السجل كاملًا</button>`}`;
+  b.querySelectorAll("[data-actlim]").forEach(x=> x.onclick = ()=>{ const n = Number(x.dataset.actlim); if(n===0 && !confirm("تحميل السجل كاملًا يستهلك قراءات كثيرة من حصة قاعدة البيانات اليومية. متابعة؟")) return; startActivityLog(n===0 ? -1 : n); });
 }
 function logActivity(managerName, action, detail){
   if(!firebaseReady) return;
@@ -6784,7 +6814,7 @@ async function masarBackupDownload(tag){
   const counts = {}; let total = 0; Object.entries(data.collections).forEach(([k,v])=>{ counts[k] = v.length; total += v.length; });
   try{ await db.collection(SETTINGS_COLLECTION).doc("backupInfo").set({ at:new Date().toISOString(), by:getActorName(), total, sizeKB: Math.round(blob.size/1024) }, { merge:true }); }catch(e){}
   logActivity(getActorName(), "backup_download", `${total} سجل`);
-  return { total, sizeKB: Math.round(blob.size/1024), failed: data.failed || [] };
+  return { total, sizeKB: Math.round(blob.size/1024), failed: data.failed || [], counts };
 }
 async function masarRestore(data, mode, onProg){
   const cols = Object.keys(data.collections || {}).filter(c=> BACKUP_COLLECTIONS.includes(c));
@@ -6928,7 +6958,7 @@ async function openSecurityCenter(){
       <button type="button" class="pr-btn" id="secMig" ${migrated >= accts.length ? "disabled" : ""}>⚙️ إنشاء الحسابات المتبقية (${accts.length - migrated})</button> <span class="note-meta" id="secMigMsg"></span>
       <p class="note-meta" style="margin-top:8px;">🔑 حسابات ما زالت بكلمة مرور افتراضية أو ضعيفة: <b>${weak}</b> — سيُطلب من أصحابها تغييرها عند دخولهم القادم.</p></div>`;
   box.querySelector("#secBk").onclick = async e=>{ const b = e.target; b.disabled = true; box.querySelector("#secBkMsg").textContent = "⏳ جارٍ التجهيز…";
-    try{ const r = await masarBackupDownload(); box.querySelector("#secBkMsg").innerHTML = `✅ تم — ${r.total} سجل (${r.sizeKB} ك.ب)` + (r.failed.length ? `<br><span class="sec-warn">⚠️ لم تُقرأ (صلاحيات): ${r.failed.join("، ")}</span>` : ""); }catch(err){ box.querySelector("#secBkMsg").textContent = "❌ " + err.message; } b.disabled = false; };
+    try{ const r = await masarBackupDownload(); box.querySelector("#secBkMsg").innerHTML = `✅ تم — ${r.total} سجل (${r.sizeKB} ك.ب)<br><small>الأكبر: ${Object.entries(r.counts).sort((a,b)=> b[1]-a[1]).slice(0,6).map(([k,v])=> k.replace("nsh_yearly_","") + " " + v).join(" • ")}</small>` + (r.failed.length ? `<br><span class="sec-warn">⚠️ لم تُقرأ (صلاحيات): ${r.failed.join("، ")}</span>` : ""); }catch(err){ box.querySelector("#secBkMsg").textContent = "❌ " + err.message; } b.disabled = false; };
   box.querySelector("#secMig").onclick = async e=>{ if(!confirm("إنشاء الحسابات المحمية لكل من لم يدخل بعد؟ (لا يغيّر شيئًا على المستخدمين)")) return; const b = e.target; b.disabled = true;
     try{ const r = await masarCreateRemaining((i,n)=> box.querySelector("#secMigMsg").textContent = `⏳ ${i} / ${n}`); box.querySelector("#secMigMsg").textContent = `✅ ${r.ok} نجح${r.fail ? ` • ⚠️ ${r.fail} لم يكتمل (أعد المحاولة بعد قليل)` : ""}`; setTimeout(openSecurityCenter, 1500); }
     catch(err){ box.querySelector("#secMigMsg").textContent = "❌ " + err.message; b.disabled = false; } };
@@ -8991,7 +9021,7 @@ document.getElementById("saveAdminPasswordBtn").onclick = ()=>{
     }
   });
 };
-document.getElementById("navActivityBtn").onclick = ()=>{ showScreen("activityScreen"); buildActivityFilters(); switchActivityTab("general"); renderActivityScreen(); };
+document.getElementById("navActivityBtn").onclick = ()=>{ startActivityLog(); showScreen("activityScreen"); buildActivityFilters(); switchActivityTab("general"); renderActivityScreen(); };
 document.getElementById("navBackupBtn").onclick = ()=>{ showScreen("backupScreen"); buildBulkExportFilters(); };
 document.getElementById("execBackBtn").onclick = ()=> showScreen("adminScreen");
 document.getElementById("navDecisionLogBtn").onclick = ()=>{ showScreen("decisionLogScreen"); buildDecisionLogScreen(); renderDecisionLogScreen(); switchDLTab("decisions"); };
@@ -20220,6 +20250,22 @@ function secGoalsPrint(secIds, year){
   logActivity(getActorName(), "okr_secgoals_print", secIds.map(sectionName).join("، ") + " — " + (year || "كل السنوات"));
   setTimeout(()=> window.print(), 300);
 }
+/* ---------- 🏢 أهداف الدائرة (للاطلاع) لرؤساء الأقسام والموظفين — لتعزيز مواءمة أهداف القسم مع أهداف الدائرة ---------- */
+function deptGoalsPanelHTML(deptId, y, mySec){
+  if(!deptId) return "";
+  const goals = okrDeptGoals(deptId, y).filter(okrCountable).sort((a,b)=> dirCodeCmp(a.code, b.code));
+  let open = true; try{ open = localStorage.getItem("masar_dgv_open")!=="0"; }catch(e){}
+  const dm = okrAggregate(goals.map(okrGoalMetrics));
+  const linked = goals.filter(p=> okrSecGoalsOfParent(p.code).some(g=> !g.year || Number(g.year)===Number(y))).length;
+  const body = !goals.length ? `<div class="empty-note" style="margin:8px 0 0;">لا توجد أهداف معتمدة للدائرة في ${okrYLabel(y)} بعد.</div>` : goals.map(p=>{
+    const m = okrGoalMetrics(p), v = m.noData ? null : m.actual;
+    const kids = okrSecGoalsOfParent(p.code).filter(g=> !g.year || Number(g.year)===Number(y));
+    return `<div class="dgv-g"><div class="dgv-gh"><span class="okr-code">${okrGoalLabel(p)}</span><b>${escapeHtml(p.name)}</b><span class="dgv-w">الوزن ${indNum(Number(p.weight)||0,1)}%</span><span class="dgv-p" style="--c:${boardColor(v)}">${v==null ? "—" : v + "%"}</span></div>
+      ${okrKRs(p).length ? `<ol class="dgv-k">${okrKRs(p).map(k=>{ const a = krAch(k); return `<li><span>${escapeHtml(k.name)}</span><small>المستهدف ${escapeHtml(okrFmtVal(k, k.expected))}</small><b style="color:${boardColor(a.pct)}">${a.pct==null ? "—" : a.pct + "%"}</b></li>`; }).join("")}</ol>` : ""}
+      <div class="dgv-s"><span>أهداف الأقسام المنعكسة عليه:</span>${kids.length ? kids.map(g=> `<button type="button" class="dgv-chip${g.sectionId===mySec ? " mine" : ""}" data-dgv-sec="${escapeAttr(g.code)}" ${g.sectionId===mySec ? "" : "disabled"} title="${escapeAttr(g.name)}">${g.sectionId===mySec ? "⭐ " : ""}${escapeHtml(sectionName(g.sectionId))}: ${escapeHtml(g.name.length > 46 ? g.name.slice(0,46) + "…" : g.name)}</button>`).join("") : `<span class="dgv-none">💡 لم يرتبط به أي هدف قسم بعد — فرصة لمساهمة قسمك</span>`}</div></div>`; }).join("");
+  return `<details class="dgv" id="dgvPanel" ${open ? "open" : ""}><summary><b>🏢 أهداف ${escapeHtml(deptName(deptId))}</b><span class="note-meta">للاطلاع • ${goals.length} ${goals.length===1 ? "هدف معتمد" : "أهداف معتمدة"}${goals.length ? ` • إنجاز الدائرة ${dm.noData ? "—" : dm.actual + "%"} • ${linked} من ${goals.length} مرتبطة بأهداف أقسام` : ""}</span><i class="dgv-tg">▾</i></summary>
+    <div class="dgv-body">${body}</div></details>`;
+}
 function renderSecGoals(){
   const box = document.getElementById("secGoalsBox"); if(!box) return;
   if(OKR_UI.year==null) OKR_UI.year = defaultPlanYear();
@@ -20247,7 +20293,7 @@ function renderSecGoals(){
       <div class="pr-kpi" style="border-inline-start:4px solid #1D6FAD;"><div class="k">بانتظار اعتماد مدير الدائرة</div><div class="v">${cnt("pending")}</div></div>
       <div class="pr-kpi" style="border-inline-start:4px solid #1E7A3D;"><div class="k">معتمدة</div><div class="v">${cnt("approved")}</div><div class="s">${cnt("returned")} مُعاد • ${cnt("draft")} مسودة</div></div>
     </div>
-    ${r==="pm" ? okrDelegStripHTML(secs) : ""}
+    ${r==="pm" ? okrDelegStripHTML(secs) + deptGoalsPanelHTML(deptId, y, pmU && pmU.sectionId) : ""}
     ${qvReminderHTML(secs.flatMap(x=> okrSecGoals(x.id, y).filter(p=> !p._shared)), y)}${okrIssuesBannerHTML(secs.flatMap(x=> okrSecGoals(x.id, y).filter(p=> !p._shared)))}
     ${all.length ? `<div style="margin-bottom:10px;"><button type="button" class="pr-tag-btn" style="padding:6px 12px;font-size:13px;" id="secgBoard">📈 لوحة أداء الأهداف</button></div>` : ""}
     ${(all.length || (secs.length===1 && allSecs.length>1 && r!=="pm")) && ICH_UI.view==="chart" ? `<div class="pr-card" style="margin-bottom:16px;"><div class="pr-card-h"><b>نسب أداء أهداف ${secs.length===1 ? escapeHtml(secs[0].name) : "الأقسام"}</b><span class="note-meta">مرّر على الهدف لعرض تفاصيله ونتائجه • اضغط لفتحه</span></div>
@@ -20261,6 +20307,8 @@ function renderSecGoals(){
     ${ICH_UI.view==="chart" && all.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;">${secs.filter(x=>canAddFor(x.id)).map(x=>`<button type="button" class="pr-tag-btn" style="padding:7px 14px;font-size:13px;" data-secg-add="${x.id}">＋ إضافة هدف لـ${escapeHtml(x.name)}</button>`).join("")}</div>` : ""}
     ${goalsAchievementLegendHTML()}`;
   box.querySelectorAll("[data-deleg]").forEach(b=> b.onclick = ()=> openOkrDelegModal(b.dataset.deleg));
+  const dgp = box.querySelector("#dgvPanel"); if(dgp) dgp.ontoggle = ()=>{ try{ localStorage.setItem("masar_dgv_open", dgp.open ? "1" : "0"); }catch(e){} };
+  box.querySelectorAll("[data-dgv-sec]").forEach(b=> b.onclick = ()=>{ const c = b.dataset.dgvSec; OKR_UI.open[c] = true; ICH_UI.view = "table"; renderSecGoals(); setTimeout(()=>{ const el = document.querySelector(`#secGoalsBox [data-okr-card="${CSS.escape(c)}"]`); if(el){ el.scrollIntoView({ behavior:"smooth", block:"start" }); notifFocus(el); } }, 120); });
   const sxb = document.getElementById("secgExcel"); if(sxb) sxb.onclick = ()=> openOkrExportModal({ deptId, secIds: secs.map(x=>x.id), year: y });
   const spb = document.getElementById("secgPrint"); if(spb) spb.onclick = ()=> openSecPrintModal(secs.filter(x=> okrSecGoals(x.id, y).length).map(x=>x.id), y);
   const sgb = document.getElementById("secgBoard"); if(sgb) sgb.onclick = ()=>{ if(r!=="pm"){ BOARD_UI.dept = deptId; BOARD_UI.sec = secs.length===1 ? secs[0].id : ""; } openPerfBoard(); };
