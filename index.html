@@ -871,6 +871,8 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .mc-facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;} .mc-facts span{background:#EEF2F7;color:#40546A;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;}
 .mc-warn{background:#FFF4DC;border:1px solid #F0D48A;color:#7A5200;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px;margin:6px 0;}
 .mc-btns{display:flex;gap:10px;justify-content:center;margin-top:14px;} .mc-btns .pr-btn{min-width:130px;padding:10px 14px;}
+.mt-src{display:inline-flex;align-items:center;gap:4px;width:fit-content;margin-top:4px;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800;} .mt-src i{font-style:normal;font-weight:600;opacity:.8;}
+.mt-src.sec{background:#E3F4F4;color:#1E6E74;} .mt-src.dept{background:#E7EEF8;color:#1D4F86;}
 .dgfx{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,154,78,.28),rgba(10,30,20,.7) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:dgfxBg .35s ease-out both;cursor:pointer;}
 .dgfx.out{animation:dgfxOut .5s ease-in forwards;}
 .dgfx-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;}
@@ -9849,7 +9851,7 @@ function pmeExtraInit(list){
     const pd = document.getElementById("pmeDept").value, ps = document.getElementById("pmeSection").value;
     if(u.deptId===pd && u.sectionId===ps) return alert("هذا هو قسمه الأساسي.");
     if(PME_EXTRA.some(x=> x.deptId===u.deptId && x.sectionId===u.sectionId)) return;
-    PME_EXTRA.push(u); draw(); };
+    PME_EXTRA.push(u); dS.value = ""; fillS(); draw(); };
   draw();
 }
 function fillPMOrgFields(role, deptId, sectionId){
@@ -9936,6 +9938,9 @@ document.getElementById("pmEditSave").onclick = async ()=>{
   const phone = cleanPhoneNumber(document.getElementById("pmePhone").value.trim()), email = document.getElementById("pmeEmail").value.trim();
   const selectedProjectIds = [...pmeSelectedProjectIds];
   const org = { role: document.getElementById("pmeRole").value, deptId: document.getElementById("pmeDept").value, sectionId: document.getElementById("pmeSection").value };
+  // إذا اختار الدائرة/القسم في «يظهر أيضًا في» ولم يضغط «إضافة» — تُضاف تلقائيًا بدل أن تضيع
+  { const xd = (document.getElementById("pmeExDept")||{}).value, xs = (document.getElementById("pmeExSec")||{}).value || "";
+    if(xd && !(xd===org.deptId && xs===org.sectionId) && !PME_EXTRA.some(x=> x.deptId===xd && x.sectionId===xs)) PME_EXTRA.push({ deptId: xd, sectionId: xs }); }
   if(!name || !employeeId || !password){ alert("الرجاء تعبئة الاسم والرقم الوظيفي وكلمة المرور."); return; }
   if(!org.deptId){ alert("الرجاء اختيار الدائرة."); return; }
   if(org.role==="head" && !org.sectionId){ alert("رئيس القسم يجب أن يرتبط بقسم محدد."); return; }
@@ -21468,14 +21473,16 @@ function renderMyTasks(){
     ? `<div class="mt-dv"><span><i>المتوقع</i><b>${escapeHtml(okrFmtVal(k, k.expected))}</b></span><span><i>المتحقق</i><b>${escapeHtml(okrFmtVal(k, k.actual))}</b></span></div>`
     : krQvStripHTML(p, k);
   const pctBox = a=> `<div class="mt-pct"><b style="color:${a.pct==null ? "#9AA7B4" : boardColor(a.pct)}">${a.pct==null ? "—" : a.pct + "%"}</b><span>${a.pct==null ? "لم يُدخل" : "الإنجاز"}</span><i><i style="width:${a.pct==null ? 0 : Math.min(100, a.pct)}%;background:${boardColor(a.pct)}"></i></i></div>`;
-  const krRow = (p, k, ki)=>{ const a = krAch(k); return `<div class="mt-row mt-krr"><div class="mt-n">${okrNoTag(okrKrNo(p,ki))}<b>${escapeHtml(k.name)}</b><small>${okrGoalLabel(p)}: ${escapeHtml(p.name)}${p._sec ? " • " + escapeHtml(sectionName(p.sectionId)) : ""}</small></div>
+  // الجهة صاحبة الهدف (التي أسندت المهمة): القسم ودائرته، أو الدائرة مباشرة
+  const src = p=> `<span class="mt-src ${p._sec ? "sec" : "dept"}">${p._sec ? `🏷️ ${escapeHtml(sectionName(p.sectionId))} <i>— ${escapeHtml(deptName(p.deptId))}</i>` : `🏢 ${escapeHtml(deptName(p.deptId))}`}</span>`;
+  const krRow = (p, k, ki)=>{ const a = krAch(k); return `<div class="mt-row mt-krr"><div class="mt-n">${okrNoTag(okrKrNo(p,ki))}<b>${escapeHtml(k.name)}</b><small>${okrGoalLabel(p)}: ${escapeHtml(p.name)}</small>${src(p)}</div>
     <div class="mt-v">${vals(p, k)}${krPaceHTML(p, k)}</div>${pctBox(a)}<div class="mt-b">${btns(p,k,ki)}</div></div>`; };
   box.innerHTML = `<div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">📋 مهامي <button type="button" class="pr-btn" style="font-size:13px;vertical-align:middle;" onclick="openPlanCal({mine:true})">📅 تقويمي</button></h1><div class="note-meta" style="font-size:13.5px;">ما أُسند إليك من أهداف ونتائج وأنشطة — حدّث إنجازها وحالتها من هنا مباشرة</div></div>${okrYearTabsHTML(y, "data-mt-year")}</div>
     <div class="pr-kpis"><div class="pr-kpi"><div class="k">أهداف مسندة</div><div class="v">${d.goals.length}</div></div><div class="pr-kpi"><div class="k">نتائج مسندة</div><div class="v">${d.krs.length + d.goals.reduce((t,p)=> t + okrKRs(p).length, 0)}</div></div><div class="pr-kpi"><div class="k">أنشطة مسندة</div><div class="v">${d.acts.length}</div></div><div class="pr-kpi" style="border-inline-start:4px solid ${d.due ? "#B3202E" : "#1E7A3D"};"><div class="k">تحتاج إجراء</div><div class="v">${d.due}</div></div></div>
     ${!d.total ? `<div class="empty-note">لا توجد مهام مسندة إليك في ${okrYLabel(y)}.</div>` : ""}
-    ${d.goals.length ? `<h2 class="bd-h">🎯 الأهداف المسندة إليك</h2>${d.goals.map(p=> `<div class="mt-goal"><div class="mt-gh"><span class="okr-code">${okrGoalLabel(p)}</span><b>${escapeHtml(p.name)}</b>${okrStatusChip(p)}</div>${okrKRs(p).map((k,ki)=> krRow(p,k,ki)).join("") || `<div class="empty-note">لا توجد نتائج.</div>`}</div>`).join("")}` : ""}
+    ${d.goals.length ? `<h2 class="bd-h">🎯 الأهداف المسندة إليك</h2>${d.goals.map(p=> `<div class="mt-goal"><div class="mt-gh"><span class="okr-code">${okrGoalLabel(p)}</span><b>${escapeHtml(p.name)}</b>${src(p)}${okrStatusChip(p)}</div>${okrKRs(p).map((k,ki)=> krRow(p,k,ki)).join("") || `<div class="empty-note">لا توجد نتائج.</div>`}</div>`).join("")}` : ""}
     ${d.krs.length ? `<h2 class="bd-h">📈 النتائج الرئيسية المسندة إليك</h2><div class="mt-goal">${d.krs.map(x=> krRow(x.p, x.k, x.ki)).join("")}</div>` : ""}
-    ${d.acts.length ? `<h2 class="bd-h">🗂️ الأنشطة المسندة إليك</h2><div class="mt-goal">${d.acts.map(x=>{ const late = actLate(x.a), st = actStatus(x.a); return `<div class="mt-row"><div class="mt-n">${okrNoTag(okrActNo(x.p,x.ki,x.j))}<b>${escapeHtml(x.a.name||"")}</b><small>${okrNoTag(okrKrNo(x.p,x.ki))}${escapeHtml(x.k.name)}</small></div>
+    ${d.acts.length ? `<h2 class="bd-h">🗂️ الأنشطة المسندة إليك</h2><div class="mt-goal">${d.acts.map(x=>{ const late = actLate(x.a), st = actStatus(x.a); return `<div class="mt-row"><div class="mt-n">${okrNoTag(okrActNo(x.p,x.ki,x.j))}<b>${escapeHtml(x.a.name||"")}</b><small>${okrNoTag(okrKrNo(x.p,x.ki))}${escapeHtml(x.k.name)} • ${okrGoalLabel(x.p)}: ${escapeHtml(x.p.name)}</small>${src(x.p)}</div>
       <div class="mt-v">📅 ${escapeHtml(actPeriodTxt(x.a))}</div><div class="mt-p">${okrStatus(x.p)==="approved" ? `<button type="button" class="ij-tag ij-st-btn ${late ? "late" : ACT_STATUS[st].cls}" data-act-cyc="${x.p.code}|${x.ki}|${x.j}" title="اضغط لتغيير الحالة">${late ? "متأخر • " + ACT_STATUS[st].label : ACT_STATUS[st].label} ⟳</button>` : actTag(x.a)}</div><div class="mt-b"><button type="button" class="mt-btn" data-okr-acts="${x.p.code}|${x.ki}|${x.j}" title="عرض النشاط المسند إليك">🗂️ عرض</button></div></div>`; }).join("")}</div>` : ""}`;
   try{ const top = box.querySelector(".okr-top"); if(top){ const krsAll = [...d.krs, ...d.goals.flatMap(p=> okrKRs(p).map((k,ki)=> ({ p, k, ki })))]; top.insertAdjacentHTML("afterend", myTasksHeroHTML({ krs: krsAll, acts: d.acts }, y || defaultPlanYear())); if(!box._dvOnce){ box._dvOnce = true; dvAnimate(box); } } }catch(e){ console.error(e); }
   box.querySelectorAll("[data-mt-year]").forEach(b=> b.onclick = ()=>{ OKR_UI.year = Number(b.dataset.mtYear)||0; renderMyTasks(); });
