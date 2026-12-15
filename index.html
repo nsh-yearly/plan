@@ -4425,6 +4425,7 @@ try{
   firebase.initializeApp(FIREBASE_CONFIG);
   db = firebase.firestore();
   // التخزين المحلي: عند إعادة فتح المنصة خلال 30 دقيقة تُقرأ التغييرات فقط بدل إعادة قراءة كل البيانات (توفير في حصة القراءة)
+  try{ if(firebase.auth) authReady(); }catch(e){}
   try{ db.enablePersistence({ synchronizeTabs:true }).catch(e=> console.warn("persistence:", e && e.code)); }catch(e){}
   firebaseReady = FIREBASE_CONFIG.apiKey !== "REPLACE_ME";
 }catch(e){ console.error("Firebase init error", e); }
@@ -6869,17 +6870,27 @@ async function authCreateOrSignIn(A, key, pw, meta){
   }
   throw new Error("auth: too many versions");
 }
+// ⚠️ توفير القراءات: أي تغيّر في هوية Firebase Auth يجعل Firestore يعيد قراءة كل البيانات المفتوحة.
+// لذلك: لا تسجيل خروج من Auth عند الخروج من المنصة، ولا إعادة دخول إن كان الجهاز مسجّلًا أصلًا بنفس الحساب.
+var AUTH_READY;
+function authReady(){ if(!AUTH_READY) AUTH_READY = new Promise(res=>{ try{ const un = firebase.auth().onAuthStateChanged(u=>{ un(); res(u); }); }catch(e){ res(null); } }); return AUTH_READY; }
 function masarAuthSync(kind, id, name, pw){
   if(!authAvailable() || AUTH_SYNC_BUSY) return;
   AUTH_SYNC_BUSY = true;
-  authCreateOrSignIn(firebase.auth(), authKey(kind, id), pw, { kind, id, name })
+  const key = authKey(kind, id);
+  authReady().then(()=>{
+    const cu = firebase.auth().currentUser;
+    if(cu && String(cu.email||"").startsWith(key + ".v")) return; // نفس الحساب مسجّل على هذا الجهاز — لا شيء
+    return authCreateOrSignIn(firebase.auth(), key, pw, { kind, id, name });
+  })
     .catch(e=> console.warn("auth sync (غير مؤثر على الدخول):", e && (e.code || e.message)))
     .finally(()=>{ AUTH_SYNC_BUSY = false; });
 }
 function masarAuthPwChanged(newPw){
   try{ const u = authAvailable() && firebase.auth().currentUser; if(u) u.updatePassword(authPw(newPw)).catch(e=> console.warn("auth pw (يُصلَح تلقائيًا في الدخول القادم):", e && e.code)); }catch(e){}
 }
-function masarAuthSignOut(){ try{ if(authAvailable() && firebase.auth().currentUser) firebase.auth().signOut(); }catch(e){} }
+// لا نسجّل الخروج من Firebase Auth عند الخروج من المنصة (حاليًا القواعد لا تعتمد عليه) — لتجنب إعادة قراءة كل البيانات
+function masarAuthSignOut(){ /* يُفعَّل عند تطبيق القواعد المقفلة (الخطوة 3) */ }
 // كل حسابات المنصة مع كلمات مرورها الحالية (للعداد ولإنشاء الحسابات المتبقية)
 function masarAllAccounts(){
   const list = [{ kind:"admin", id:"admin", name:"قسم التخطيط (admin)", pw: ADMIN_PASSWORD_CURRENT || ADMIN_PASSWORD }, { kind:"dg", id:"dg", name:"المدير العام (dg)", pw: DG_PASSWORD_CURRENT || DG_PASSWORD }];
