@@ -891,6 +891,35 @@ details[open]>summary .dx-chev{transform:rotate(180deg);}
 .dlg-tbw{background:#fff;border:1px solid #E3EAF1;border-radius:14px;overflow:auto;} .dlg-tb{width:100%;border-collapse:collapse;font-size:13.5px;}
 .dlg-tb th{background:#133D64;color:#fff;padding:9px 12px;text-align:start;font-weight:800;} .dlg-tb td{padding:8px 12px;border-bottom:1px solid #EDF1F5;vertical-align:middle;} .dlg-tb tr:hover td{background:#F8FBFE;}
 .dlg-sec{font-weight:800;color:#133D64;white-space:nowrap;} .dlg-chip{display:inline-flex;align-items:center;gap:4px;background:#E3F4F4;color:#1E6E74;border-radius:999px;padding:2px 10px;margin:2px;font-weight:700;font-size:12.5px;} .dlg-chip small{color:#5D7E80;font-weight:600;}
+.gm-scope{background:#EEF5FB;color:#133D64;border:1px solid #CFE0F0;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;align-self:center;}
+.gm-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;} .gm-bar .org-search{flex:1 1 240px;}
+.gm-tools{display:flex;gap:6px;flex-wrap:wrap;} .gm-tools button{border:1px solid #D5DFEA;background:#fff;border-radius:10px;padding:7px 11px;font:inherit;font-weight:700;font-size:13px;color:#133D64;cursor:pointer;} .gm-tools button:hover{background:#EEF5FB;}
+.gm-lv{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;} .gm-lvc{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #DCE5EE;background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#566476;cursor:pointer;user-select:none;}
+.gm-lvc input{display:none;} .gm-lvc b{background:#EEF2F7;border-radius:999px;padding:0 7px;font-size:11.5px;} .gm-lvc.on{border-color:var(--c,#B3202E);color:#133D64;background:color-mix(in srgb,var(--c,#B3202E) 8%,#fff);} .gm-lvc:not(.on) svg{opacity:.35;} .gm-lvc.warn{--c:#B3202E;}
+.gm-unl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;} .gm-uc{border:1px dashed #E3A5AC;background:#FDF1F2;color:#B3202E;border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;}
+.gm-big{background:#FFF6E0;border:1px solid #F1D9A0;color:#8A5A00;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;margin-bottom:8px;}
+.gm-main{display:flex;gap:12px;align-items:stretch;} .gm-cv{flex:1;min-width:0;height:72vh;min-height:480px;background:#fff radial-gradient(#E4EBF2 1px,transparent 1px) 0 0/22px 22px;border:1px solid #E3EAF1;border-radius:16px;overflow:hidden;position:relative;}
+.gm-svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none;font-family:inherit;} .gm-svg:active{cursor:grabbing;}
+.gm-e{stroke:#B9C6D4;stroke-width:1.4;transition:opacity .15s;} .gm-e.feed{stroke:#2FA5A0;stroke-width:1.8;stroke-dasharray:5 3;} .gm-e.bridge{stroke:#AFBCCB;stroke-dasharray:1 3;stroke-width:1.5;}
+.gm-n{cursor:pointer;transition:opacity .15s;} .gm-hit{fill:transparent;} .gm-n.draft .gm-sh{stroke-dasharray:4 3;}
+.gm-halo{fill:none;stroke:#D9303E;stroke-width:2.5;stroke-dasharray:5 4;animation:gmSpin 6s linear infinite;} @keyframes gmSpin{to{stroke-dashoffset:-90;}}
+.gm-pct{fill:#fff;font-weight:800;text-anchor:middle;pointer-events:none;} .gm-lb{fill:#2B3B4E;font-size:11px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3.5px;pointer-events:none;}
+.t-dir .gm-lb{font-size:13.5px;font-weight:800;fill:#133D64;} .t-dkr .gm-lb,.t-skr .gm-lb,.t-act .gm-lb{display:none;} .z-hi .t-dkr .gm-lb,.z-hi .t-skr .gm-lb,.z-hi .t-act .gm-lb{display:block;font-size:9.5px;} .z-lo .t-sg .gm-lb,.z-lo .t-prio .gm-lb{display:none;}
+.gm-n:hover .gm-lb{display:block;} .gm-n:hover .gm-sh{filter:drop-shadow(0 2px 4px rgba(19,61,100,.35));}
+.gm-svg.focus .gm-n:not(.on){opacity:.12;} .gm-svg.focus .gm-e:not(.on){opacity:.06;} .gm-svg.focus .gm-e.on{stroke:#133D64;stroke-width:2.2;} .gm-svg.focus .gm-e.feed.on{stroke:#1E8C93;}
+.gm-svg.focus .gm-n.on .gm-lb{display:block;} .gm-n.me .gm-sh{filter:drop-shadow(0 0 6px rgba(35,126,194,.9));}
+.gm-n.hit .gm-sh{filter:drop-shadow(0 0 5px #F2B705) drop-shadow(0 0 2px #F2B705);} .gm-n.hit .gm-lb{display:block;fill:#7A5A00;}
+.gm-side{width:300px;flex:none;background:#fff;border:1px solid #E3EAF1;border-radius:16px;padding:14px;height:72vh;min-height:480px;overflow:auto;font-size:13px;}
+.gm-s-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;color:#133D64;padding-bottom:8px;border-bottom:3px solid #E3EAF1;margin-bottom:10px;} .gm-s-t{color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;}
+.gm-s-x{border:none;background:#EEF2F7;border-radius:8px;width:28px;height:28px;cursor:pointer;} .gm-s-n{font-weight:800;font-size:15px;color:#1B2B3C;line-height:1.6;} .gm-s-u{color:#5D6C7E;margin:4px 0 10px;}
+.gm-s-p{display:flex;align-items:center;gap:8px;margin-bottom:10px;} .gm-s-p b{font-size:16px;} .gm-s-w{background:#FDF1F2;color:#B3202E;border-radius:8px;padding:6px 10px;font-weight:700;margin-bottom:8px;}
+.gm-s-k{display:flex;gap:8px;margin:6px 0 4px;} .gm-s-k span{flex:1;background:#F4F7FA;border-radius:8px;padding:6px;text-align:center;color:#566476;font-weight:700;} .gm-s-k b{color:#133D64;}
+.gm-s-sec{font-weight:800;color:#133D64;margin:12px 0 6px;} .gm-s-li{display:flex;width:100%;align-items:center;gap:6px;text-align:start;border:1px solid #EDF1F5;background:#FBFCFE;border-radius:9px;padding:6px 8px;margin-bottom:4px;font:inherit;font-size:12.5px;cursor:pointer;color:#2B3B4E;} .gm-s-li:hover{background:#EEF5FB;} .gm-s-li b{margin-inline-start:auto;font-size:12px;}
+.gm-s-open{width:100%;margin-top:12px;border:none;background:#133D64;color:#fff;border-radius:10px;padding:9px;font:inherit;font-weight:800;cursor:pointer;}
+.gm-help{padding-inline-start:18px;line-height:1.9;color:#3D4D60;margin:0;} .gm-s-tot{margin-top:12px;color:#5D6C7E;font-weight:700;}
+.gm-leg{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:#566476;} .gm-leg span{display:inline-flex;align-items:center;gap:6px;} .gm-leg i{width:11px;height:11px;border-radius:50%;display:inline-block;}
+#goalMapBox.gm-full{position:fixed;inset:0;z-index:900;background:#F5F8FB;max-width:none;padding:14px;overflow:auto;} #goalMapBox.gm-full .gm-cv,#goalMapBox.gm-full .gm-side{height:calc(100vh - 230px);}
+@media (max-width:900px){ .gm-main{flex-direction:column;} .gm-side{width:auto;height:auto;min-height:0;} }
 .dgfx{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,154,78,.28),rgba(10,30,20,.7) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:dgfxBg .35s ease-out both;cursor:pointer;}
 .dgfx.out{animation:dgfxOut .5s ease-in forwards;}
 .dgfx-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;}
@@ -2690,6 +2719,7 @@ tr.rejected-row td{background:#FDF6F6;}
 
 <!-- ===================== صفحة الدائرة ===================== -->
 <div id="perfBoardScreen" class="hidden"><div class="dash-wrap" id="perfBoardBox"></div></div>
+<div id="goalMapScreen" class="hidden"><div class="dash-wrap" id="goalMapBox"></div></div>
 <div id="delegScreen" class="hidden"><div class="dash-wrap" id="delegBox"></div></div>
 <div id="deptGoalsViewScreen" class="hidden"><div class="dash-wrap" id="deptGoalsViewBox"></div></div>
 <div id="orgChartScreen" class="hidden"><div class="dash-wrap oc-dash" id="orgChartBox"></div></div>
@@ -6796,7 +6826,7 @@ function toggleCountdownCustomFields(){
 const ADMIN_CLUSTER_SCREENS = ["adminScreen","goalsScreen","yearEndScreen","meetingScreen","passwordsScreen","activityScreen","backupScreen","execSummaryScreen","decisionLogScreen","requestsScreen","weeklyReportScreen","programsAdminScreen","competitionReportScreen","fullMatrixScreen","spiScreen","analyticsScreen","planDocScreen"];
 function showScreen(id){
   if(id === "loginScreen"){ try{ GRP_OPEN.clear(); }catch(e){} masarAuthSignOut(); MOH27_NOTICE_SESSION = false; const mn = document.getElementById("mhNotice"); if(mn) mn.remove(); } else if(typeof moh27Notice === "function" && !MOH27_NOTICE_SESSION) setTimeout(moh27Notice, 1800); else if(typeof idleTouch === "function"){ IDLE_SAVED = 0; idleTouch(); }
-  ["loginScreen","managerScreen","projectManagerScreen","dgScreen","orgHomeScreen","deptScreen","timelineScreen","yearEndMgrScreen","refScreen","okrAdminScreen","dgMeetScreen","myTasksScreen","calScreen","monScreen","okrReportScreen","secGoalsScreen","perfBoardScreen","orgChartScreen","deptGoalsViewScreen","delegScreen",...ADMIN_CLUSTER_SCREENS].forEach(s=>{
+  ["loginScreen","managerScreen","projectManagerScreen","dgScreen","orgHomeScreen","deptScreen","timelineScreen","yearEndMgrScreen","refScreen","okrAdminScreen","dgMeetScreen","myTasksScreen","calScreen","monScreen","okrReportScreen","secGoalsScreen","perfBoardScreen","orgChartScreen","deptGoalsViewScreen","delegScreen","goalMapScreen",...ADMIN_CLUSTER_SCREENS].forEach(s=>{
     document.getElementById(s).classList.toggle("hidden", s!==id);
   });
   document.getElementById("adminPersistentNav").classList.toggle("hidden", !ADMIN_CLUSTER_SCREENS.includes(id));
@@ -15442,6 +15472,7 @@ function shellItems(role){
     if(false) items.splice(1, 0, { key:"dept", ico:"🏢", label:"أهداف الدائرة", act:()=>{ const me = ALL_PROJECT_MANAGERS.find(m=>m.employeeId===currentProjectManagerId)||{}; if(me.deptId) openDeptScreen(me.deptId); else alert("حسابك غير مُسنَد لدائرة بعد."); }, bottom:true });
   }
   items.push({ key:"calendar", ico:"📅", label:"تقويم الخطة", act:()=> openPlanCal() });
+  items.push({ key:"goalmap", ico:"🕸️", label:"خارطة الإسقاطات", act:()=> openGoalMap() });
   if((role==="admin" || role==="manager" || role==="pm") && canSeeDelegTab()) items.push({ key:"delegations", ico:"✍️", label:"التفويضات", act:()=> openDelegScreen() });
   if(role==="admin" || role==="dg" || role==="manager") items.push({ key:"orgchart", ico:"🗂️", label:"الهيكل التنظيمي", act:()=> openOrgChart() });
   if(role!=="pm" || okrIsEntrantOf((okrMyHeadRec()||{}).sectionId)) items.push({ key:"inputmon", ico:"🔎", label:"متابعة الإدخال", act:()=> openInputMonitor() });
@@ -15455,21 +15486,21 @@ function shellItems(role){
 const SHELL_HUBS = {
   manager: [
     { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["goals","حسب الاتجاهات"],["okrreport","تقرير الخطة"]] },
-    { key:"hub_goals",  ico:"🎯", label:"الأهداف",          short:"الأهداف", members:[["input","أهداف الدائرة"],["secgoals","أهداف الأقسام"],["delegations","التفويضات"],["calendar","تقويم الخطة"]] },
+    { key:"hub_goals",  ico:"🎯", label:"الأهداف",          short:"الأهداف", members:[["input","أهداف الدائرة"],["secgoals","أهداف الأقسام"],["delegations","التفويضات"],["goalmap","🕸️ خارطة الإسقاطات"],["calendar","تقويم الخطة"]] },
     { key:"hub_follow", ico:"📋", label:"المتابعة",         short:"المتابعة", members:[["comms","الملاحظات والتحديات"],["ref","مرجع الأولويات"],["orgchart","الهيكل التنظيمي"]] }
   ],
   pm: [
     { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["okrreport","تقرير الخطة"]] },
-    { key:"hub_goals",  ico:"🎯", label:"الأهداف والمهام",  short:"الأهداف", members:[["mytasks","مهامي"],["secgoals","أهداف القسم"],["deptgoalsview","أهداف الدائرة"],["delegations","التفويضات"],["calendar","تقويم الخطة"]] }
+    { key:"hub_goals",  ico:"🎯", label:"الأهداف والمهام",  short:"الأهداف", members:[["mytasks","مهامي"],["secgoals","أهداف القسم"],["deptgoalsview","أهداف الدائرة"],["delegations","التفويضات"],["goalmap","🕸️ خارطة الإسقاطات"],["calendar","تقويم الخطة"]] }
   ],
   admin: [
     { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير",  short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["okrreport","تقرير الخطة"]] },
-    { key:"hub_goals",  ico:"🎯", label:"الأهداف والاعتماد", short:"الأهداف", members:[["okrreview","اعتماد أهداف الدوائر"],["goals","تحقق الأهداف"],["calendar","تقويم الخطة"]] },
+    { key:"hub_goals",  ico:"🎯", label:"الأهداف والاعتماد", short:"الأهداف", members:[["okrreview","اعتماد أهداف الدوائر"],["goals","تحقق الأهداف"],["goalmap","🕸️ خارطة الإسقاطات"],["calendar","تقويم الخطة"]] },
     { key:"hub_follow", ico:"📋", label:"المتابعة",          short:"المتابعة", members:[["decisions","الملاحظات والقرارات"],["requests","طلبات المدراء"],["ref","مرجع الأولويات"]] },
     { key:"hub_admin",  ico:"⚙️", label:"الإدارة",           short:"الإدارة", members:[["orgchart","🗂️ الهيكل التنظيمي"],["structure","الهيكل والحسابات"],["delegations","التفويضات"],["passwords","كلمات المرور"],["activity","سجل النشاط"],["backup","الحماية والنسخ الاحتياطي"]] }
   ],
   dg: [
-    { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء", members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["goals","تحقق الأهداف"],["okrreport","تقرير الخطة"],["calendar","تقويم الخطة"],["orgchart","الهيكل التنظيمي"]] }
+    { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير", short:"الأداء", members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["goals","تحقق الأهداف"],["okrreport","تقرير الخطة"],["goalmap","🕸️ خارطة الإسقاطات"],["calendar","تقويم الخطة"],["orgchart","الهيكل التنظيمي"]] }
   ]
 };
 let SHELL_ITEMS = [];
@@ -15567,7 +15598,7 @@ function shellKeyForScreen(id){
   const role = currentRole();
   const map = { orgHomeScreen:"home", deptScreen: role==="manager" ? "dept" : "home", timelineScreen:"timeline", goalsScreen:"goals", adminScreen:"projects",
     meetingScreen:"meeting", weeklyReportScreen:"weekly", competitionReportScreen:"competition", fullMatrixScreen:"matrix", spiScreen:"spi", planDocScreen:"plandoc",
-    analyticsScreen:"analytics", refScreen:"ref", okrAdminScreen:"okrreview", dgMeetScreen:"dgmeet", myTasksScreen:"mytasks", calScreen:"calendar", monScreen:"inputmon", okrReportScreen:"okrreport", secGoalsScreen:"secgoals", perfBoardScreen:"board", orgChartScreen:"orgchart", deptGoalsViewScreen:"deptgoalsview", delegScreen:"delegations", yearEndScreen:"yearend", yearEndMgrScreen:"yearend", decisionLogScreen:"decisions", requestsScreen:"requests", programsAdminScreen:"structure", passwordsScreen:"passwords", activityScreen:"activity", backupScreen:"backup" };
+    analyticsScreen:"analytics", refScreen:"ref", okrAdminScreen:"okrreview", dgMeetScreen:"dgmeet", myTasksScreen:"mytasks", calScreen:"calendar", monScreen:"inputmon", okrReportScreen:"okrreport", secGoalsScreen:"secgoals", perfBoardScreen:"board", orgChartScreen:"orgchart", deptGoalsViewScreen:"deptgoalsview", delegScreen:"delegations", goalMapScreen:"goalmap", yearEndScreen:"yearend", yearEndMgrScreen:"yearend", decisionLogScreen:"decisions", requestsScreen:"requests", programsAdminScreen:"structure", passwordsScreen:"passwords", activityScreen:"activity", backupScreen:"backup" };
   return map[id] || null;
 }
 function shellItemHTML(it, light){
@@ -20177,6 +20208,256 @@ function okrSecWeightWarn(sectionId, year){
   return (s===100 ? `<span class="perf-chip" style="background:#E3F2E8;color:#1E7A3D;">مجموع أوزان الأهداف 100%</span>` : `<span class="perf-chip" style="background:#FCE9D6;color:#A24A08;">⚠️ مجموع أوزان الأهداف ${indNum(s,1)}%</span>`) + okrKrTotalChip(g.filter(p=> !p._shared));
 }
 function okrDelegNoteHTML(secs){ const me = okrMyHeadRec(); return me && secs.some(x=> okrIsDelegateOf(x.id)) ? `<div class="okr-deleg" style="background:#E3F2E8;border-color:#BFE0CA;">✅ أنت مفوَّض بإدخال أهداف القسم ونتائجها وتحديث إنجازها وإرسالها لاعتماد مدير الدائرة.</div>` : ""; }
+/* ---------- 🕸️ خارطة إسقاطات الأهداف والنتائج (شبكة مفاهيمية) ---------- */
+const GM_TYPES = {
+  prio: { name:"الأولويات",        one:"أولوية",           ico:"⭐", r:17, fill:"#6B4FBB", lvl:0, shape:"diamond" },
+  dir:  { name:"توجهات المديرية",  one:"توجه استراتيجي",   ico:"🧭", r:30, fill:"#133D64", lvl:1, shape:"hex" },
+  dg:   { name:"أهداف الدوائر",    one:"هدف دائرة",        ico:"🎯", r:22, fill:"#1D6FAD", lvl:2, shape:"circle" },
+  dkr:  { name:"نتائج الدوائر",    one:"نتيجة رئيسية (دائرة)", ico:"📈", r:10, fill:"#1E8C93", lvl:3, shape:"square" },
+  sg:   { name:"أهداف الأقسام",    one:"هدف قسم",          ico:"🏷️", r:15, fill:"#3E8ED0", lvl:4, shape:"circle" },
+  skr:  { name:"نتائج الأقسام",    one:"نتيجة رئيسية (قسم)",  ico:"📊", r:8,  fill:"#2FA5A0", lvl:5, shape:"square" },
+  act:  { name:"الأنشطة",          one:"نشاط",             ico:"🗂️", r:5,  fill:"#8A97A6", lvl:6, shape:"circle" }
+};
+const GM_UI = { year:null, dept:"", q:"", show:null, warn:true, sel:null, z:1, tx:0, ty:0, built:null, sim:null, fsc:false };
+function gmCol(pct){ return pct==null ? "#B5C0CC" : pct>=80 ? "#1E7A3D" : pct>=60 ? "#C98A00" : "#B3202E"; }
+function gmTrunc(s, n){ s = String(s||""); return s.length>n ? s.slice(0, n-1) + "…" : s; }
+function gmScopeLabel(){ const r = currentRole(); return r==="manager" ? deptName(deptOfManager(currentManager)) : r==="pm" ? "مسار قسمك" : (GM_UI.dept ? deptName(GM_UI.dept) : "كل الدوائر"); }
+function gmBuild(){
+  const r = currentRole(), y = GM_UI.year, yr = p=> !y || !p.year || Number(p.year)===Number(y);
+  let depts = [], secIds = null, narrow = false;
+  if(r==="admin" || r==="dg") depts = GM_UI.dept ? [GM_UI.dept] : DEPARTMENTS.map(d=> d.id);
+  else if(r==="manager"){ const d = deptOfManager(currentManager); depts = d ? [d] : []; }
+  else if(r==="pm"){ const me = okrMyHeadRec(); if(me){ const ids = pmMySecIds(); if(ids.length){ secIds = new Set(ids); narrow = true; } depts = [...new Set(pmUnits(me).map(u=> u.deptId).filter(Boolean))]; if(!depts.length && me.deptId) depts = [me.deptId]; } }
+  const dset = new Set(depts);
+  let sgs = SEC_GOALS.filter(p=> yr(p) && dset.has(p.deptId) && (!secIds || secIds.has(p.sectionId)));
+  let dgs = PROGRAMS.filter(p=> yr(p) && dset.has(p.deptId));
+  if(narrow){ const keep = new Set(sgs.map(p=> p.parentCode).filter(Boolean)); const sc = new Set(sgs.map(p=> p.code));
+    dgs = dgs.filter(p=> keep.has(p.code) || (p.keyResults||[]).some(k=> k.src && sc.has(k.src.code))); }
+  const nodes = [], edges = [], byId = {};
+  const add = (id, t, o)=>{ if(byId[id]) return byId[id]; const n = { id, t, ...o, up:[], down:[] }; nodes.push(n); byId[id] = n; return n; };
+  const link = (a, b, kind)=>{ const A = byId[a], B = byId[b]; if(!A || !B || A===B) return; if(edges.some(e=> e.a===A && e.b===B)) return; const e = { a:A, b:B, kind: kind||"" }; edges.push(e); A.down.push(B); B.up.push(A); };
+  const goalPct = p=>{ if(!okrCountable(p)) return null; const m = okrGoalMetrics(p); return m.noData ? (m.krCount ? 0 : null) : m.actual; };
+  // التوجهات
+  const dirsAll = typeof DIRECTIONS!=="undefined" ? DIRECTIONS : [];
+  dirsAll.forEach(d=>{ const gs = dgs.filter(p=> okrGoalDirs(p).includes(String(d.id)));
+    if(narrow && !gs.length) return;
+    add("dir:" + d.id, "dir", { name: d.name || d.title || "", pct: (m=> ocPct(m))(okrAggregate(gs.map(okrGoalMetrics))), raw:d, nGoals: gs.length, unl: !gs.length }); });
+  // أهداف الدوائر ونتائجها
+  dgs.forEach(p=>{ const krs = p.keyResults||[], dirs = okrGoalDirs(p);
+    add("g:" + p.code, "dg", { name: p.name, code: p.code, dept: p.deptId, pct: goalPct(p), raw:p, st: okrStatus(p), unl: !dirs.length, unlWhy: "غير مرتبط بأي توجه من توجهات المديرية" });
+    dirs.forEach(d=> link("dir:" + d, "g:" + p.code));
+    krs.forEach((k, i)=>{ const a = krAch(k); add("k:" + p.code + ":" + (k.id||i), "dkr", { name: k.name, code: okrKrNo(p, i), dept: p.deptId, pct: a.pct, raw:k, goal:p, ki:i }); link("g:" + p.code, "k:" + p.code + ":" + (k.id||i));
+      (k.activities||[]).forEach((x, j)=>{ const id = "a:" + p.code + ":" + i + ":" + j; add(id, "act", { name: x.name, code: okrActNo(p, i, j), dept: p.deptId, pct: actStatus(x)==="done" ? 100 : (Number(x.progress)||0), late: actLate(x), raw:x, goal:p }); link("k:" + p.code + ":" + (k.id||i), id); }); });
+  });
+  // أهداف الأقسام ونتائجها
+  sgs.forEach(p=>{ const krs = p.keyResults||[];
+    add("g:" + p.code, "sg", { name: p.name, code: p.code, dept: p.deptId, sec: p.sectionId, pct: goalPct(p), raw:p, st: okrStatus(p), unl: !p.parentCode, unlWhy: "غير منعكس على أي هدف من أهداف الدائرة" });
+    if(p.parentCode) link("g:" + p.parentCode, "g:" + p.code);
+    krs.forEach((k, i)=>{ const kid = "k:" + p.code + ":" + (k.id||i); const a = krAch(k); add(kid, "skr", { name: k.name, code: okrKrNo(p, i), dept: p.deptId, sec: p.sectionId, pct: a.pct, raw:k, goal:p, ki:i }); link("g:" + p.code, kid);
+      (k.activities||[]).forEach((x, j)=>{ const id = "a:" + p.code + ":" + i + ":" + j; add(id, "act", { name: x.name, code: okrActNo(p, i, j), dept: p.deptId, sec: p.sectionId, pct: actStatus(x)==="done" ? 100 : (Number(x.progress)||0), late: actLate(x), raw:x, goal:p }); link(kid, id); }); });
+  });
+  // تغذية نتائج الدائرة من نتائج الأقسام
+  dgs.forEach(p=> (p.keyResults||[]).forEach((k, i)=>{ if(k.src && k.src.code){ const sg = SEC_GOALS.find(g=> g.code===k.src.code); if(!sg) return; const si = (sg.keyResults||[]).findIndex(x=> x.id===k.src.kid); if(si<0) return; const sk = sg.keyResults[si]; link("k:" + p.code + ":" + (k.id||i), "k:" + sg.code + ":" + (sk.id||si), "feed"); } }));
+  // الأولويات
+  (PRIORITIES||[]).filter(p=> (!y || !p.year || Number(p.year)===Number(y)) && dset.has(p.deptId)).forEach(pr=>{
+    const gs = [...dgs, ...sgs].filter(g=> Array.isArray(g.priorityIds) && g.priorityIds.includes(pr.id));
+    if(narrow && !gs.length) return;
+    add("p:" + pr.id, "prio", { name: pr.title || pr.name || "", dept: pr.deptId, pct: ocPct(okrAggregate(gs.map(okrGoalMetrics))), raw:pr, unl: !gs.length, unlWhy: "لم يُربط بها أي هدف" });
+    gs.forEach(g=> link("p:" + pr.id, "g:" + g.code));
+  });
+  nodes.forEach(n=>{ if(n.t==="dir" && n.unl) n.unlWhy = "لا توجد أهداف دوائر تحققه"; });
+  return { nodes, edges, byId };
+}
+function gmDefaultShow(){ const r = currentRole(); const wide = (r==="admin" || r==="dg") && !GM_UI.dept; return { prio:true, dir:true, dg:true, dkr:!wide, sg:!wide, skr:false, act:false }; }
+function openGoalMap(){ if(GM_UI.year==null) GM_UI.year = ocYear(); const who = currentRole() + "|" + (currentManager||"") + "|" + (currentProjectManagerId||""); if(GM_UI.who!==who){ GM_UI.who = who; GM_UI.dept = ""; GM_UI.show = null; GM_UI.pos = {}; } if(!GM_UI.show) GM_UI.show = gmDefaultShow(); GM_UI.sel = null; GM_UI.q = ""; GM_UI.fit = true; showScreen("goalMapScreen"); renderGoalMap(true); }
+function gmVisible(G){
+  const S = GM_UI.show, vis = G.nodes.filter(n=> S[n.t]);
+  const set = new Set(vis); return { nodes: vis, edges: G.edges.filter(e=> set.has(e.a) && set.has(e.b)), set };
+}
+// إعادة ربط بصري عند إخفاء مستوى وسيط (مثل نتائج الدائرة) حتى لا تنقطع السلسلة
+function gmBridge(G, V){
+  const extra = [];
+  V.nodes.forEach(n=>{
+    const seen = new Set(), stack = n.down.filter(x=> !V.set.has(x));
+    while(stack.length){ const x = stack.pop(); if(seen.has(x)) continue; seen.add(x);
+      x.down.forEach(z=>{ if(V.set.has(z)){ if(!V.edges.some(e=> e.a===n && e.b===z) && !extra.some(e=> e.a===n && e.b===z)) extra.push({ a:n, b:z, kind:"bridge" }); } else stack.push(z); }); }
+  });
+  return extra;
+}
+function gmWrapLabel(s, dy){ const w = String(s).split(/\s+/), lines = [""]; w.forEach(x=>{ const L = lines[lines.length-1]; if(L && (L + " " + x).length > 20 && lines.length < 3) lines.push(x); else lines[lines.length-1] = L ? L + " " + x : x; });
+  return `<text class="gm-lb" y="${dy}">${lines.map((l, i)=> `<tspan x="0" dy="${i ? 15 : 0}">${escapeHtml(gmTrunc(l, 26))}</tspan>`).join("")}</text>`; }
+function gmShapePath(t, r){
+  const s = GM_TYPES[t].shape;
+  if(s==="hex"){ let d = ""; for(let i=0;i<6;i++){ const a = Math.PI/3*i + Math.PI/6; d += (i ? "L" : "M") + (r*Math.cos(a)).toFixed(1) + " " + (r*Math.sin(a)).toFixed(1); } return d + "Z"; }
+  if(s==="diamond") return `M0 ${-r} L${r} 0 L0 ${r} L${-r} 0Z`;
+  if(s==="square"){ const q = r*0.9; return `M${-q} ${-q} H${q} V${q} H${-q}Z`; }
+  return `M${-r} 0 A${r} ${r} 0 1 0 ${r} 0 A${r} ${r} 0 1 0 ${-r} 0Z`;
+}
+function renderGoalMap(rebuild){
+  const box = document.getElementById("goalMapBox"); if(!box) return;
+  if(GM_UI.sim) cancelAnimationFrame(GM_UI.sim), GM_UI.sim = null;
+  const r = currentRole(), G = gmBuild(), V = gmVisible(G), bridges = gmBridge(G, V), E = V.edges.concat(bridges);
+  GM_UI.built = G;
+  const cnt = t=> G.nodes.filter(n=> n.t===t).length;
+  const unl = V.nodes.filter(n=> n.unl);
+  const unlBy = t=> unl.filter(n=> n.t===t).length;
+  const big = V.nodes.length > 900;
+  box.innerHTML = `<div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🕸️ خارطة إسقاطات الأهداف والنتائج</h1><div class="note-meta" style="font-size:13.5px;">كيف تنعكس الأولويات وتوجهات المديرية على أهداف الدوائر ثم الأقسام ونتائجها وأنشطتها — اضغط أي عقدة لإبراز مسارها كاملًا</div></div>
+      <div class="gm-scope">📍 ${escapeHtml(gmScopeLabel())}</div></div>
+    <div class="gm-bar">
+      <select id="gmYear" class="org-select">${YEARS.map(v=> `<option value="${v}" ${Number(v)===Number(GM_UI.year) ? "selected" : ""}>خطة ${v}</option>`).join("")}</select>
+      ${r==="admin" || r==="dg" ? `<select id="gmDept" class="org-select"><option value="">كل الدوائر</option>${DEPARTMENTS.map(d=> `<option value="${d.id}" ${d.id===GM_UI.dept ? "selected" : ""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}
+      <input type="search" id="gmQ" class="org-search" placeholder="🔍 ابحث عن هدف أو نتيجة أو نشاط" value="${escapeAttr(GM_UI.q)}">
+      <div class="gm-tools"><button type="button" data-gm="in" title="تكبير">＋</button><button type="button" data-gm="out" title="تصغير">−</button><button type="button" data-gm="fit" title="ملاءمة">⤢ ملاءمة</button><button type="button" data-gm="re" title="إعادة الترتيب">↻ إعادة الترتيب</button><button type="button" data-gm="fs" title="ملء الشاشة">⛶</button></div>
+    </div>
+    <div class="gm-lv">${Object.keys(GM_TYPES).sort((a,b)=> GM_TYPES[a].lvl - GM_TYPES[b].lvl).map(t=> `<label class="gm-lvc${GM_UI.show[t] ? " on" : ""}" style="--c:${GM_TYPES[t].fill}"><input type="checkbox" data-gm-lv="${t}" ${GM_UI.show[t] ? "checked" : ""}><svg width="16" height="16" viewBox="-9 -9 18 18"><path d="${gmShapePath(t, 7)}" fill="${GM_TYPES[t].fill}"/></svg>${GM_TYPES[t].name} <b>${cnt(t)}</b></label>`).join("")}
+      <label class="gm-lvc warn${GM_UI.warn ? " on" : ""}"><input type="checkbox" data-gm-warn ${GM_UI.warn ? "checked" : ""}>⚠️ إبراز غير المرتبط <b>${unl.length}</b></label></div>
+    ${GM_UI.warn && unl.length ? `<div class="gm-unl">${[["dg","هدف دائرة بلا توجه"],["sg","هدف قسم غير منعكس"],["prio","أولوية بلا أهداف"],["dir","توجه بلا أهداف"]].filter(([t])=> unlBy(t)).map(([t,l])=> `<button type="button" class="gm-uc" data-gm-unl="${t}">${unlBy(t)} ${l}</button>`).join("")}<span class="note-meta">اضغط للتنقل بينها</span></div>` : ""}
+    ${big ? `<div class="gm-big">⚠️ العقد كثيرة (${V.nodes.length}) — يُفضّل اختيار دائرة واحدة أو إخفاء الأنشطة لعرض أوضح.</div>` : ""}
+    <div class="gm-main"><div class="gm-cv" id="gmCv">${V.nodes.length ? "" : `<div class="empty-note" style="margin:60px auto;max-width:420px;">لا توجد عناصر لعرضها في هذا النطاق والسنة.</div>`}</div><aside class="gm-side" id="gmSide"></aside></div>
+    <div class="gm-leg"><span><i style="background:#1E7A3D"></i>80% فأكثر</span><span><i style="background:#C98A00"></i>60–79%</span><span><i style="background:#B3202E"></i>أقل من 60%</span><span><i style="background:#B5C0CC"></i>لا إنجاز / غير معتمد</span><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#2FA5A0" stroke-width="2" stroke-dasharray="5 3"/></svg> نتيجة قسم تغذّي نتيجة دائرة</span><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#AFBCCB" stroke-width="1.5" stroke-dasharray="1 3"/></svg> ربط عبر مستوى مخفي</span><span>⭕ متقطّع أحمر = غير مرتبط</span><span>الحدّ المتقطّع = غير معتمد بعد</span></div>`;
+  // أحداث الشريط
+  box.querySelector("#gmYear").onchange = e=>{ GM_UI.year = Number(e.target.value); GM_UI.sel = null; GM_UI.fit = true; renderGoalMap(true); };
+  const dd = box.querySelector("#gmDept"); if(dd) dd.onchange = ()=>{ GM_UI.dept = dd.value; GM_UI.show = gmDefaultShow(); GM_UI.sel = null; GM_UI.fit = true; renderGoalMap(true); };
+  box.querySelectorAll("[data-gm-lv]").forEach(c=> c.onchange = ()=>{ GM_UI.show[c.dataset.gmLv] = c.checked; GM_UI.fit = true; renderGoalMap(true); });
+  box.querySelector("[data-gm-warn]").onchange = e=>{ GM_UI.warn = e.target.checked; renderGoalMap(false); };
+  if(!V.nodes.length){ gmSide(null); return; }
+  gmLayout(V, E, rebuild);
+  gmDraw(V, E);
+  const qi = box.querySelector("#gmQ"); qi.oninput = ()=>{ GM_UI.q = qi.value; gmApplyQuery(); }; qi.onkeydown = e=>{ if(e.key==="Enter"){ const h = V.nodes.find(n=> gmHit(n)); if(h){ gmSelect(h.id); gmCenterOn(h); } } };
+  box.querySelectorAll("[data-gm]").forEach(b=> b.onclick = ()=>{ const a = b.dataset.gm;
+    if(a==="in") gmZoomBy(1.25); else if(a==="out") gmZoomBy(0.8); else if(a==="fit") gmFit();
+    else if(a==="re"){ V.nodes.forEach(n=>{ delete n.x; delete n.fx; }); GM_UI.pos = {}; GM_UI.fit = true; renderGoalMap(true); }
+    else if(a==="fs"){ GM_UI.fsc = !GM_UI.fsc; box.classList.toggle("gm-full", GM_UI.fsc); setTimeout(gmFit, 60); } });
+  box.classList.toggle("gm-full", !!GM_UI.fsc);
+  const unlIdx = {}; box.querySelectorAll("[data-gm-unl]").forEach(b=> b.onclick = ()=>{ const t = b.dataset.gmUnl, list = V.nodes.filter(n=> n.unl && n.t===t); if(!list.length) return; unlIdx[t] = ((unlIdx[t]??-1) + 1) % list.length; const n = list[unlIdx[t]]; gmSelect(n.id); gmCenterOn(n); });
+  gmSide(GM_UI.sel && G.byId[GM_UI.sel] && V.set.has(G.byId[GM_UI.sel]) ? G.byId[GM_UI.sel] : null);
+  gmApplyQuery();
+}
+/* تخطيط القوى: تنافر + نوابض للروابط + انجذاب خفيف لمستوى كل نوع (من الأعلى للأسفل) */
+function gmLayout(V, E, rebuild){
+  GM_UI.pos = GM_UI.pos || {};
+  const N = V.nodes, depIdx = {}; DEPARTMENTS.forEach((d,i)=> depIdx[d.id] = i);
+  const W = Math.max(1500, N.filter(n=> n.t!=="act" && n.t!=="dkr" && n.t!=="skr").length * 34 + N.length * 6), LY = 170;
+  const nd = DEPARTMENTS.length || 1;
+  N.forEach((n, i)=>{ const p = GM_UI.pos[n.id];
+    if(p){ n.x = p.x; n.y = p.y; } else { const di = n.dept!=null && depIdx[n.dept]!=null ? depIdx[n.dept] : (i % nd); n.x = (n.t==="dir" ? (i+0.5) * (W / Math.max(1, N.filter(z=> z.t==="dir").length)) : (di + 0.5) * (W / nd) + (Math.random()-0.5) * 80); n.y = GM_TYPES[n.t].lvl * LY + (Math.random()-0.5) * 40; }
+    n.vx = 0; n.vy = 0; });
+  const L = { "prio-dg":150, "prio-sg":180, "dir-dg":150, "dg-dkr":55, "dg-sg":120, "sg-skr":48, "dkr-act":30, "skr-act":28, "dkr-skr":90, "dg-dg":120 };
+  const step = alpha=>{
+    // تنافر عبر شبكة خلايا
+    const C = 200, grid = new Map();
+    N.forEach(n=>{ const k = Math.floor(n.x/C) + "," + Math.floor(n.y/C); (grid.get(k) || grid.set(k, []).get(k)).push(n); });
+    N.forEach(a=>{ const gx = Math.floor(a.x/C), gy = Math.floor(a.y/C);
+      for(let dx=-1; dx<=1; dx++) for(let dy=-1; dy<=1; dy++){ const cell = grid.get((gx+dx) + "," + (gy+dy)); if(!cell) continue;
+        cell.forEach(b=>{ if(b===a) return; let x = a.x - b.x, y = a.y - b.y, d2 = x*x + y*y; if(d2 < 0.01){ x = Math.random()-0.5; y = Math.random()-0.5; d2 = 0.5; }
+          const ra = GM_TYPES[a.t].r, rb = GM_TYPES[b.t].r, d = Math.sqrt(d2), min = ra + rb + 14;
+          const lab = (a.t==="dir" || b.t==="dir") ? 2.2 : (a.t==="dg" || a.t==="sg" || a.t==="prio") && (b.t==="dg" || b.t==="sg" || b.t==="prio") ? 3 : 1;
+          let f = (1600 + ra*rb*8) * lab / d2; if(d < min) f += (min - d) * 0.3;
+          a.vx += x / d * f * alpha * 1.2; a.vy += y / d * f * alpha * 0.45; }); }
+    });
+    E.forEach(e=>{ const a = e.a, b = e.b, x = b.x - a.x, y = b.y - a.y, d = Math.sqrt(x*x + y*y) || 1;
+      const len = L[a.t + "-" + b.t] || 100, k = e.kind==="bridge" ? 0.02 : 0.06, f = (d - len) * k * alpha;
+      a.vx += x/d*f; a.vy += y/d*f; b.vx -= x/d*f; b.vy -= y/d*f; });
+    N.forEach(n=>{ n.vy += (GM_TYPES[n.t].lvl * LY - n.y) * 0.05 * alpha; n.vx += (W/2 - n.x) * 0.0006 * alpha;
+      if(n.fx!=null){ n.x = n.fx; n.y = n.fy; n.vx = n.vy = 0; return; }
+      n.vx *= 0.6; n.vy *= 0.6; n.x += Math.max(-40, Math.min(40, n.vx)); n.y += Math.max(-40, Math.min(40, n.vy)); const lv = GM_TYPES[n.t].lvl; n.y = Math.max((lv - 0.28) * LY, Math.min((lv + 0.28) * LY, n.y)); });
+  };
+  GM_UI.step = step;
+  const fresh = N.filter(n=> !GM_UI.pos[n.id]).length;
+  const iters = !rebuild && !fresh ? 0 : fresh > N.length * 0.5 ? 260 : 90;
+  for(let i=0; i<iters; i++) step(1 - i/iters * 0.85);
+  N.forEach(n=> GM_UI.pos[n.id] = { x:n.x, y:n.y });
+}
+function gmDraw(V, E){
+  const cv = document.getElementById("gmCv"); if(!cv) return;
+  const NS = "http://www.w3.org/2000/svg";
+  cv.innerHTML = `<svg class="gm-svg" xmlns="${NS}"><defs><marker id="gmArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#2FA5A0"/></marker></defs><g class="gm-vp"><g class="gm-es"></g><g class="gm-ns"></g></g></svg>`;
+  const svg = cv.querySelector("svg"), vp = svg.querySelector(".gm-vp"), ges = svg.querySelector(".gm-es"), gns = svg.querySelector(".gm-ns");
+  E.forEach(e=>{ const l = document.createElementNS(NS, "line"); l.setAttribute("class", "gm-e" + (e.kind ? " " + e.kind : "")); if(e.kind==="feed") l.setAttribute("marker-end", "url(#gmArr)"); e.el = l; ges.appendChild(l); });
+  V.nodes.forEach(n=>{ const T = GM_TYPES[n.t], g = document.createElementNS(NS, "g"); g.setAttribute("class", `gm-n t-${n.t}` + (n.st && n.st!=="approved" ? " draft" : "") + (n.unl ? " unl" : ""));
+    g.dataset.id = n.id; const col = gmCol(n.pct), r = T.r;
+    const deptCol = (n.t==="dg" || n.t==="sg") && n.dept ? ocColor(DEPARTMENTS.findIndex(d=> d.id===n.dept)) : T.fill;
+    g.innerHTML = `<title>${escapeHtml(T.one + (n.code ? " " + n.code : "") + ": " + (n.name||""))}${n.pct!=null ? " — " + Math.round(n.pct) + "%" : ""}</title>
+      ${n.unl ? `<circle class="gm-halo" r="${r + 8}"/>` : ""}<circle class="gm-hit" r="${r + 9}"/>
+      <path class="gm-sh" d="${gmShapePath(n.t, r)}" fill="${n.t==="sg" ? deptCol : n.t==="dg" ? deptCol : T.fill}" ${n.t==="sg" ? `fill-opacity=".78"` : ""} stroke="${col}" stroke-width="${r>=15 ? 4 : r>=8 ? 3 : 2}"/>
+      ${r>=15 ? `<text class="gm-pct" dy="${n.t==="dir" ? 5 : 4}" style="font-size:${n.t==="dir" ? 13 : r>=20 ? 11.5 : 9.5}px">${n.pct!=null ? Math.round(n.pct) + "%" : "—"}</text>` : ""}
+      ${n.t==="dir" ? gmWrapLabel(n.name||"", r + 17) : `<text class="gm-lb" dy="${r + 15}">${escapeHtml(gmTrunc((n.code && n.t!=="act" ? n.code + " " : "") + (n.name||""), n.t==="act" ? 22 : 28))}</text>`}`;
+    n.el = g; gns.appendChild(g); });
+  const place = ()=>{ E.forEach(e=>{ const a = e.a, b = e.b; let x2 = b.x, y2 = b.y; if(e.kind==="feed"){ const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, rr = GM_TYPES[b.t].r + 4; x2 = b.x - dx/d*rr; y2 = b.y - dy/d*rr; }
+      e.el.setAttribute("x1", a.x.toFixed(1)); e.el.setAttribute("y1", a.y.toFixed(1)); e.el.setAttribute("x2", x2.toFixed(1)); e.el.setAttribute("y2", y2.toFixed(1)); });
+    V.nodes.forEach(n=> n.el.setAttribute("transform", `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`)); };
+  GM_UI.place = place; GM_UI.V = V; GM_UI.E = E; GM_UI.svg = svg; GM_UI.vp = vp;
+  place(); gmApplyView();
+  if(GM_UI.fit){ GM_UI.fit = false; gmFit(); }
+  // سحب العقد/التحريك/التكبير
+  let drag = null, pan = null, moved = false;
+  const pt = ev=>{ const b = svg.getBoundingClientRect(); return { x:(ev.clientX - b.left - GM_UI.tx) / GM_UI.z, y:(ev.clientY - b.top - GM_UI.ty) / GM_UI.z }; };
+  svg.addEventListener("pointerdown", ev=>{ const g = ev.target.closest(".gm-n"); moved = false;
+    if(g){ const n = V.nodes.find(z=> z.id===g.dataset.id); drag = { n }; n.fx = n.x; n.fy = n.y; }
+    else pan = { x: ev.clientX - GM_UI.tx, y: ev.clientY - GM_UI.ty };
+    svg.setPointerCapture(ev.pointerId); });
+  svg.addEventListener("pointermove", ev=>{
+    if(drag){ const p = pt(ev); if(Math.abs(p.x - drag.n.x) + Math.abs(p.y - drag.n.y) > 2) moved = true; drag.n.fx = p.x; drag.n.fy = p.y; drag.n.x = p.x; drag.n.y = p.y; if(moved) gmKick(18); else place(); }
+    else if(pan){ moved = true; GM_UI.tx = ev.clientX - pan.x; GM_UI.ty = ev.clientY - pan.y; gmApplyView(); } });
+  svg.addEventListener("pointerup", ev=>{
+    if(drag){ const n = drag.n; delete n.fx; delete n.fy; if(!moved) gmSelect(GM_UI.sel===n.id ? null : n.id); GM_UI.pos[n.id] = { x:n.x, y:n.y }; }
+    else if(pan && !moved) gmSelect(null);
+    drag = null; pan = null; });
+  svg.addEventListener("wheel", ev=>{ ev.preventDefault(); const b = svg.getBoundingClientRect(); gmZoomBy(ev.deltaY < 0 ? 1.15 : 0.87, ev.clientX - b.left, ev.clientY - b.top); }, { passive:false });
+  svg.addEventListener("pointerover", ev=>{ const g = ev.target.closest(".gm-n"); if(g && !GM_UI.sel) gmFocus(g.dataset.id, true); });
+  svg.addEventListener("pointerout", ev=>{ const g = ev.target.closest(".gm-n"); if(g && !GM_UI.sel && !(ev.relatedTarget && g.contains(ev.relatedTarget))) gmFocus(null); });
+  if(GM_UI.sel) gmFocus(GM_UI.sel);
+}
+function gmKick(n){ if(GM_UI.sim) return; let k = n; const tick = ()=>{ GM_UI.step(0.35); GM_UI.place(); if(--k > 0) GM_UI.sim = requestAnimationFrame(tick); else { GM_UI.sim = null; (GM_UI.V.nodes||[]).forEach(z=> GM_UI.pos[z.id] = { x:z.x, y:z.y }); } }; GM_UI.sim = requestAnimationFrame(tick); }
+function gmApplyView(){ if(!GM_UI.vp) return; GM_UI.vp.setAttribute("transform", `translate(${GM_UI.tx},${GM_UI.ty}) scale(${GM_UI.z})`); GM_UI.svg.classList.toggle("z-hi", GM_UI.z >= 1.1); GM_UI.svg.classList.toggle("z-lo", GM_UI.z < 0.45); }
+function gmZoomBy(f, cx, cy){ const s = GM_UI.svg; if(!s) return; const b = s.getBoundingClientRect(); if(cx==null){ cx = b.width/2; cy = b.height/2; }
+  const z = Math.max(0.12, Math.min(4, GM_UI.z * f)); GM_UI.tx = cx - (cx - GM_UI.tx) * z / GM_UI.z; GM_UI.ty = cy - (cy - GM_UI.ty) * z / GM_UI.z; GM_UI.z = z; gmApplyView(); }
+function gmFit(){ const s = GM_UI.svg, V = GM_UI.V; if(!s || !V || !V.nodes.length) return; const b = s.getBoundingClientRect(); if(!b.width) return;
+  const xs = V.nodes.map(n=> n.x), ys = V.nodes.map(n=> n.y); const x0 = Math.min(...xs) - 60, x1 = Math.max(...xs) + 60, y0 = Math.min(...ys) - 50, y1 = Math.max(...ys) + 70;
+  const z = Math.max(0.12, Math.min(1.6, Math.min(b.width / (x1 - x0), b.height / (y1 - y0)))); GM_UI.z = z; GM_UI.tx = (b.width - (x1 - x0) * z) / 2 - x0 * z; GM_UI.ty = (b.height - (y1 - y0) * z) / 2 - y0 * z; gmApplyView(); }
+function gmCenterOn(n){ const s = GM_UI.svg; if(!s) return; const b = s.getBoundingClientRect(); if(GM_UI.z < 0.8) GM_UI.z = 1; GM_UI.tx = b.width/2 - n.x * GM_UI.z; GM_UI.ty = b.height/2 - n.y * GM_UI.z; gmApplyView(); }
+// المسار الكامل: كل ما فوق العقدة (المصدر) وكل ما تحتها (الانعكاس)
+function gmPath(n){ const up = new Set(), down = new Set(); const walk = (x, key, set)=> x[key].forEach(z=>{ if(!set.has(z)){ set.add(z); walk(z, key, set); } }); walk(n, "up", up); walk(n, "down", down); return { up, down }; }
+function gmFocus(id, hover){
+  const V = GM_UI.V, svg = GM_UI.svg; if(!V || !svg) return;
+  if(!id){ svg.classList.remove("focus"); V.nodes.forEach(n=> n.el.classList.remove("on","me")); GM_UI.E.forEach(e=> e.el.classList.remove("on")); return; }
+  const n = GM_UI.built.byId[id]; if(!n) return;
+  const { up, down } = gmPath(n), all = new Set([n, ...up, ...down]);
+  svg.classList.add("focus");
+  V.nodes.forEach(z=>{ z.el.classList.toggle("on", all.has(z)); z.el.classList.toggle("me", z===n); });
+  GM_UI.E.forEach(e=> e.el.classList.toggle("on", all.has(e.a) && all.has(e.b)));
+}
+function gmSelect(id){ GM_UI.sel = id; gmFocus(id); gmSide(id ? GM_UI.built.byId[id] : null); }
+function gmHit(n){ const q = GM_UI.q.trim(); return !!q && (String(n.name||"").includes(q) || String(n.code||"")===q); }
+function gmApplyQuery(){ const V = GM_UI.V; if(!V) return; let c = 0; V.nodes.forEach(n=>{ const h = gmHit(n); if(h) c++; n.el.classList.toggle("hit", h); }); const qi = document.getElementById("gmQ"); if(qi) qi.title = GM_UI.q ? c + " نتيجة — Enter للانتقال" : ""; }
+function gmSide(n){
+  const el = document.getElementById("gmSide"); if(!el) return;
+  if(!n){ const V = GM_UI.V, tot = V ? V.nodes.length : 0;
+    el.innerHTML = `<div class="gm-s-h">ℹ️ كيف تقرأ الخارطة</div><ul class="gm-help"><li><b>اضغط</b> أي عقدة لإبراز مسارها: من أين جاءت (للأعلى) وما انعكس عليها (للأسفل).</li><li><b>اسحب</b> العقد لترتيبها، و<b>اسحب الخلفية</b> للتحريك، و<b>عجلة الفأرة</b> للتكبير.</li><li>لون <b>الحدّ</b> = نسبة الإنجاز، ولون أهداف الدوائر والأقسام = لون الدائرة.</li><li>أظهر أو أخفِ المستويات من الأزرار أعلاه؛ عند إخفاء مستوى وسيط تبقى السلسلة متصلة بخط منقّط.</li></ul><div class="gm-s-tot">${tot} عنصرًا معروضًا</div>`; return; }
+  const T = GM_TYPES[n.t], col = gmCol(n.pct), r = currentRole();
+  const ups = n.up, downs = n.down, li = arr=> arr.slice(0, 40).map(z=> `<button type="button" class="gm-s-li" data-gm-go="${escapeAttr(z.id)}"><span style="color:${GM_TYPES[z.t].fill}">${GM_TYPES[z.t].ico}</span> ${escapeHtml(gmTrunc((z.code && z.t!=="act" ? z.code + " " : "") + (z.name||""), 46))}<b style="color:${gmCol(z.pct)}">${z.pct!=null ? Math.round(z.pct) + "%" : "—"}</b></button>`).join("") + (arr.length > 40 ? `<div class="note-meta">و${arr.length - 40} أخرى…</div>` : "");
+  const unit = n.sec ? sectionName(n.sec) + " — " + deptName(n.dept) : n.dept ? deptName(n.dept) : "المديرية";
+  const st = n.st ? (OKR_STATUS[n.st] || {}).label : n.t==="act" ? (ACT_STATUS[actStatus(n.raw)] || {}).label : "";
+  const goal = n.t==="dg" || n.t==="sg" ? n.raw : n.goal;
+  const canOpen = goal && r!=="dg";
+  const { up, down } = gmPath(n);
+  el.innerHTML = `<div class="gm-s-h" style="border-color:${T.fill}"><span class="gm-s-t" style="background:${T.fill}">${T.ico} ${T.one}${n.code ? " " + escapeHtml(n.code) : ""}</span><button type="button" class="gm-s-x" data-gm-close title="إغلاق">✕</button></div>
+    <div class="gm-s-n">${escapeHtml(n.name||"")}</div>
+    <div class="gm-s-u">📍 ${escapeHtml(unit)}${st ? ` • ${escapeHtml(st)}` : ""}${n.raw && n.raw.weight!=null && (n.t==="dg" || n.t==="sg") ? ` • ⚖️ ${n.raw.weight}%` : ""}</div>
+    <div class="gm-s-p"><div class="perf-bar" style="flex:1;"><div class="perf-bar-fill" style="width:${Math.min(100, n.pct||0)}%;background:${col}"></div></div><b style="color:${col}">${n.pct!=null ? Math.round(n.pct) + "%" : "—"}</b></div>
+    ${n.unl ? `<div class="gm-s-w">⚠️ ${escapeHtml(n.unlWhy || "غير مرتبط")}</div>` : ""}
+    ${n.late ? `<div class="gm-s-w">⏰ متأخر عن موعده</div>` : ""}
+    <div class="gm-s-k"><span>⬆️ المصدر <b>${up.size}</b></span><span>⬇️ الانعكاس <b>${down.size}</b></span></div>
+    ${ups.length ? `<div class="gm-s-sec">⬆️ يرتبط بـ</div>${li(ups)}` : ""}
+    ${downs.length ? `<div class="gm-s-sec">⬇️ ينعكس على</div>${li(downs)}` : ""}
+    ${canOpen ? `<button type="button" class="gm-s-open" data-gm-open="${escapeAttr(goal.code)}">↗ فتح الهدف في صفحته</button>` : ""}`;
+  el.querySelector("[data-gm-close]").onclick = ()=> gmSelect(null);
+  el.querySelectorAll("[data-gm-go]").forEach(b=> b.onclick = ()=>{ const z = GM_UI.built.byId[b.dataset.gmGo]; if(!z) return; if(!GM_UI.show[z.t]){ GM_UI.show[z.t] = true; GM_UI.sel = z.id; renderGoalMap(true); const zz = GM_UI.built.byId[z.id]; if(zz && zz.x!=null) gmCenterOn(zz); return; } gmSelect(z.id); gmCenterOn(z); });
+  const ob = el.querySelector("[data-gm-open]"); if(ob) ob.onclick = ()=>{ const code = ob.dataset.gmOpen, p = okrFindGoal(code); if(!p) return;
+    if(!p._sec && currentRole()==="pm"){ OKR_UI.open[p.code] = true; shellGoKey("deptgoalsview") || openDeptGoalsView(); setTimeout(()=> notifFocus(document.querySelector(`[data-okr-card="${CSS.escape(p.code)}"]`)), 350); }
+    else notifGoGoal(code); };
+}
 /* ---------- ✍️ صفحة التفويضات (تبويب مستقل) ---------- */
 const DLG_UI = { dept:"", q:"" };
 function delegScopeSecs(){
@@ -20523,6 +20804,7 @@ function secGoalsRefreshVisible(){
   if(sc && !sc.classList.contains("hidden")) renderSecGoals();
   const dgs = document.getElementById("deptGoalsViewScreen"); if(dgs && !dgs.classList.contains("hidden")) renderDeptGoalsView();
   const dls = document.getElementById("delegScreen"); if(dls && !dls.classList.contains("hidden")) renderDelegScreen();
+  const gms = document.getElementById("goalMapScreen"); if(gms && !gms.classList.contains("hidden") && !GM_UI.sel) renderGoalMap(false);
   if(!document.getElementById("managerScreen").classList.contains("hidden") && !document.getElementById("mgrInputView")?.classList.contains("hidden")) renderOkrManager();
   if(!document.getElementById("deptScreen").classList.contains("hidden")) renderDeptScreen();
 }
