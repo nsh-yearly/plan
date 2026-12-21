@@ -15441,6 +15441,7 @@ function shellItems(role){
     const i2 = items.findIndex(it=>it.key==="goals");
     items.splice(i2+1, 0, { key:"board", ico:"🏆", label:"لوحة أداء الدوائر", act:()=>{ BOARD_UI.dept = ""; BOARD_UI.sec = ""; openPerfBoard(); } });
     items.splice(i2+1, 0, { key:"okrreview", ico:"✅", label:"اعتماد أهداف الدوائر", short:"الاعتماد", act:()=> openOkrAdmin(), badge:"okrPendingBadgeSrc", bottom:true });
+    items.splice(i2+2, 0, { key:"secgoals", ico:"🏷️", label:"أهداف الأقسام", act:()=>{ if(!SECG_UI.dept && OKR_UI.adminDept) SECG_UI.dept = OKR_UI.adminDept; openSecGoals(); } });
     const r2 = items.findIndex(it=>it.key==="okrreport");
     items.splice(r2>=0 ? r2+1 : items.length, 0, { key:"qlocks", ico:"🔒", label:"إقفال الأرباع والأهداف", noActive:true, act:()=> openQLocksModal() });
   }
@@ -15495,7 +15496,7 @@ const SHELL_HUBS = {
   ],
   admin: [
     { key:"hub_perf",   ico:"📊", label:"لوحة الأداء والتقارير",  short:"الأداء",  members:[["board","📊 لوحة الأداء"],["inputmon","متابعة الإدخال"],["okrreport","تقرير الخطة"]] },
-    { key:"hub_goals",  ico:"🎯", label:"الأهداف والاعتماد", short:"الأهداف", members:[["okrreview","اعتماد أهداف الدوائر"],["goals","تحقق الأهداف"],["goalmap","🕸️ خارطة الإسقاطات"],["calendar","تقويم الخطة"]] },
+    { key:"hub_goals",  ico:"🎯", label:"الأهداف والاعتماد", short:"الأهداف", members:[["okrreview","اعتماد أهداف الدوائر"],["secgoals","أهداف الأقسام"],["goals","تحقق الأهداف"],["goalmap","🕸️ خارطة الإسقاطات"],["calendar","تقويم الخطة"]] },
     { key:"hub_follow", ico:"📋", label:"المتابعة",          short:"المتابعة", members:[["decisions","الملاحظات والقرارات"],["requests","طلبات المدراء"],["ref","مرجع الأولويات"]] },
     { key:"hub_admin",  ico:"⚙️", label:"الإدارة",           short:"الإدارة", members:[["orgchart","🗂️ الهيكل التنظيمي"],["structure","الهيكل والحسابات"],["delegations","التفويضات"],["passwords","كلمات المرور"],["activity","سجل النشاط"],["backup","الحماية والنسخ الاحتياطي"]] }
   ],
@@ -18395,7 +18396,7 @@ function okrCanEditGoal(p){
   if(p._shared) return false;
   const r = currentRole();
   if(r==="admin") return true;
-  if(p._sec) return okrIsDeptMgr(p.deptId) || (!p.assigned && okrIsEntrantOf(p.sectionId)); // الهدف المُسنَد من مدير الدائرة مقفل على القسم: يحدّث الإنجاز والأنشطة فقط
+  if(p._sec) return okrIsDeptMgr(p.deptId) || okrIsEntrantOf(p.sectionId); // رئيس القسم (أو المفوَّض) يعدّل أهداف قسمه بما فيها المُسنَدة ويحدد أوزانها بنفسه
   return r==="manager" && p.deptId===deptOfManager(currentManager);
 }
 function okrCanProgress(p){
@@ -18519,7 +18520,7 @@ function okrGoalCardHTML(p, ctx){
     <div class="ij-head" data-okr-toggle="${p.code}">
       <div class="ij-lab"></div><div class="ij-lab">الهدف</div><div class="ij-lab">تصنيف الهدف</div><div class="ij-lab">وزن الهدف</div><div class="ij-lab">الحالة</div><div class="ij-lab">الإنجاز</div>
       <div class="ij-val ij-togc"><span class="okr-tog">${open ? "−" : "+"}</span></div>
-      <div class="ij-val ij-name"><span class="okr-code">${okrGoalLabel(p)}${!OKR_UI.year && p.year ? " • " + p.year : ""}</span>${escapeHtml(p.name)}${p.nameEn ? `<span class="ij-en" dir="ltr">${escapeHtml(p.nameEn)}</span>` : ""}${p.assigned ? `<span class="ij-tag lnk" style="margin-inline-start:6px;" title="أسنده ${escapeAttr(p.assignedBy||"مدير الدائرة")} — يحدّث القسم الإنجاز والأنشطة فقط">📌 مُسنَد من مدير الدائرة</span>` : ""}${p._shared ? `<span class="ij-tag ex" style="margin-inline-start:6px;">🤝 مشترك مع ${escapeHtml(sectionName(p.sectionId))}</span>` : (p._sec && secPartners(p).some(x=>x.status==="active") ? `<span class="ij-tag ex" style="margin-inline-start:6px;">🤝 هدف مشترك</span>` : "")}${ctx.showDept || (p._sec && ctx.showSection) ? `<div class="okr-sub">${ctx.showDept ? `🏢 ${escapeHtml(deptName(p.deptId)||"—")}` : ""}${p._sec && ctx.showSection ? ` 🏷️ ${escapeHtml(sectionName(p.sectionId)||"—")}` : ""}</div>` : ""}</div>
+      <div class="ij-val ij-name"><span class="okr-code">${okrGoalLabel(p)}${!OKR_UI.year && p.year ? " • " + p.year : ""}</span>${escapeHtml(p.name)}${p.nameEn ? `<span class="ij-en" dir="ltr">${escapeHtml(p.nameEn)}</span>` : ""}${p.assigned ? `<span class="ij-tag lnk" style="margin-inline-start:6px;" title="أسنده ${escapeAttr(p.assignedBy||"مدير الدائرة")} — يحدد رئيس القسم وزنه وأوزان نتائجه">📌 مُسنَد من مدير الدائرة</span>${!(Number(p.weight)||0) ? `<span class="ij-tag" style="margin-inline-start:6px;background:#FFF3D6;color:#8A5A00;" title="وزن الهدف داخل القسم يحدده رئيس القسم">⚖️ بانتظار تحديد الوزن من رئيس القسم</span>` : ""}` : ""}${p._shared ? `<span class="ij-tag ex" style="margin-inline-start:6px;">🤝 مشترك مع ${escapeHtml(sectionName(p.sectionId))}</span>` : (p._sec && secPartners(p).some(x=>x.status==="active") ? `<span class="ij-tag ex" style="margin-inline-start:6px;">🤝 هدف مشترك</span>` : "")}${ctx.showDept || (p._sec && ctx.showSection) ? `<div class="okr-sub">${ctx.showDept ? `🏢 ${escapeHtml(deptName(p.deptId)||"—")}` : ""}${p._sec && ctx.showSection ? ` 🏷️ ${escapeHtml(sectionName(p.sectionId)||"—")}` : ""}</div>` : ""}</div>
       <div class="ij-val">${escapeHtml(p.category||OKR_CATEGORIES[0])}</div>
       <div class="ij-val">${p._contrib ? `<span class="perf-chip" style="background:#E3F4F4;color:#1E6E74;" title="الهدف المشترك مساهمة تعاونية لا تدخل في أوزان أهداف القسم ولا في نسبة إنجازه">🤝 مساهمة</span>` : indNum(Number(p.weight)||0,2) + " %"}</div>
       <div class="ij-val">${okrStatusChip(p)}${okrDgChip(p)}${p.lastFreeEdit && p.lastFreeEdit.at ? ` <span class="perf-chip" style="background:#FFF4DC;color:#7A5200;" title="عُدّل خلال فترة التعديل المفتوح دون إعادة اعتماد — ${escapeAttr(p.lastFreeEdit.by||"")}">✏️ عُدّل في فترة التعديل ${okrFmtDay(String(p.lastFreeEdit.at).slice(0,10))}</span>` : ""}</div>
@@ -18538,7 +18539,7 @@ function okrGoalCardHTML(p, ctx){
         <tbody>${krs.map(krRow).join("")}</tbody></table></div>` : `<div class="empty-note">لم تُضف نتائج رئيسية لهذا الهدف بعد.</div>`}
       ${p.approvedBy && status==="approved" ? `<div class="note-meta" style="margin-top:6px;">✅ اعتمده ${escapeHtml(p.approvedBy)} بتاريخ ${escapeHtml(okrFmtDate(p.approvedAt))}</div>` : ""}
       <div class="okr-actions">
-        ${canEdit ? `<button type="button" class="pr-btn" data-okr-edit="${p.code}">✎ ${status==="approved" && okrIsSubmitter(p) ? (okrFreeEdit(p) ? "تعديل الهدف (التعديل مفتوح)" : "طلب تعديل الهدف") : "تعديل الهدف ونتائجه"}</button>` : ""}
+        ${canEdit ? `<button type="button" class="pr-btn" data-okr-edit="${p.code}">✎ ${status==="approved" && okrIsSubmitter(p) ? (okrFreeEdit(p) ? "تعديل الهدف (التعديل مفتوح)" : p.assigned ? "⚖️ توزيع الأوزان / تعديل الهدف" : "طلب تعديل الهدف") : "تعديل الهدف ونتائجه"}</button>` : ""}
         ${canEditRaw && okrIsSubmitter(p) && (status==="draft" || status==="returned") ? `<button type="button" class="pr-btn pri" data-okr-submit="${p.code}">📤 إرسال للاعتماد</button>` : ""}
         ${!p._sec && !p._shared && !ctx.readOnly && !okrEditBlocked(p) && (currentRole()==="admin" || okrIsDeptMgr(p.deptId)) && sectionsOfDept(p.deptId).length && okrKRs(p).length ? `<button type="button" class="pr-btn" data-okr-assign="${p.code}">📤 إسناد للأقسام</button>` : ""}
         ${ctx.review && okrCanApprove(p) && status!=="approved" ? `<button type="button" class="pr-btn pri" data-okr-approve="${p.code}">✅ اعتماد</button>` : ""}
@@ -18718,7 +18719,7 @@ function bindOkrCards(root, rerender){
   root.querySelectorAll("[data-okr-toggle]").forEach(el=> el.onclick = e=>{ if(e.target.closest("button")) return; const c = el.dataset.okrToggle; OKR_UI.open[c] = !OKR_UI.open[c]; rerender(); });
   root.querySelectorAll("[data-okr-edit]").forEach(b=> b.onclick = ()=>{
     const p = get(b.dataset.okrEdit); if(!p) return;
-    if(okrStatus(p)==="approved" && okrIsSubmitter(p) && !confirm(`الهدف معتمد. أي تعديل عليه يعيده إلى «بانتظار الاعتماد» حتى ${p._sec ? "يعتمده مدير الدائرة" : "يعتمده قسم التخطيط"} مجددًا. متابعة؟`)) return;
+    if(okrStatus(p)==="approved" && okrIsSubmitter(p) && !okrFreeEdit(p) && !confirm(p.assigned ? `هدف مُسنَد من مدير الدائرة: تعديل وزنه وأوزان نتائجه فقط يُحفظ مباشرة ويبقى معتمدًا، أما تعديل النص أو المستهدفات فيعيده إلى «بانتظار الاعتماد» حتى يعتمده مدير الدائرة. متابعة؟` : `الهدف معتمد. أي تعديل عليه يعيده إلى «بانتظار الاعتماد» حتى ${p._sec ? "يعتمده مدير الدائرة" : "يعتمده قسم التخطيط"} مجددًا. متابعة؟`)) return;
     openOkrGoalModal(p.deptId, p.year, p, rerender, p._sec ? { sec:true, sectionId:p.sectionId } : null);
   });
   root.querySelectorAll("[data-okr-submit]").forEach(b=> b.onclick = async ()=>{
@@ -18784,6 +18785,13 @@ function bindOkrCards(root, rerender){
 
 /* ---------- نقل نتيجة رئيسية من هدف إلى هدف آخر ---------- */
 // يملك النقل من يملك تعديل الهدف، ويُسمح لرئيس القسم (أو المفوَّض) بنقل نتائج الهدف المُسنَد لقسمه من مدير الدائرة إلى أهداف قسمه
+function okrOnlyWeightsChanged(p, f){
+  const n = v=> String(v ?? "").trim();
+  if(n(p.name)!==n(f.name) || n(p.nameEn)!==n(f.nameEn) || n(p.category)!==n(f.category) || n(p.parentCode)!==n(f.parentCode) || n(p.sectionId)!==n(f.sectionId)) return false;
+  const a = okrKRs(p), b = f.keyResults || [];
+  if(a.length!==b.length) return false;
+  return a.every((k, i)=>{ const x = b[i]; return x && x.id===k.id && n(k.name)===n(x.name) && n(k.type)===n(x.type) && n(k.low)===n(x.low) && n(k.expected)===n(x.expected) && n(k.high)===n(x.high); });
+}
 function okrCanMoveKr(p){
   if(!p || p._shared || okrEditBlocked(p)) return false;
   if(okrCanEditGoal(p)) return true;
@@ -18891,14 +18899,14 @@ function openOkrAssignModal(p, rerender){
   const st = { mode: "whole", whole: secs[0] ? secs[0].id : "", per: {}, w: {}, rebal: true };
   const draw = ()=>{
     const targets = st.mode==="whole" ? (st.whole ? [st.whole] : []) : [...new Set(Object.values(st.per).filter(Boolean))];
-    const body = `<div class="pr-ev" style="margin:0 0 12px;">📤 <b>${okrGoalLabel(p)}: ${escapeHtml(p.name)}</b><br>يُنشأ لدى كل قسم تختاره هدف «مُسنَد من مدير الدائرة» معتمد مباشرة، مرتبط بهذا الهدف. يحدّث القسم الإنجاز والأنشطة فقط (النص والمستهدفات مقفلة)، ويُسحب المتحقق تلقائيًا إلى نتيجة الدائرة فيدخل في إنجازها.</div>
+    const body = `<div class="pr-ev" style="margin:0 0 12px;">📤 <b>${okrGoalLabel(p)}: ${escapeHtml(p.name)}</b><br>يُنشأ لدى كل قسم تختاره هدف «مُسنَد من مدير الدائرة» معتمد مباشرة، مرتبط بهذا الهدف. يحدد رئيس القسم وزنه ضمن أهداف القسم ويوزّع أوزان نتائجه بنفسه (دون أن يتغير وزنها في الدائرة)، ويُسحب المتحقق تلقائيًا إلى نتيجة الدائرة فيدخل في إنجازها.</div>
       ${free.length < krs.length ? `<div class="note-meta" style="margin-bottom:8px;">🔗 ${krs.length - free.length} من النتائج مرتبطة بأقسام مسبقًا ولا تظهر هنا.</div>` : ""}
       ${free.length ? `<div class="pr-chips" style="margin-bottom:10px;"><button type="button" class="pr-pick ${st.mode==="whole"?"on":""}" data-am="whole">الهدف كاملًا لقسم واحد</button><button type="button" class="pr-pick ${st.mode==="kr"?"on":""}" data-am="kr">نتائج محددة لأقسام مختلفة</button></div>
       ${st.mode==="whole" ? `<div class="pr-fld"><label>القسم</label><select id="asWhole">${secs.map(x=>`<option value="${x.id}" ${x.id===st.whole?"selected":""}>${escapeHtml(x.name)}</option>`).join("")}</select></div>
         <div class="note-meta">تُسنَد ${free.length===krs.length ? "كل النتائج" : "النتائج غير المرتبطة"} (${free.length}) لهذا القسم.</div>`
       : `<div class="okr-deleg-list">${free.map(k=>`<label class="okr-deleg-row" style="cursor:default;"><span style="flex:1;"><b>${escapeHtml(k.name)}</b><small>${KR_TYPES[k.type]||""} • الوزن ${indNum(krAbsW(p,k),1)}% • متوقع ${escapeHtml(okrFmtVal(k,k.expected))}</small></span>
           <select data-akr="${k.id}" style="min-width:170px;"><option value="">— لا تُسنَد —</option>${secs.map(x=>`<option value="${x.id}" ${st.per[k.id]===x.id?"selected":""}>${escapeHtml(x.name)}</option>`).join("")}</select></label>`).join("")}</div>`}
-      ${targets.length ? `<div class="pr-sec" style="margin-top:12px;"><div class="pr-sec-h"><b>وزن الهدف المُسنَد ضمن أهداف القسم (%)</b><span class="note-meta">يدخل في إنجاز القسم — يمكن تركه 0 وتعديله لاحقًا</span></div>
+      ${targets.length ? `<div class="pr-sec" style="margin-top:12px;"><div class="pr-sec-h"><b>وزن الهدف المُسنَد ضمن أهداف القسم (%)</b><span class="note-meta">اتركه 0 ليحدده رئيس القسم بنفسه، ولا يغيّر وزن النتائج في الدائرة</span></div>
         ${targets.map(sid=>{ const used = okrSecGoals(sid, p.year).filter(g=>!g._shared).reduce((t,g)=> t+(Number(g.weight)||0), 0); return `<div class="okr-deleg-row" style="cursor:default;"><span style="flex:1;"><b>${escapeHtml(sectionName(sid))}</b><small>مجموع أوزان أهدافه الحالية ${used}%</small></span><input type="text" inputmode="decimal" data-aw="${sid}" value="${escapeAttr(String(st.w[sid]??""))}" placeholder="مثل: ${Math.max(0,100-used)}" style="width:90px;"></div>`; }).join("")}
         <label class="okr-deleg-row" style="margin-top:8px;background:#F3F8FD;"><input type="checkbox" id="asRebal" ${st.rebal ? "checked" : ""}><span style="flex:1;"><b>⚖️ خفّض أوزان أهداف القسم الحالية بالتناسب ليبقى المجموع 100%</b><small>مثال: الهدف المُسنَد 20% ← تصبح أهداف القسم الحالية 80% موزعة بنفس نسبها السابقة، وتُعدَّل أوزان نتائجها معها، ويصل لرئيس القسم تنبيه بذلك.</small></span></label></div>` : ""}`
       : `<div class="empty-note">كل نتائج هذا الهدف مرتبطة بأقسام مسبقًا.</div>`}`;
@@ -19166,7 +19174,10 @@ function openOkrGoalModal(deptId, year, p, rerender, so){
       govManager: (p && p.govManager) || managerOfDept(dId) || currentManager || "" }),
       keyResults: krs.map(k=>{ const o = old.find(x=>x.id===k.id) || {}; return { id:k.id || ("k"+Math.random().toString(36).slice(2,8)), name:String(k.name).trim(), nameEn:String(k.nameEn||"").trim(), type:k.type||"percent", weight:Number(k.weight)||0, low:k.low??"", expected:k.expected??"", high:k.high??"", actual: k.src && k.srcAuto ? null : (k.actual!==undefined && !o.id ? (k.actual??null) : (k.type===o.type ? (o._live ? (k.actual??null) : (o.actual??null)) : null)), comments: k.src && k.srcAuto ? [] : (o._live ? (k.comments||[]) : (o.comments||k.comments||[])), activities:o.activities||[], qv: k.src && k.srcAuto ? null : (k.type===o.type || !o.id ? (o._live ? (k.qv||null) : (o.qv||k.qv||null)) : null), qOpen: o.qOpen||null, ownerId: k.ownerId||"", ownerIds: okrOwnerIds(k), owner: k.owner||"", calc: k.type===o.type ? (o.calc||null) : null, nd: k.type===o.type ? (o.nd||null) : null, ownerSection: k.ownerSection || o.ownerSection || "", src: k.src || null, srcAuto: !!(k.src && k.srcAuto) }; })
     };
-    if(submitterMode) fields.okrStatus = mode==="submit" ? "pending" : "draft";
+    // الهدف المُسنَد من مدير الدائرة: رئيس القسم يوزّع وزنه وأوزان نتائجه بنفسه دون إعادة اعتماد (وزنه في الدائرة لا يتغير)
+    const wOnly = !!(p && p.assigned && SEC && okrStatus(p)==="approved" && submitterMode && okrOnlyWeightsChanged(p, fields));
+    if(wOnly){ fields.weightsBy = { at: new Date().toISOString(), by: getActorName() }; }
+    else if(submitterMode) fields.okrStatus = mode==="submit" ? "pending" : "draft";
     else if(!p){ fields.okrStatus = "approved"; fields.approvedBy = currentRole()==="admin" ? ADMIN_NAME : getActorName(); fields.approvedAt = new Date().toISOString(); }
     if(mode==="submit"){ fields.submittedAt = Date.now(); fields.submittedBy = getActorName(); }
     if(mode==="free"){ if(!okrFreeEdit(p)){ err("انتهت فترة التعديل المفتوح — أُغلِق التعديل لهذه الدائرة"); return; } fields.lastFreeEdit = { at: new Date().toISOString(), by: getActorName() }; }
@@ -20757,7 +20768,7 @@ function renderSecGoals(){
   box.innerHTML = `
     <div class="okr-top"><div><h1 class="org-title" style="font-size:22px;">🏷️ ${r==="pm" && secs.length===1 ? "أهداف القسم" : "أهداف أقسام الدائرة"}</h1>
       <div class="note-meta" style="font-size:13.5px;">${escapeHtml(deptName(deptId)||"—")} — يضيف رئيس القسم (أو الموظف المفوَّض) أهداف القسم ونتائجها ويربطها بأهداف الدائرة، ويعتمدها مدير الدائرة</div></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r==="pm" && pmUnits(me).length > 1 ? `<select id="secgUnit" class="org-select" aria-label="القسم">${pmUnits(me).map((u,i)=> `<option value="${i}" ${i===PM_UNIT_IDX ? "selected" : ""}>${escapeHtml(u.sectionId ? sectionName(u.sectionId) : deptName(u.deptId))}${u.sectionId ? " — " + escapeHtml(deptName(u.deptId)) : ""}</option>`).join("")}</select>` : ""}${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button>` : ""}<button type="button" class="org-btn" id="secgExcel" ${all.length ? "" : "disabled"} title="${all.length ? "تصدير أهداف القسم ونتائجها وأنشطتها إلى ملف Excel" : "لا توجد أهداف في هذه السنة للتصدير"}">📥 تصدير Excel</button>${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${okrYearTabsHTML(y, "data-secg-year")}</div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${r==="pm" && pmUnits(me).length > 1 ? `<select id="secgUnit" class="org-select" aria-label="القسم">${pmUnits(me).map((u,i)=> `<option value="${i}" ${i===PM_UNIT_IDX ? "selected" : ""}>${escapeHtml(u.sectionId ? sectionName(u.sectionId) : deptName(u.deptId))}${u.sectionId ? " — " + escapeHtml(deptName(u.deptId)) : ""}</option>`).join("")}</select>` : ""}${r==="admin"||r==="dg" ? `<select id="secgDept" class="org-select" aria-label="الدائرة" style="font-weight:800;">${DEPARTMENTS.filter(d=>sectionsOfDept(d.id).length).map(d=>`<option value="${d.id}" ${d.id===deptId?"selected":""}>🏢 ${escapeHtml(d.name)}</option>`).join("")}</select>` : ""}${r!=="pm" && allSecs.length>1 ? `<select id="secgSec" class="org-select" aria-label="القسم"><option value="">كل الأقسام (${allSecs.length})</option>${allSecs.map(x=>`<option value="${x.id}" ${secs.length===1 && x.id===secs[0].id ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("")}</select>` : ""}${all.length ? `<button type="button" class="org-btn" id="secgPrint" title="طباعة أهداف القسم بكل حالاتها (مسودة، بانتظار الاعتماد، معتمدة) لمناقشتها ورقيًا">🖨️ طباعة للمناقشة</button>` : ""}<button type="button" class="org-btn" id="secgExcel" ${all.length ? "" : "disabled"} title="${all.length ? "تصدير أهداف القسم ونتائجها وأنشطتها إلى ملف Excel" : "لا توجد أهداف في هذه السنة للتصدير"}">📥 تصدير Excel</button>${okrYearTabsHTML(y, "data-secg-year")}</div></div>
     ${spPendingBoxHTML()}
     ${okrGoalsLocked(y) || okrEditLocked(y) || (r!=="admin" && okrDeptEditState(y, myDeptIdForPrio())!=="normal") ? `<div class="okr-addlock">${okrAddLockChip(y)} <span class="note-meta">${r==="admin" ? "متاح لك فقط، ويمكن فتحه من «إقفال الأرباع والأهداف»." : (okrEditLocked(y) ? "يمكنك تحديث الإنجاز والأنشطة والمعوقات فقط." : "يمكنك تعديل الأهداف الحالية وتحديث إنجازها، ولا يمكن إضافة أهداف جديدة.")}</span></div>` : ""}
     <div class="pr-kpis">
